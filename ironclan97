@@ -738,7 +738,7 @@
 
     .cal-weekdays {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 5px;
       text-align: center;
       font-family: var(--font-mono);
@@ -751,13 +751,15 @@
 
     .cal-days-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 5px;
     }
 
     .cal-cell {
-      min-height: 50px;
-      padding: 5px 3px;
+      width: 100%;
+      min-width: 0;
+      height: 52px;
+      padding: 4px 3px;
       border-radius: 12px;
       background-color: var(--input-bg);
       border: 1px solid var(--glass-border);
@@ -768,6 +770,7 @@
       gap: 2px;
       font-family: var(--font-mono);
       font-weight: 800;
+      overflow: hidden;
     }
 
     .cal-cell.empty {
@@ -798,8 +801,12 @@
     }
 
     .cal-sub {
+      display: block;
+      width: 100%;
+      text-align: center;
       font-size: 8.5px;
-      max-width: 100%;
+      line-height: 1.15;
+      height: 10px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -4764,8 +4771,8 @@
             class="cal-cell ${status} ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}"
             onclick="selectCalendarDate('${dateStr}')"
             title="${dateStr}${subLabel ? ' — ' + escapeHtml(subLabel) : ''}">
-            <span style="font-size:13px;">${dayNum}</span>
-            ${subLabel ? `<span class="cal-sub">${escapeHtml(subLabel)}</span>` : ''}
+            <span style="font-size:13px; line-height:1.15;">${dayNum}</span>
+            <span class="cal-sub">${subLabel ? escapeHtml(subLabel) : '&nbsp;'}</span>
           </button>
         `;
       }
