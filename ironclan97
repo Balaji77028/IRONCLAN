@@ -2180,6 +2180,17 @@
         <button type="button" class="btn-ghost" style="padding:6px 9px;" onclick="closeModal('personalPlannerModal')">✕</button>
       </div>
 
+      <div class="glass-input" style="padding:11px 13px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border-color:var(--emerald-border);">
+        <div>
+          <div class="eyebrow-label" style="color:var(--emerald); font-size:9px;">COACH PRESET // 4-WEEK CYCLE</div>
+          <div style="font-size:12px; font-weight:800; margin-top:2px;">Beginner Hypertrophy (4-Day Upper/Lower)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="btn-soft" style="padding:6px 10px; font-size:10px; border-color:var(--emerald-border); color:var(--emerald); background:var(--emerald-soft);" onclick="applyCoachHypertrophyPreset()">APPLY 4-DAY PLAN</button>
+          <a href="coach-plan.html" target="_blank" rel="noopener" class="btn-ghost" style="padding:6px 10px; font-size:10px; text-decoration:none;">4-WK VIEWER</a>
+        </div>
+      </div>
+
       <div class="glass-input" style="padding:11px 13px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border-color:var(--accent-border);">
         <div>
           <div class="eyebrow-label" style="font-size:9px;">BODY MASS INDEX (BMI)</div>
@@ -2728,79 +2739,77 @@
         {
           id: 'day-mon',
           shortLabel: 'MON',
-          title: 'PUSH // CHEST, SHOULDERS & TRICEPS',
+          title: 'UPPER A // PUSH & LATS (HYPERTROPHY)',
           exercises: [
-            { id: 'ex-mon-1', name: 'Barbell Bench Press', muscle: 'Chest', notes: '2s controlled eccentric, pause on chest', imageUrl: '', sets: makeSetList(4, 60, 8) },
-            { id: 'ex-mon-2', name: 'Incline Dumbbell Press', muscle: 'Upper Chest', notes: '30-degree bench angle', imageUrl: '', sets: makeSetList(3, 22.5, 10) },
-            { id: 'ex-mon-3', name: 'Overhead Shoulder Press', muscle: 'Shoulders', notes: 'Brace core, full overhead lockout', imageUrl: '', sets: makeSetList(3, 40, 10) },
-            { id: 'ex-mon-4', name: 'Dumbbell Lateral Raises', muscle: 'Side Delts', notes: 'Lead with elbows, strict tempo', imageUrl: '', sets: makeSetList(3, 10, 15) },
-            { id: 'ex-mon-5', name: 'Cable Tricep Pushdown', muscle: 'Triceps', notes: 'Pin elbows to ribs, spread rope', imageUrl: '', sets: makeSetList(3, 25, 12) }
+            { id: 'ex-mon-1', name: 'Barbell Bench Press', muscle: 'Chest', notes: 'RPE 7 • 2s controlled lowering, 90s rest', imageUrl: '', sets: makeSetList(3, 30, 10) },
+            { id: 'ex-mon-2', name: 'Incline Dumbbell Press', muscle: 'Upper Chest', notes: '30-deg bench, conservative starter load', imageUrl: '', sets: makeSetList(3, 12.5, 10) },
+            { id: 'ex-mon-3', name: 'Lat Pulldown', muscle: 'Back // Lats', notes: 'Drive elbows to hips, 90s rest', imageUrl: '', sets: makeSetList(3, 35, 10) },
+            { id: 'ex-mon-4', name: 'Dumbbell Lateral Raises', muscle: 'Side Delts', notes: 'Lead with elbows, strict tempo', imageUrl: '', sets: makeSetList(3, 6, 15) },
+            { id: 'ex-mon-5', name: 'Cable Tricep Pushdown', muscle: 'Triceps', notes: 'Pin elbows to ribs, 60s rest', imageUrl: '', sets: makeSetList(3, 15, 12) },
+            { id: 'ex-mon-6', name: 'Plank Hold', muscle: 'Deep Core', notes: 'Core stability • reps = seconds held', imageUrl: '', sets: makeSetList(3, 0, 45) }
           ]
         },
         {
           id: 'day-tue',
           shortLabel: 'TUE',
-          title: 'PULL // BACK, REAR DELTS & BICEPS',
+          title: 'LOWER A // QUADS, HINGE & CORE',
           exercises: [
-            { id: 'ex-tue-1', name: 'Lat Pulldown', muscle: 'Back // Lats', notes: 'Pull elbows to hips, upper chest target', imageUrl: '', sets: makeSetList(4, 55, 10) },
-            { id: 'ex-tue-2', name: 'Barbell Bent-Over Row', muscle: 'Mid Back', notes: '45-degree hinge, squeeze scapula', imageUrl: '', sets: makeSetList(4, 60, 10) },
-            { id: 'ex-tue-3', name: 'Face Pulls', muscle: 'Rear Delts', notes: 'External rotation at forehead level', imageUrl: '', sets: makeSetList(3, 20, 15) },
-            { id: 'ex-tue-4', name: 'Barbell Bicep Curl', muscle: 'Biceps', notes: 'Zero hip swing, 2s lower', imageUrl: '', sets: makeSetList(3, 25, 12) }
+            { id: 'ex-tue-1', name: 'Goblet Squat', muscle: 'Quads & Core', notes: 'RPE 7 • upright torso, full depth, 120s rest', imageUrl: '', sets: makeSetList(3, 16, 10) },
+            { id: 'ex-tue-2', name: 'Romanian Deadlift', muscle: 'Hamstrings', notes: 'Push hips back, neutral spine, 90s rest', imageUrl: '', sets: makeSetList(3, 40, 10) },
+            { id: 'ex-tue-3', name: 'Leg Press', muscle: 'Quads', notes: 'Control bottom position, keep lower back flat', imageUrl: '', sets: makeSetList(3, 80, 12) },
+            { id: 'ex-tue-4', name: 'Standing Calf Raises', muscle: 'Calves', notes: '2s pause at bottom stretch, 60s rest', imageUrl: '', sets: makeSetList(3, 30, 15) },
+            { id: 'ex-tue-5', name: 'Hanging Leg Raises', muscle: 'Core // Abs', notes: 'Curl pelvis upward, controlled descent', imageUrl: '', sets: makeSetList(3, 0, 12) }
           ]
         },
         {
           id: 'day-wed',
           shortLabel: 'WED',
-          title: 'LEGS // QUADS, HAMSTRINGS & CALVES',
+          title: 'REST & ACTIVE RECOVERY // MOBILITY',
           exercises: [
-            { id: 'ex-wed-1', name: 'Barbell Back Squat', muscle: 'Quads & Glutes', notes: 'Below parallel depth, drive mid-foot', imageUrl: '', sets: makeSetList(4, 80, 8) },
-            { id: 'ex-wed-2', name: 'Romanian Deadlift', muscle: 'Hamstrings', notes: 'Push hips back, neutral spine', imageUrl: '', sets: makeSetList(3, 70, 10) },
-            { id: 'ex-wed-3', name: 'Leg Press', muscle: 'Quads', notes: 'Full depth without lower-back curl', imageUrl: '', sets: makeSetList(3, 140, 12) },
-            { id: 'ex-wed-4', name: 'Standing Calf Raises', muscle: 'Calves', notes: '2s pause at bottom stretch', imageUrl: '', sets: makeSetList(4, 50, 15) }
+            { id: 'ex-wed-1', name: 'Treadmill Incline Walk', muscle: 'Conditioning', notes: 'Optional easy recovery walk (reps = mins)', imageUrl: '', sets: makeSetList(1, 5, 20) },
+            { id: 'ex-wed-2', name: 'Plank Hold', muscle: 'Deep Core', notes: 'Light core activation (reps = seconds)', imageUrl: '', sets: makeSetList(2, 0, 45) }
           ]
         },
         {
           id: 'day-thu',
           shortLabel: 'THU',
-          title: 'UPPER // HYPERTROPHY & PUMP',
+          title: 'UPPER B // PULL, SHOULDERS & ARMS',
           exercises: [
-            { id: 'ex-thu-1', name: 'Incline Dumbbell Press', muscle: 'Upper Chest', notes: 'Deep stretch at bottom', imageUrl: '', sets: makeSetList(3, 25, 10) },
-            { id: 'ex-thu-2', name: 'Seated Cable Row', muscle: 'Mid Back', notes: '1s squeeze at sternum', imageUrl: '', sets: makeSetList(3, 55, 12) },
-            { id: 'ex-thu-3', name: 'Arnold Press', muscle: 'Shoulders', notes: 'Smooth palm rotation', imageUrl: '', sets: makeSetList(3, 17.5, 10) },
-            { id: 'ex-thu-4', name: 'Hammer Curls', muscle: 'Biceps & Brachialis', notes: 'Neutral thumb-up grip', imageUrl: '', sets: makeSetList(3, 15, 12) },
-            { id: 'ex-thu-5', name: 'Skull Crushers', muscle: 'Triceps', notes: 'Keep upper arms locked', imageUrl: '', sets: makeSetList(3, 25, 12) }
+            { id: 'ex-thu-1', name: 'Seated Cable Row', muscle: 'Mid Back', notes: 'RPE 7 • 1s squeeze at sternum, 90s rest', imageUrl: '', sets: makeSetList(3, 35, 12) },
+            { id: 'ex-thu-2', name: 'Overhead Shoulder Press', muscle: 'Shoulders', notes: 'Brace core & glutes, 90s rest', imageUrl: '', sets: makeSetList(3, 25, 10) },
+            { id: 'ex-thu-3', name: 'Lat Pulldown', muscle: 'Back // Lats', notes: 'Controlled stretch overhead', imageUrl: '', sets: makeSetList(3, 35, 10) },
+            { id: 'ex-thu-4', name: 'Face Pulls', muscle: 'Rear Delts', notes: 'External rotation at forehead level', imageUrl: '', sets: makeSetList(3, 15, 15) },
+            { id: 'ex-thu-5', name: 'Barbell Bicep Curl', muscle: 'Biceps', notes: 'Zero hip swing, 2s lower', imageUrl: '', sets: makeSetList(3, 15, 12) },
+            { id: 'ex-thu-6', name: 'Hammer Curls', muscle: 'Biceps & Brachialis', notes: 'Neutral thumb-up grip', imageUrl: '', sets: makeSetList(3, 10, 12) }
           ]
         },
         {
           id: 'day-fri',
           shortLabel: 'FRI',
-          title: 'LOWER // POSTERIOR CHAIN & GLUTES',
+          title: 'LOWER B // GLUTES, UNILATERAL & CALVES',
           exercises: [
-            { id: 'ex-fri-1', name: 'Conventional Deadlift', muscle: 'Posterior Chain', notes: 'Reset each rep, brace hard', imageUrl: '', sets: makeSetList(4, 100, 6) },
-            { id: 'ex-fri-2', name: 'Bulgarian Split Squat', muscle: 'Quads & Glutes', notes: 'Controlled descent per leg', imageUrl: '', sets: makeSetList(3, 16, 10) },
-            { id: 'ex-fri-3', name: 'Hip Thrust', muscle: 'Glutes', notes: '1s peak lockout squeeze', imageUrl: '', sets: makeSetList(3, 80, 12) },
-            { id: 'ex-fri-4', name: 'Lying Leg Curl', muscle: 'Hamstrings', notes: 'Keep hips pinned to bench', imageUrl: '', sets: makeSetList(3, 40, 12) }
+            { id: 'ex-fri-1', name: 'Hip Thrust', muscle: 'Glutes', notes: 'RPE 7 • 1s peak lockout squeeze, 90s rest', imageUrl: '', sets: makeSetList(3, 45, 10) },
+            { id: 'ex-fri-2', name: 'Bulgarian Split Squat', muscle: 'Quads & Glutes', notes: 'Controlled descent per leg', imageUrl: '', sets: makeSetList(3, 10, 10) },
+            { id: 'ex-fri-3', name: 'Lying Leg Curl', muscle: 'Hamstrings', notes: 'Keep hips pinned to bench, 60s rest', imageUrl: '', sets: makeSetList(3, 25, 12) },
+            { id: 'ex-fri-4', name: 'Leg Extension', muscle: 'Quads', notes: '1s quad squeeze at top, 60s rest', imageUrl: '', sets: makeSetList(3, 30, 12) },
+            { id: 'ex-fri-5', name: 'Standing Calf Raises', muscle: 'Calves', notes: 'Full stretch & peak contraction', imageUrl: '', sets: makeSetList(3, 30, 15) }
           ]
         },
         {
           id: 'day-sat',
           shortLabel: 'SAT',
-          title: 'CORE & CONDITIONING // METABOLIC',
+          title: 'ZONE 2 CARDIO & CORE // AEROBIC BASE',
           exercises: [
-            { id: 'ex-sat-1', name: 'Hanging Leg Raises', muscle: 'Core // Abs', notes: 'Curl pelvis upward', imageUrl: '', sets: makeSetList(4, 0, 15) },
-            { id: 'ex-sat-2', name: 'Cable Woodchoppers', muscle: 'Obliques', notes: 'Rotate ribcage per side', imageUrl: '', sets: makeSetList(3, 15, 15) },
-            { id: 'ex-sat-3', name: 'Plank Hold', muscle: 'Deep Core', notes: 'Reps = seconds held', imageUrl: '', sets: makeSetList(3, 0, 60) },
-            { id: 'ex-sat-4', name: 'Treadmill Incline Walk', muscle: 'Conditioning', notes: '10% incline, reps = minutes', imageUrl: '', sets: makeSetList(1, 10, 20) }
+            { id: 'ex-sat-1', name: 'Treadmill Incline Walk', muscle: 'Conditioning', notes: '8-10% incline @ conversational Zone 2 (mins)', imageUrl: '', sets: makeSetList(1, 8, 25) },
+            { id: 'ex-sat-2', name: 'Cable Woodchoppers', muscle: 'Obliques', notes: 'Rotate ribcage per side', imageUrl: '', sets: makeSetList(2, 10, 12) },
+            { id: 'ex-sat-3', name: 'Plank Hold', muscle: 'Deep Core', notes: 'Steady nasal breathing (reps = sec)', imageUrl: '', sets: makeSetList(3, 0, 45) }
           ]
         },
         {
           id: 'day-sun',
           shortLabel: 'SUN',
-          title: 'ACTIVE RECOVERY // MOBILITY',
-          exercises: [
-            { id: 'ex-sun-1', name: 'Treadmill Incline Walk', muscle: 'Conditioning', notes: 'Easy recovery pace, reps = mins', imageUrl: '', sets: makeSetList(1, 5, 25) },
-            { id: 'ex-sun-2', name: 'Plank Hold', muscle: 'Deep Core', notes: 'Light core activation (sec)', imageUrl: '', sets: makeSetList(2, 0, 45) }
-          ]
+          title: 'FULL REST // RECOVERY & GROWTH',
+          exercises: []
         }
       ];
     }
@@ -2825,8 +2834,8 @@
       plannerProfile: {
         weight: 70,
         height: 175,
-        daysPerWeek: 5,
-        level: 'intermediate',
+        daysPerWeek: 4,
+        level: 'beginner',
         goal: 'muscle_gain',
         focus: 'balanced'
       },
@@ -3417,10 +3426,16 @@
 
       const container = document.getElementById('exercisesContainer');
       if (day.exercises.length === 0) {
+        const isRestDay = /REST/i.test(day.title);
         container.innerHTML = `
           <div class="glass-card" style="padding:28px 16px; text-align:center;">
-            <div class="mono muted-text" style="font-size:12px; font-weight:700;">NO EXERCISES SCHEDULED FOR THIS DAY</div>
-            <button type="button" class="btn-primary" style="margin-top:12px;" onclick="openExerciseModal()">+ ADD FIRST EXERCISE</button>
+            <div class="mono" style="font-size:12px; font-weight:800; color:${isRestDay ? 'var(--rest)' : 'var(--text-muted)'};">
+              ${isRestDay ? 'FULL REST &amp; RECOVERY DAY — MUSCLE GROWS WHILE YOU REST' : 'NO EXERCISES SCHEDULED FOR THIS DAY'}
+            </div>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              ${isRestDay ? '<button type="button" class="btn-rest" onclick="switchMainView(\'calendar\'); logTodayAsRestDay();">Log Rest Day on Calendar</button>' : ''}
+              <button type="button" class="btn-primary" onclick="openExerciseModal()">+ ADD EXERCISE</button>
+            </div>
           </div>
         `;
         return;
@@ -5009,6 +5024,21 @@
         `Generates a ${daysPerWeek}-day ${level.toUpperCase()} ${goalNames[goal]} split with ${focusNames[focus]}, auto-scaled to ${weight}kg body weight.`;
     }
 
+    function applyCoachHypertrophyPreset() {
+      appState.days = getDefaultDays();
+      appState.plannerProfile = Object.assign(appState.plannerProfile, {
+        daysPerWeek: 4,
+        level: 'beginner',
+        goal: 'muscle_gain',
+        focus: 'balanced'
+      });
+      appState.activeDayId = getTodayWorkoutDayId() || 'day-mon';
+      saveState('COACH 4-DAY HYPERTROPHY APPLIED');
+      closeModal('personalPlannerModal');
+      renderDayTabs();
+      renderActiveDayWorkout();
+    }
+
     function generatePersonalWorkoutPlan(event) {
       event.preventDefault();
       const weight = Math.max(30, Number(document.getElementById('planWeightInput').value) || 70);
@@ -5139,7 +5169,7 @@
 
       const templatesByDays = {
         3: ['fullA', 'recovery', 'fullB', 'recovery', 'fullA', 'conditioning', 'recovery'],
-        4: ['upper', 'lower', 'recovery', 'upper', 'lower', 'conditioning', 'recovery'],
+        4: ['push', 'legs', 'recovery', 'upper', 'lower', 'conditioning', 'recovery'],
         5: ['push', 'pull', 'legs', 'upper', 'lower', 'recovery', 'recovery'],
         6: ['push', 'pull', 'legs', 'upper', 'lower', 'conditioning', 'recovery']
       };

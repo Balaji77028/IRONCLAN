@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "mkdir -p public && cp ironclan97 public/index.html",
+  "buildCommand": "mkdir -p public && cp ironclan97 public/index.html && cp plans/beginner-hypertrophy-plan.html public/coach-plan.html",
   "outputDirectory": "public"
 }

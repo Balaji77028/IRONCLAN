@@ -1,0 +1,670 @@
+{
+  "version": "1.0",
+  "meta": {
+    "id": "ironclan-beginner-hypertrophy-4wk",
+    "athlete": "Iron Clan Athlete",
+    "event": "4-Week Beginner Hypertrophy Foundation",
+    "eventDate": "2027-01-03",
+    "planStartDate": "2026-12-07",
+    "planEndDate": "2027-01-03",
+    "createdAt": "2026-12-08T15:43:00Z",
+    "updatedAt": "2026-12-08T15:43:00Z",
+    "totalWeeks": 4,
+    "generatedBy": "Claude Coach"
+  },
+  "preferences": {
+    "swim": "meters",
+    "bike": "kilometers",
+    "run": "kilometers",
+    "firstDayOfWeek": "monday"
+  },
+  "assessment": {
+    "foundation": {
+      "raceHistory": [
+        "Starting structured gym hypertrophy block"
+      ],
+      "peakTrainingLoad": 3.5,
+      "foundationLevel": "beginner",
+      "yearsInSport": 0
+    },
+    "currentForm": {
+      "weeklyVolume": {
+        "total": 3.5
+      },
+      "longestSessions": {},
+      "consistency": 3
+    },
+    "strengths": [
+      {
+        "sport": "strength",
+        "evidence": "Motivated to follow a structured 4-day Upper/Lower split"
+      }
+    ],
+    "limiters": [
+      {
+        "sport": "strength",
+        "evidence": "Beginner foundation — prioritize form, controlled eccentrics & recovery"
+      }
+    ],
+    "constraints": [
+      "3–4 gym days/week",
+      "Conservative progressive overload (5–10%/week)",
+      "2 full rest days + 1 optional Zone 2 walk"
+    ]
+  },
+  "zones": {
+    "weight": 70
+  },
+  "phases": [
+    {
+      "name": "Base Foundation & Build",
+      "startWeek": 1,
+      "endWeek": 3,
+      "focus": "Movement mastery and progressive hypertrophy (3 → 4 sets)",
+      "weeklyHoursRange": {
+        "low": 3.5,
+        "high": 4.5
+      },
+      "keyWorkouts": [
+        "Upper A (Push & Lats)",
+        "Lower A (Quads & Hinge)",
+        "Upper B (Pull & Arms)",
+        "Lower B (Glutes & Unilateral)"
+      ],
+      "physiologicalGoals": [
+        "Neuromuscular coordination",
+        "Tendon adaptation",
+        "Progressive mechanical tension"
+      ]
+    },
+    {
+      "name": "Recovery / Deload",
+      "startWeek": 4,
+      "endWeek": 4,
+      "focus": "Reduce volume 35% to dissipate fatigue before Cycle 2",
+      "weeklyHoursRange": {
+        "low": 2.5,
+        "high": 3
+      },
+      "keyWorkouts": [
+        "Light Upper A/B",
+        "Light Lower A/B",
+        "Zone 2 Walk"
+      ],
+      "physiologicalGoals": [
+        "Supercompensation",
+        "Joint recovery"
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "weekNumber": 1,
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-13",
+      "phase": "Base Foundation",
+      "focus": "Technique, form cues & RPE 7 baseline volume (3 sets)",
+      "targetHours": 3.5,
+      "isRecoveryWeek": false,
+      "days": [
+        {
+          "date": "2026-12-07",
+          "dayOfWeek": "Monday",
+          "workouts": [
+            {
+              "id": "w1-mon-upper-a",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Upper Body A — Push & Lats",
+              "description": "Upper hypertrophy (Chest, Shoulders, Lats, Triceps). Conservative starter loads (2–3 reps in reserve).",
+              "durationMinutes": 45,
+              "primaryZone": "RPE 7",
+              "rpe": 7,
+              "humanReadable": "Warm-up: 5 min dynamic shoulder/thoracic prep + 1 light feeder set\nMain (35 min):\n• Barbell Bench Press: 3x10 (90s rest)\n• Incline Dumbbell Press: 3x10 (90s rest)\n• Lat Pulldown: 3x10 (90s rest)\n• Dumbbell Lateral Raises: 3x15 (60s rest)\n• Cable Tricep Pushdown: 3x12 (60s rest)\n• Plank Hold: 3x45s\nCool-down: 5 min chest, lat & shoulder stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-08",
+          "dayOfWeek": "Tuesday",
+          "workouts": [
+            {
+              "id": "w1-tue-lower-a",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Lower Body A — Quads, Hinge & Core",
+              "description": "Lower-body quad & hamstring foundation. Conservative starter loads (2–3 reps in reserve).",
+              "durationMinutes": 45,
+              "primaryZone": "RPE 7",
+              "rpe": 7,
+              "humanReadable": "Warm-up: 5 min incline walk + bodyweight squats & hip circles\nMain (35 min):\n• Goblet Squat (or Barbell Back Squat): 3x10 (120s rest)\n• Romanian Deadlift: 3x10 (90s rest)\n• Leg Press: 3x12 (90s rest)\n• Standing Calf Raises: 3x15 (60s rest)\n• Hanging Leg Raises: 3x12 (60s rest)\nCool-down: 5 min quad, hamstring & hip flexor mobility",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-09",
+          "dayOfWeek": "Wednesday",
+          "workouts": [
+            {
+              "id": "w1-wed-rest",
+              "sport": "rest",
+              "type": "rest",
+              "name": "Rest & Active Recovery",
+              "description": "Full recovery day for muscle protein synthesis & CNS recovery (optional 8–10k easy steps).",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-10",
+          "dayOfWeek": "Thursday",
+          "workouts": [
+            {
+              "id": "w1-thu-upper-b",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Upper Body B — Pull, Shoulders & Arms",
+              "description": "Back thickness, rear delts, vertical press & biceps. Conservative starter loads (2–3 reps in reserve).",
+              "durationMinutes": 45,
+              "primaryZone": "RPE 7",
+              "rpe": 7,
+              "humanReadable": "Warm-up: 5 min scapular pull-ups, band pull-aparts & light curls\nMain (35 min):\n• Seated Cable Row: 3x12 (90s rest)\n• Overhead Shoulder Press: 3x10 (90s rest)\n• Lat Pulldown (or Assisted Pull-Ups): 3x10 (90s rest)\n• Face Pulls: 3x15 (60s rest)\n• Barbell Bicep Curl: 3x12 (60s rest)\n• Hammer Curls: 3x12 (60s rest)\nCool-down: 5 min upper-back & forearm stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-11",
+          "dayOfWeek": "Friday",
+          "workouts": [
+            {
+              "id": "w1-fri-lower-b",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Lower Body B — Glutes, Unilateral & Calves",
+              "description": "Posterior chain hypertrophy & single-leg stability. Conservative starter loads (2–3 reps in reserve).",
+              "durationMinutes": 45,
+              "primaryZone": "RPE 7",
+              "rpe": 7,
+              "humanReadable": "Warm-up: 5 min glute bridges, walking lunges & ankle mobility\nMain (35 min):\n• Hip Thrust: 3x10 (90s rest)\n• Bulgarian Split Squat: 3x10 per leg (90s rest)\n• Lying Leg Curl: 3x12 (60s rest)\n• Leg Extension: 3x12 (60s rest)\n• Standing Calf Raises: 3x15 (60s rest)\nCool-down: 5 min glute & calf stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-12",
+          "dayOfWeek": "Saturday",
+          "workouts": [
+            {
+              "id": "w1-sat-zone2",
+              "sport": "run",
+              "type": "recovery",
+              "name": "Zone 2 Incline Walk & Core Stability",
+              "description": "Low-impact aerobic base work to boost recovery and work capacity without taxing lifting recovery.",
+              "durationMinutes": 30,
+              "primaryZone": "Zone 2 (Conversational)",
+              "rpe": 5,
+              "humanReadable": "Warm-up: 5 min easy flat walk\nMain: 20 min brisk treadmill incline walk (8–10% incline @ conversational Zone 2 pace) + 3x45s Plank / 2x12 Dead Bug\nCool-down: 5 min easy walk & hip mobility",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-13",
+          "dayOfWeek": "Sunday",
+          "workouts": [
+            {
+              "id": "w1-sun-rest",
+              "sport": "rest",
+              "type": "rest",
+              "name": "Rest & Active Recovery",
+              "description": "Full recovery day for muscle protein synthesis & CNS recovery (optional 8–10k easy steps).",
+              "completed": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "totalHours": 3.5,
+        "bySport": {
+          "strength": {
+            "sessions": 4,
+            "hours": 3
+          },
+          "run": {
+            "sessions": 1,
+            "hours": 0.5
+          }
+        }
+      }
+    },
+    {
+      "weekNumber": 2,
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-20",
+      "phase": "Base Build",
+      "focus": "Progressive overload (+2.5kg compounds or +1–2 reps)",
+      "targetHours": 3.58,
+      "isRecoveryWeek": false,
+      "days": [
+        {
+          "date": "2026-12-14",
+          "dayOfWeek": "Monday",
+          "workouts": [
+            {
+              "id": "w2-mon-upper-a",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Upper Body A — Push & Lats",
+              "description": "Upper hypertrophy (Chest, Shoulders, Lats, Triceps). Add 2.5kg on primary lifts if all Week 1 reps felt crisp.",
+              "durationMinutes": 45,
+              "primaryZone": "RPE 7.5",
+              "rpe": 7.5,
+              "humanReadable": "Warm-up: 5 min dynamic shoulder/thoracic prep + 1 light feeder set\nMain (35 min):\n• Barbell Bench Press: 3x10 (90s rest)\n• Incline Dumbbell Press: 3x10 (90s rest)\n• Lat Pulldown: 3x10 (90s rest)\n• Dumbbell Lateral Raises: 3x15 (60s rest)\n• Cable Tricep Pushdown: 3x12 (60s rest)\n• Plank Hold: 3x45s\nCool-down: 5 min chest, lat & shoulder stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-15",
+          "dayOfWeek": "Tuesday",
+          "workouts": [
+            {
+              "id": "w2-tue-lower-a",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Lower Body A — Quads, Hinge & Core",
+              "description": "Lower-body quad & hamstring foundation. Add 2.5kg on primary lifts if all Week 1 reps felt crisp.",
+              "durationMinutes": 45,
+              "primaryZone": "RPE 7.5",
+              "rpe": 7.5,
+              "humanReadable": "Warm-up: 5 min incline walk + bodyweight squats & hip circles\nMain (35 min):\n• Goblet Squat (or Barbell Back Squat): 3x10 (120s rest)\n• Romanian Deadlift: 3x10 (90s rest)\n• Leg Press: 3x12 (90s rest)\n• Standing Calf Raises: 3x15 (60s rest)\n• Hanging Leg Raises: 3x12 (60s rest)\nCool-down: 5 min quad, hamstring & hip flexor mobility",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-16",
+          "dayOfWeek": "Wednesday",
+          "workouts": [
+            {
+              "id": "w2-wed-rest",
+              "sport": "rest",
+              "type": "rest",
+              "name": "Rest & Active Recovery",
+              "description": "Full recovery day for muscle protein synthesis & CNS recovery (optional 8–10k easy steps).",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-17",
+          "dayOfWeek": "Thursday",
+          "workouts": [
+            {
+              "id": "w2-thu-upper-b",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Upper Body B — Pull, Shoulders & Arms",
+              "description": "Back thickness, rear delts, vertical press & biceps. Add 2.5kg on primary lifts if all Week 1 reps felt crisp.",
+              "durationMinutes": 45,
+              "primaryZone": "RPE 7.5",
+              "rpe": 7.5,
+              "humanReadable": "Warm-up: 5 min scapular pull-ups, band pull-aparts & light curls\nMain (35 min):\n• Seated Cable Row: 3x12 (90s rest)\n• Overhead Shoulder Press: 3x10 (90s rest)\n• Lat Pulldown (or Assisted Pull-Ups): 3x10 (90s rest)\n• Face Pulls: 3x15 (60s rest)\n• Barbell Bicep Curl: 3x12 (60s rest)\n• Hammer Curls: 3x12 (60s rest)\nCool-down: 5 min upper-back & forearm stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "dayOfWeek": "Friday",
+          "workouts": [
+            {
+              "id": "w2-fri-lower-b",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Lower Body B — Glutes, Unilateral & Calves",
+              "description": "Posterior chain hypertrophy & single-leg stability. Add 2.5kg on primary lifts if all Week 1 reps felt crisp.",
+              "durationMinutes": 45,
+              "primaryZone": "RPE 7.5",
+              "rpe": 7.5,
+              "humanReadable": "Warm-up: 5 min glute bridges, walking lunges & ankle mobility\nMain (35 min):\n• Hip Thrust: 3x10 (90s rest)\n• Bulgarian Split Squat: 3x10 per leg (90s rest)\n• Lying Leg Curl: 3x12 (60s rest)\n• Leg Extension: 3x12 (60s rest)\n• Standing Calf Raises: 3x15 (60s rest)\nCool-down: 5 min glute & calf stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-19",
+          "dayOfWeek": "Saturday",
+          "workouts": [
+            {
+              "id": "w2-sat-zone2",
+              "sport": "run",
+              "type": "recovery",
+              "name": "Zone 2 Incline Walk & Core Stability",
+              "description": "Low-impact aerobic base work to boost recovery and work capacity without taxing lifting recovery.",
+              "durationMinutes": 35,
+              "primaryZone": "Zone 2 (Conversational)",
+              "rpe": 5,
+              "humanReadable": "Warm-up: 5 min easy flat walk\nMain: 25 min brisk treadmill incline walk (8–10% incline @ conversational Zone 2 pace) + 3x45s Plank / 2x12 Dead Bug\nCool-down: 5 min easy walk & hip mobility",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-20",
+          "dayOfWeek": "Sunday",
+          "workouts": [
+            {
+              "id": "w2-sun-rest",
+              "sport": "rest",
+              "type": "rest",
+              "name": "Rest & Active Recovery",
+              "description": "Full recovery day for muscle protein synthesis & CNS recovery (optional 8–10k easy steps).",
+              "completed": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "totalHours": 3.58,
+        "bySport": {
+          "strength": {
+            "sessions": 4,
+            "hours": 3
+          },
+          "run": {
+            "sessions": 1,
+            "hours": 0.58
+          }
+        }
+      }
+    },
+    {
+      "weekNumber": 3,
+      "startDate": "2026-12-21",
+      "endDate": "2026-12-27",
+      "phase": "Hypertrophy Peak",
+      "focus": "Add 4th set on primary compounds (RPE 8)",
+      "targetHours": 4.34,
+      "isRecoveryWeek": false,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "dayOfWeek": "Monday",
+          "workouts": [
+            {
+              "id": "w3-mon-upper-a",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Upper Body A — Push & Lats",
+              "description": "Upper hypertrophy (Chest, Shoulders, Lats, Triceps). Peak volume week: 4 sets on compounds, strict 2s eccentrics.",
+              "durationMinutes": 55,
+              "primaryZone": "RPE 8",
+              "rpe": 8,
+              "humanReadable": "Warm-up: 5 min dynamic shoulder/thoracic prep + 1 light feeder set\nMain (45 min):\n• Barbell Bench Press: 4x10 (90s rest)\n• Incline Dumbbell Press: 3x10 (90s rest)\n• Lat Pulldown: 4x10 (90s rest)\n• Dumbbell Lateral Raises: 3x15 (60s rest)\n• Cable Tricep Pushdown: 3x12 (60s rest)\n• Plank Hold: 3x45s\nCool-down: 5 min chest, lat & shoulder stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-22",
+          "dayOfWeek": "Tuesday",
+          "workouts": [
+            {
+              "id": "w3-tue-lower-a",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Lower Body A — Quads, Hinge & Core",
+              "description": "Lower-body quad & hamstring foundation. Peak volume week: 4 sets on compounds, strict 2s eccentrics.",
+              "durationMinutes": 55,
+              "primaryZone": "RPE 8",
+              "rpe": 8,
+              "humanReadable": "Warm-up: 5 min incline walk + bodyweight squats & hip circles\nMain (45 min):\n• Goblet Squat (or Barbell Back Squat): 4x10 (120s rest)\n• Romanian Deadlift: 4x10 (90s rest)\n• Leg Press: 3x12 (90s rest)\n• Standing Calf Raises: 3x15 (60s rest)\n• Hanging Leg Raises: 3x12 (60s rest)\nCool-down: 5 min quad, hamstring & hip flexor mobility",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-23",
+          "dayOfWeek": "Wednesday",
+          "workouts": [
+            {
+              "id": "w3-wed-rest",
+              "sport": "rest",
+              "type": "rest",
+              "name": "Rest & Active Recovery",
+              "description": "Full recovery day for muscle protein synthesis & CNS recovery (optional 8–10k easy steps).",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-24",
+          "dayOfWeek": "Thursday",
+          "workouts": [
+            {
+              "id": "w3-thu-upper-b",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Upper Body B — Pull, Shoulders & Arms",
+              "description": "Back thickness, rear delts, vertical press & biceps. Peak volume week: 4 sets on compounds, strict 2s eccentrics.",
+              "durationMinutes": 55,
+              "primaryZone": "RPE 8",
+              "rpe": 8,
+              "humanReadable": "Warm-up: 5 min scapular pull-ups, band pull-aparts & light curls\nMain (45 min):\n• Seated Cable Row: 4x12 (90s rest)\n• Overhead Shoulder Press: 4x10 (90s rest)\n• Lat Pulldown (or Assisted Pull-Ups): 3x10 (90s rest)\n• Face Pulls: 3x15 (60s rest)\n• Barbell Bicep Curl: 3x12 (60s rest)\n• Hammer Curls: 3x12 (60s rest)\nCool-down: 5 min upper-back & forearm stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-25",
+          "dayOfWeek": "Friday",
+          "workouts": [
+            {
+              "id": "w3-fri-lower-b",
+              "sport": "strength",
+              "type": "endurance",
+              "name": "Lower Body B — Glutes, Unilateral & Calves",
+              "description": "Posterior chain hypertrophy & single-leg stability. Peak volume week: 4 sets on compounds, strict 2s eccentrics.",
+              "durationMinutes": 55,
+              "primaryZone": "RPE 8",
+              "rpe": 8,
+              "humanReadable": "Warm-up: 5 min glute bridges, walking lunges & ankle mobility\nMain (45 min):\n• Hip Thrust: 4x10 (90s rest)\n• Bulgarian Split Squat: 3x10 per leg (90s rest)\n• Lying Leg Curl: 3x12 (60s rest)\n• Leg Extension: 3x12 (60s rest)\n• Standing Calf Raises: 3x15 (60s rest)\nCool-down: 5 min glute & calf stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-26",
+          "dayOfWeek": "Saturday",
+          "workouts": [
+            {
+              "id": "w3-sat-zone2",
+              "sport": "run",
+              "type": "recovery",
+              "name": "Zone 2 Incline Walk & Core Stability",
+              "description": "Low-impact aerobic base work to boost recovery and work capacity without taxing lifting recovery.",
+              "durationMinutes": 40,
+              "primaryZone": "Zone 2 (Conversational)",
+              "rpe": 5,
+              "humanReadable": "Warm-up: 5 min easy flat walk\nMain: 30 min brisk treadmill incline walk (8–10% incline @ conversational Zone 2 pace) + 3x45s Plank / 2x12 Dead Bug\nCool-down: 5 min easy walk & hip mobility",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-27",
+          "dayOfWeek": "Sunday",
+          "workouts": [
+            {
+              "id": "w3-sun-rest",
+              "sport": "rest",
+              "type": "rest",
+              "name": "Rest & Active Recovery",
+              "description": "Full recovery day for muscle protein synthesis & CNS recovery (optional 8–10k easy steps).",
+              "completed": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "totalHours": 4.34,
+        "bySport": {
+          "strength": {
+            "sessions": 4,
+            "hours": 3.67
+          },
+          "run": {
+            "sessions": 1,
+            "hours": 0.67
+          }
+        }
+      }
+    },
+    {
+      "weekNumber": 4,
+      "startDate": "2026-12-28",
+      "endDate": "2027-01-03",
+      "phase": "Recovery / Deload",
+      "focus": "Consolidate muscle growth & reduce fatigue (-35% volume)",
+      "targetHours": 2.83,
+      "isRecoveryWeek": true,
+      "days": [
+        {
+          "date": "2026-12-28",
+          "dayOfWeek": "Monday",
+          "workouts": [
+            {
+              "id": "w4-mon-upper-a",
+              "sport": "strength",
+              "type": "recovery",
+              "name": "Upper Body A — Push & Lats",
+              "description": "Upper hypertrophy (Chest, Shoulders, Lats, Triceps). Deload: 2 sets per exercise @ 85–90% of Week 3 weights.",
+              "durationMinutes": 35,
+              "primaryZone": "RPE 6",
+              "rpe": 6,
+              "humanReadable": "Warm-up: 5 min dynamic shoulder/thoracic prep + 1 light feeder set\nMain (25 min):\n• Barbell Bench Press: 2x10 (90s rest)\n• Incline Dumbbell Press: 2x10 (90s rest)\n• Lat Pulldown: 2x10 (90s rest)\n• Dumbbell Lateral Raises: 2x15 (60s rest)\n• Cable Tricep Pushdown: 2x12 (60s rest)\n• Plank Hold: 3x45s\nCool-down: 5 min chest, lat & shoulder stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "dayOfWeek": "Tuesday",
+          "workouts": [
+            {
+              "id": "w4-tue-lower-a",
+              "sport": "strength",
+              "type": "recovery",
+              "name": "Lower Body A — Quads, Hinge & Core",
+              "description": "Lower-body quad & hamstring foundation. Deload: 2 sets per exercise @ 85–90% of Week 3 weights.",
+              "durationMinutes": 35,
+              "primaryZone": "RPE 6",
+              "rpe": 6,
+              "humanReadable": "Warm-up: 5 min incline walk + bodyweight squats & hip circles\nMain (25 min):\n• Goblet Squat (or Barbell Back Squat): 2x10 (120s rest)\n• Romanian Deadlift: 2x10 (90s rest)\n• Leg Press: 2x12 (90s rest)\n• Standing Calf Raises: 2x15 (60s rest)\n• Hanging Leg Raises: 2x12 (60s rest)\nCool-down: 5 min quad, hamstring & hip flexor mobility",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "dayOfWeek": "Wednesday",
+          "workouts": [
+            {
+              "id": "w4-wed-rest",
+              "sport": "rest",
+              "type": "rest",
+              "name": "Rest & Active Recovery",
+              "description": "Full recovery day for muscle protein synthesis & CNS recovery (optional 8–10k easy steps).",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2026-12-31",
+          "dayOfWeek": "Thursday",
+          "workouts": [
+            {
+              "id": "w4-thu-upper-b",
+              "sport": "strength",
+              "type": "recovery",
+              "name": "Upper Body B — Pull, Shoulders & Arms",
+              "description": "Back thickness, rear delts, vertical press & biceps. Deload: 2 sets per exercise @ 85–90% of Week 3 weights.",
+              "durationMinutes": 35,
+              "primaryZone": "RPE 6",
+              "rpe": 6,
+              "humanReadable": "Warm-up: 5 min scapular pull-ups, band pull-aparts & light curls\nMain (25 min):\n• Seated Cable Row: 2x12 (90s rest)\n• Overhead Shoulder Press: 2x10 (90s rest)\n• Lat Pulldown (or Assisted Pull-Ups): 2x10 (90s rest)\n• Face Pulls: 2x15 (60s rest)\n• Barbell Bicep Curl: 2x12 (60s rest)\n• Hammer Curls: 2x12 (60s rest)\nCool-down: 5 min upper-back & forearm stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2027-01-01",
+          "dayOfWeek": "Friday",
+          "workouts": [
+            {
+              "id": "w4-fri-lower-b",
+              "sport": "strength",
+              "type": "recovery",
+              "name": "Lower Body B — Glutes, Unilateral & Calves",
+              "description": "Posterior chain hypertrophy & single-leg stability. Deload: 2 sets per exercise @ 85–90% of Week 3 weights.",
+              "durationMinutes": 35,
+              "primaryZone": "RPE 6",
+              "rpe": 6,
+              "humanReadable": "Warm-up: 5 min glute bridges, walking lunges & ankle mobility\nMain (25 min):\n• Hip Thrust: 2x10 (90s rest)\n• Bulgarian Split Squat: 2x10 per leg (90s rest)\n• Lying Leg Curl: 2x12 (60s rest)\n• Leg Extension: 2x12 (60s rest)\n• Standing Calf Raises: 2x15 (60s rest)\nCool-down: 5 min glute & calf stretching",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "dayOfWeek": "Saturday",
+          "workouts": [
+            {
+              "id": "w4-sat-zone2",
+              "sport": "run",
+              "type": "recovery",
+              "name": "Zone 2 Incline Walk & Core Stability",
+              "description": "Low-impact aerobic base work to boost recovery and work capacity without taxing lifting recovery.",
+              "durationMinutes": 30,
+              "primaryZone": "Zone 2 (Conversational)",
+              "rpe": 5,
+              "humanReadable": "Warm-up: 5 min easy flat walk\nMain: 20 min brisk treadmill incline walk (8–10% incline @ conversational Zone 2 pace) + 3x45s Plank / 2x12 Dead Bug\nCool-down: 5 min easy walk & hip mobility",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "dayOfWeek": "Sunday",
+          "workouts": [
+            {
+              "id": "w4-sun-rest",
+              "sport": "rest",
+              "type": "rest",
+              "name": "Rest & Active Recovery",
+              "description": "Full recovery day for muscle protein synthesis & CNS recovery (optional 8–10k easy steps).",
+              "completed": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "totalHours": 2.83,
+        "bySport": {
+          "strength": {
+            "sessions": 4,
+            "hours": 2.33
+          },
+          "run": {
+            "sessions": 1,
+            "hours": 0.5
+          }
+        }
+      }
+    }
+  ]
+}
