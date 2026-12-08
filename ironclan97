@@ -2927,21 +2927,30 @@
 
     function sanitizeDaysArray(rawDays) {
       if (!Array.isArray(rawDays) || rawDays.length === 0) return getDefaultDays();
-      return rawDays.map((day, idx) => ({
-        id: day.id || `day-${idx + 1}-${Date.now()}`,
-        shortLabel: String(day.shortLabel || `D${idx + 1}`).toUpperCase(),
-        title: String(day.title || `DAY ${idx + 1} WORKOUT`),
-        exercises: Array.isArray(day.exercises) ? day.exercises.map((ex, eIdx) => ({
-          id: ex.id || `ex-${idx}-${eIdx}-${Date.now()}`,
-          name: String(ex.name || 'Exercise'),
-          muscle: String(ex.muscle || 'General'),
-          notes: String(ex.notes || ''),
-          imageUrl: String(ex.imageUrl || ''),
-          sets: Array.isArray(ex.sets) && ex.sets.length > 0
-            ? ex.sets.map(s => ({ weight: Number(s.weight) || 0, reps: Number(s.reps) || 10, done: Boolean(s.done) }))
-            : makeSetList(3, 20, 10)
-        })) : []
-      }));
+      const weekShorts = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      return rawDays.map((day, idx) => {
+        const idStr = String(day.id || `day-${idx + 1}-${Date.now()}`);
+        const idMatch = idStr.match(/^day-(mon|tue|wed|thu|fri|sat|sun)$/i);
+        const rawShort = String(day.shortLabel || day.label || day.short || '').trim().toUpperCase();
+        const isGenericDayNum = !rawShort || /^D0?[1-7]$/.test(rawShort) || /^DAY\s*0?[1-7]$/.test(rawShort);
+        const mappedWeek = idMatch ? idMatch[1].toUpperCase() : (idx < 7 ? weekShorts[idx] : `D${idx + 1}`);
+        const shortLabel = isGenericDayNum ? mappedWeek : rawShort;
+        return {
+          id: idStr,
+          shortLabel,
+          title: String(day.title || `DAY ${idx + 1} WORKOUT`),
+          exercises: Array.isArray(day.exercises) ? day.exercises.map((ex, eIdx) => ({
+            id: ex.id || `ex-${idx}-${eIdx}-${Date.now()}`,
+            name: String(ex.name || 'Exercise'),
+            muscle: String(ex.muscle || 'General'),
+            notes: String(ex.notes || ''),
+            imageUrl: String(ex.imageUrl || ''),
+            sets: Array.isArray(ex.sets) && ex.sets.length > 0
+              ? ex.sets.map(s => ({ weight: Number(s.weight) || 0, reps: Number(s.reps) || 10, done: Boolean(s.done) }))
+              : makeSetList(3, 20, 10)
+          })) : []
+        };
+      });
     }
 
     // =========================================================================
