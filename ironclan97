@@ -2090,8 +2090,10 @@
       </div>
 
       <p class="muted-text" style="font-size:12.5px; line-height:1.5; margin-top:0;">
-        All workouts, set weights, reps, Gym Membership details, check-in timestamps, rest days, and missed reasons are saved locally on your device. Export a JSON backup anytime.
+        All workouts, set weights, reps, Gym Membership details, calendar attendance logs, check-in/out timestamps, rest days, missed reasons, and diet logs are saved locally and included in every JSON backup.
       </p>
+
+      <div id="backupStatsSummary" class="glass-input" style="padding:10px 12px; margin-bottom:12px; font-size:11.5px; line-height:1.6;"></div>
 
       <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
         <button type="button" class="btn-primary" style="padding:12px;" onclick="exportDataJSON()">EXPORT BACKUP (.JSON)</button>
@@ -3110,6 +3112,7 @@
       const el = document.getElementById(id);
       if (!el) return;
       if (id === 'manageDaysModal') renderManageDaysList();
+      if (id === 'backupModal') renderBackupStatsSummary();
       el.classList.remove('hidden');
       document.body.classList.add('modal-open');
     }
@@ -3497,6 +3500,20 @@
       const now = new Date();
       const nowTimeStr = format12HourTime(now.getHours(), now.getMinutes());
       const doneSets = day.exercises.reduce((acc, ex) => acc + ex.sets.filter(s => s.done).length, 0);
+      const exerciseLog = day.exercises
+        .map(ex => {
+          const completed = ex.sets.filter(s => s.done);
+          if (completed.length === 0) return null;
+          const maxWeight = Math.max(...completed.map(s => Number(s.weight) || 0));
+          return {
+            name: ex.name,
+            muscle: ex.muscle,
+            setsDone: completed.length,
+            totalSets: ex.sets.length,
+            maxWeight
+          };
+        })
+        .filter(Boolean);
 
       const existing = appState.attendance[todayStr];
       if (!existing || existing.status !== 'attended') {
@@ -3507,10 +3524,12 @@
           checkOutTime: '',
           setsCompleted: doneSets,
           splitTitle: day.title,
-          notes: ''
+          notes: '',
+          exerciseLog
         };
       } else {
         existing.setsCompleted = doneSets;
+        existing.exerciseLog = exerciseLog;
         if (!existing.splitTitle) existing.splitTitle = day.title;
       }
     }
@@ -5522,8 +5541,35 @@
     // =========================================================================
     // JSON BACKUP EXPORT / IMPORT & FACTORY RESET
     // =========================================================================
+    function renderBackupStatsSummary() {
+      const el = document.getElementById('backupStatsSummary');
+      if (!el) return;
+      const attKeys = Object.keys(appState.attendance || {});
+      const attendedCount = attKeys.filter(k => appState.attendance[k] && appState.attendance[k].status === 'attended').length;
+      const restCount = attKeys.filter(k => appState.attendance[k] && appState.attendance[k].status === 'rest').length;
+      const missedCount = attKeys.filter(k => appState.attendance[k] && appState.attendance[k].status === 'missed').length;
+      const totalExercises = (appState.days || []).reduce((sum, d) => sum + (d.exercises ? d.exercises.length : 0), 0);
+      const dietMealDays = Object.keys((appState.dietPlan && appState.dietPlan.checkedMealsByDay) || {})
+        .filter(k => Array.isArray(appState.dietPlan.checkedMealsByDay[k]) && appState.dietPlan.checkedMealsByDay[k].length > 0).length;
+      const hasPass = Boolean(appState.membership && (appState.membership.gymName || appState.membership.gymId || appState.membership.memberName));
+
+      el.innerHTML = `
+        <div class="eyebrow-label" style="color:var(--emerald); font-size:9.5px; margin-bottom:4px;">INCLUDED IN BACKUP</div>
+        <div class="mono" style="font-size:11px;">
+          • Calendar &amp; Activity: <strong>${attKeys.length}</strong> days (${attendedCount} worked out, ${restCount} rest, ${missedCount} missed)<br/>
+          • Workout Routine: <strong>${(appState.days || []).length}</strong> split days, <strong>${totalExercises}</strong> exercises<br/>
+          • Diet &amp; Meal Logs: <strong>${dietMealDays}</strong> logged day(s)<br/>
+          • Gym Pass &amp; Alarm: <strong>${hasPass ? 'Configured' : 'Default'}</strong>
+        </div>
+      `;
+    }
+
     function exportDataJSON() {
-      const dataStr = JSON.stringify(appState, null, 2);
+      const payload = Object.assign({}, appState, {
+        backupVersion: 2,
+        exportedAt: new Date().toISOString()
+      });
+      const dataStr = JSON.stringify(payload, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -5532,7 +5578,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('JSON BACKUP EXPORTED');
     }
 
@@ -5548,7 +5594,12 @@
             return;
           }
           appState.days = sanitizeDaysArray(imported.days);
-          appState.activeDayId = appState.days[0].id;
+          appState.activeDayId = appState.days.some(d => d.id === imported.activeDayId)
+            ? imported.activeDayId
+            : appState.days[0].id;
+          if (['workout', 'calendar', 'diet'].includes(imported.activeView)) {
+            appState.activeView = imported.activeView;
+          }
           if (imported.membership) appState.membership = Object.assign(getDefaultMembership(), imported.membership);
           if (imported.reminder) appState.reminder = Object.assign(appState.reminder, imported.reminder);
           if (imported.attendance && typeof imported.attendance === 'object') appState.attendance = imported.attendance;
@@ -5557,6 +5608,16 @@
           }
           if (imported.dietPlan && typeof imported.dietPlan === 'object') {
             appState.dietPlan = Object.assign(appState.dietPlan, imported.dietPlan);
+            if (!appState.dietPlan.dayPreferences || typeof appState.dietPlan.dayPreferences !== 'object') {
+              const fallbackPref = appState.dietPlan.preference || 'omnivore';
+              appState.dietPlan.dayPreferences = {
+                MON: fallbackPref, TUE: fallbackPref, WED: fallbackPref,
+                THU: fallbackPref, FRI: fallbackPref, SAT: fallbackPref, SUN: fallbackPref
+              };
+            }
+            if (!appState.dietPlan.checkedMealsByDay || typeof appState.dietPlan.checkedMealsByDay !== 'object') {
+              appState.dietPlan.checkedMealsByDay = {};
+            }
             if (!appState.dietPlan.selectedMealOffsets || typeof appState.dietPlan.selectedMealOffsets !== 'object') {
               appState.dietPlan.selectedMealOffsets = {};
             }
