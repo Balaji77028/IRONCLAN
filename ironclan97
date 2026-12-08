@@ -86,6 +86,14 @@
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
 
     html, body {
@@ -2182,12 +2190,14 @@
 
       <div class="glass-input" style="padding:11px 13px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border-color:var(--emerald-border);">
         <div>
-          <div class="eyebrow-label" style="color:var(--emerald); font-size:9px;">COACH PRESET // 4-WEEK CYCLE</div>
-          <div style="font-size:12px; font-weight:800; margin-top:2px;">Beginner Hypertrophy (4-Day Upper/Lower)</div>
+          <div class="eyebrow-label" style="color:var(--emerald); font-size:9px;">COACH PRESET // BODY-SCALED</div>
+          <div style="font-size:12px; font-weight:800; margin-top:2px;">Quick-Apply 4, 5 or 6-Day Split</div>
         </div>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <button type="button" class="btn-soft" style="padding:6px 10px; font-size:10px; border-color:var(--emerald-border); color:var(--emerald); background:var(--emerald-soft);" onclick="applyCoachHypertrophyPreset()">APPLY 4-DAY PLAN</button>
-          <a href="coach-plan.html" target="_blank" rel="noopener" class="btn-ghost" style="padding:6px 10px; font-size:10px; text-decoration:none;">4-WK VIEWER</a>
+        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="btn-soft" style="padding:6px 9px; font-size:10px; border-color:var(--emerald-border); color:var(--emerald); background:var(--emerald-soft);" onclick="applyCoachHypertrophyPreset(4)">4-DAY</button>
+          <button type="button" class="btn-soft" style="padding:6px 9px; font-size:10px; border-color:var(--emerald-border); color:var(--emerald); background:var(--emerald-soft);" onclick="applyCoachHypertrophyPreset(5)">5-DAY</button>
+          <button type="button" class="btn-soft" style="padding:6px 9px; font-size:10px; border-color:var(--emerald-border); color:var(--emerald); background:var(--emerald-soft);" onclick="applyCoachHypertrophyPreset(6)">6-DAY</button>
+          <a href="coach-plan.html" target="_blank" rel="noopener" class="btn-ghost" style="padding:6px 9px; font-size:10px; text-decoration:none;">4-WK VIEWER</a>
         </div>
       </div>
 
@@ -5024,23 +5034,30 @@
         `Generates a ${daysPerWeek}-day ${level.toUpperCase()} ${goalNames[goal]} split with ${focusNames[focus]}, auto-scaled to ${weight}kg body weight.`;
     }
 
-    function applyCoachHypertrophyPreset() {
-      appState.days = getDefaultDays();
-      appState.plannerProfile = Object.assign(appState.plannerProfile, {
-        daysPerWeek: 4,
-        level: 'beginner',
-        goal: 'muscle_gain',
-        focus: 'balanced'
-      });
-      appState.activeDayId = getTodayWorkoutDayId() || 'day-mon';
-      saveState('COACH 4-DAY HYPERTROPHY APPLIED');
-      closeModal('personalPlannerModal');
-      renderDayTabs();
-      renderActiveDayWorkout();
+    function applyCoachHypertrophyPreset(daysOverride = 4) {
+      const daysInput = document.getElementById('planDaysInput');
+      if (daysInput) daysInput.value = String(daysOverride);
+      updatePlannerLiveMetrics();
+      if (daysOverride === 4 && (!document.getElementById('planWeightInput') || Number(document.getElementById('planWeightInput').value) === 70) && document.getElementById('planLevelInput').value === 'beginner' && document.getElementById('planGoalInput').value === 'muscle_gain') {
+        appState.days = getDefaultDays();
+        appState.plannerProfile = Object.assign(appState.plannerProfile, {
+          daysPerWeek: 4,
+          level: 'beginner',
+          goal: 'muscle_gain',
+          focus: 'balanced'
+        });
+        appState.activeDayId = getTodayWorkoutDayId() || 'day-mon';
+        saveState('COACH 4-DAY HYPERTROPHY APPLIED');
+        closeModal('personalPlannerModal');
+        renderDayTabs();
+        renderActiveDayWorkout();
+        return;
+      }
+      generatePersonalWorkoutPlan();
     }
 
     function generatePersonalWorkoutPlan(event) {
-      event.preventDefault();
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
       const weight = Math.max(30, Number(document.getElementById('planWeightInput').value) || 70);
       const height = Math.max(120, Number(document.getElementById('planHeightInput').value) || 175);
       const daysPerWeek = parseInt(document.getElementById('planDaysInput').value, 10) || 5;
@@ -5050,13 +5067,17 @@
 
       appState.plannerProfile = { weight, height, daysPerWeek, level, goal, focus };
 
+      const heightM = height / 100;
+      const bmi = weight / (heightM * heightM);
+      // Adjust relative load factor slightly if BMI is high (preserve realistic strength-to-weight scaling)
+      const effectiveBodyWeight = bmi > 27 ? weight * (27 / bmi + (1 - 27 / bmi) * 0.45) : weight;
       const levelMult = level === 'beginner' ? 0.55 : (level === 'expert' ? 1.15 : 0.85);
       const setCount = level === 'beginner' ? 3 : (level === 'expert' ? 4 : 3);
       const repTarget = goal === 'fat_loss' ? 15 : (goal === 'muscle_gain' ? 10 : 12);
 
       const scaleW = (ratio, minStep = 2.5) => {
         if (ratio === 0) return 0;
-        const raw = weight * ratio * levelMult;
+        const raw = effectiveBodyWeight * ratio * levelMult;
         return Math.max(minStep, Math.round(raw / minStep) * minStep);
       };
 
@@ -5117,6 +5138,36 @@
             makeEx('Lying Leg Curl', 'Hamstrings', 0.45, 12, 'Hips flat on pad')
           ]
         },
+        pushB: {
+          title: 'PUSH B // UPPER CHEST, DELTS & TRICEPS',
+          exercises: [
+            makeEx('Incline Dumbbell Press', 'Upper Chest', 0.30, repTarget, '30-deg bench, deep stretch'),
+            makeEx('Arnold Press', 'Shoulders', 0.22, repTarget, 'Controlled rotation'),
+            makeEx('Dumbbell Chest Fly', 'Chest', 0.16, 12, 'Controlled arc stretch'),
+            makeEx('Dumbbell Lateral Raises', 'Side Delts', 0.12, 15, 'Strict lateral raise'),
+            makeEx('Skull Crushers', 'Triceps', 0.28, 12, 'Lock upper arms')
+          ]
+        },
+        pullB: {
+          title: 'PULL B // BACK THICKNESS & ARMS',
+          exercises: [
+            makeEx('Seated Cable Row', 'Mid Back', 0.65, 12, '1s squeeze at sternum'),
+            makeEx('Single-Arm Dumbbell Row', 'Lats', 0.30, 10, 'Pull to hip pocket'),
+            makeEx('Pull-Ups', 'Back // Lats', 0, level === 'beginner' ? 6 : 8, 'Full dead-hang stretch'),
+            makeEx('Face Pulls', 'Rear Delts', 0.25, 15, 'External rotation'),
+            makeEx('Hammer Curls', 'Biceps & Brachialis', 0.18, 12, 'Neutral grip')
+          ]
+        },
+        legsB: {
+          title: 'LEGS B // GLUTES, HAMSTRINGS & CALVES',
+          exercises: [
+            makeEx('Hip Thrust', 'Glutes', 0.95, 12, '1s peak pause'),
+            makeEx('Bulgarian Split Squat', 'Quads & Glutes', 0.20, 10, 'Controlled descent'),
+            makeEx('Lying Leg Curl', 'Hamstrings', 0.45, 12, 'Hips flat on bench'),
+            makeEx('Leg Extension', 'Quads', 0.50, 12, '1s top squeeze'),
+            makeEx('Standing Calf Raises', 'Calves', 0.60, 15, '2s bottom stretch')
+          ]
+        },
         fullA: {
           title: 'FULL BODY A // COMPOUND STRENGTH',
           exercises: [
@@ -5171,7 +5222,9 @@
         3: ['fullA', 'recovery', 'fullB', 'recovery', 'fullA', 'conditioning', 'recovery'],
         4: ['push', 'legs', 'recovery', 'upper', 'lower', 'conditioning', 'recovery'],
         5: ['push', 'pull', 'legs', 'upper', 'lower', 'recovery', 'recovery'],
-        6: ['push', 'pull', 'legs', 'upper', 'lower', 'conditioning', 'recovery']
+        6: goal === 'fat_loss'
+          ? ['push', 'pull', 'legs', 'upper', 'lower', 'conditioning', 'recovery']
+          : ['push', 'pull', 'legs', 'pushB', 'pullB', 'legsB', 'recovery']
       };
 
       const weekKeys = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
