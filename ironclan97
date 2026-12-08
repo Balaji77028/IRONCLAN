@@ -461,13 +461,10 @@
     .day-tabs-scroll {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 6px;
       margin-bottom: 14px;
-      scrollbar-width: none;
     }
-    .day-tabs-scroll::-webkit-scrollbar { display: none; }
 
     .day-pill {
       display: inline-flex;
@@ -1441,10 +1438,13 @@
             <h2 id="activeDayTitle" class="session-title">Push — Chest, Shoulders &amp; Triceps</h2>
           </div>
 
-          <button type="button" class="btn-ghost" onclick="confirmResetDay()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            <span>Reset Day</span>
-          </button>
+          <div style="display:flex; align-items:center; gap:7px;">
+            <button type="button" id="jumpTodayWorkoutBtn" class="btn-soft hidden" style="padding:7px 10px; font-size:10.5px;" onclick="jumpToTodayWorkoutDay()">Today</button>
+            <button type="button" class="btn-ghost" onclick="confirmResetDay()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>Reset Day</span>
+            </button>
+          </div>
         </div>
 
         <div class="progress-grid">
@@ -2793,6 +2793,7 @@
       theme: 'dark',
       activeView: 'workout',
       activeDayId: 'day-mon',
+      lastOpenedDate: '',
       membership: getDefaultMembership(),
       reminder: {
         enabled: true,
@@ -2955,6 +2956,7 @@
             appState.activeDayId = appState.days.some(d => d.id === parsed.activeDayId)
               ? parsed.activeDayId
               : appState.days[0].id;
+            appState.lastOpenedDate = typeof parsed.lastOpenedDate === 'string' ? parsed.lastOpenedDate : '';
             appState.membership = Object.assign(getDefaultMembership(), parsed.membership || {});
             appState.reminder = Object.assign(appState.reminder, parsed.reminder || {});
             appState.attendance = (parsed.attendance && typeof parsed.attendance === 'object') ? parsed.attendance : {};
@@ -2996,20 +2998,58 @@
       }
     }
 
+    function getTodayWeekdayShort() {
+      return ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date().getDay()];
+    }
+
+    function getTodayWorkoutDayId() {
+      const todayShort = getTodayWeekdayShort();
+      const todayId = `day-${todayShort.toLowerCase()}`;
+      const match = appState.days.find(d => d.id === todayId || String(d.shortLabel || '').toUpperCase() === todayShort);
+      return match ? match.id : (appState.days[0] && appState.days[0].id);
+    }
+
+    function getDateForWeekdaySlot(day) {
+      const weekOrder = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const short = String((day && day.shortLabel) || '').toUpperCase();
+      let targetIdx = weekOrder.indexOf(short);
+      if (targetIdx === -1 && day && day.id) {
+        targetIdx = weekOrder.findIndex(k => day.id === `day-${k.toLowerCase()}`);
+      }
+      if (targetIdx === -1) return null;
+
+      const now = new Date();
+      const todayMondayIdx = (now.getDay() + 6) % 7; // 0 = MON .. 6 = SUN
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (targetIdx - todayMondayIdx));
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return {
+        dateStr,
+        isToday: targetIdx === todayMondayIdx
+      };
+    }
+
+    function jumpToTodayWorkoutDay() {
+      const todayId = getTodayWorkoutDayId();
+      if (todayId) {
+        selectWorkoutDay(todayId);
+      }
+    }
+
     function initApp() {
       loadState();
       applyTheme(appState.theme || 'dark', false);
       initAnalogClockInteractions();
       populateWorkoutCatalogUI();
 
-      // Default to today's weekday if untouched
+      // Auto-sync to today's weekday on first visit or when a new calendar day begins
+      const todayStr = getTodayDateStr();
       const rawSaved = localStorage.getItem(STORAGE_KEY);
-      if (!rawSaved) {
-        const jsDayMap = ['day-sun', 'day-mon', 'day-tue', 'day-wed', 'day-thu', 'day-fri', 'day-sat'];
-        const todayId = jsDayMap[new Date().getDay()];
-        if (appState.days.some(d => d.id === todayId)) {
-          appState.activeDayId = todayId;
-        }
+      if (!rawSaved || appState.lastOpenedDate !== todayStr) {
+        const todayDayId = getTodayWorkoutDayId();
+        if (todayDayId) appState.activeDayId = todayDayId;
+        appState.dietPlan.activeDietDay = getTodayWeekdayShort();
+        appState.lastOpenedDate = todayStr;
+        saveState();
       }
 
       renderAll();
@@ -3280,18 +3320,18 @@
       const container = document.getElementById('dayTabsContainer');
       if (!container) return;
 
-      const jsDayMap = ['day-sun', 'day-mon', 'day-tue', 'day-wed', 'day-thu', 'day-fri', 'day-sat'];
-      const todayDayId = jsDayMap[new Date().getDay()];
+      const todayShort = getTodayWeekdayShort();
+      const todayDayId = `day-${todayShort.toLowerCase()}`;
 
       container.innerHTML = appState.days.map(day => {
         const isActive = day.id === appState.activeDayId;
-        const isToday = day.id === todayDayId;
+        const isToday = day.id === todayDayId || String(day.shortLabel || '').toUpperCase() === todayShort;
         const totalSets = day.exercises.reduce((acc, ex) => acc + ex.sets.length, 0);
         const doneSets = day.exercises.reduce((acc, ex) => acc + ex.sets.filter(s => s.done).length, 0);
         const isCompleted = totalSets > 0 && doneSets === totalSets;
 
         return `
-          <button type="button" class="day-pill ${isActive ? 'active' : ''} ${isToday ? 'is-today' : ''}" onclick="selectWorkoutDay('${day.id}')">
+          <button type="button" class="day-pill ${isActive ? 'active' : ''} ${isToday ? 'is-today' : ''}" onclick="selectWorkoutDay('${day.id}')" title="${isToday ? 'Today' : escapeHtml(day.title)}">
             <span>${escapeHtml(day.shortLabel)}</span>
             ${isCompleted ? '<span style="font-size:10px;">✓</span>' : (isToday && !isActive ? '<span class="status-dot" style="width:5px;height:5px;"></span>' : '')}
           </button>
@@ -3312,7 +3352,18 @@
 
       const dayIdx = appState.days.findIndex(d => d.id === day.id);
       document.getElementById('activeDayBadge').textContent = `DAY ${String(dayIdx + 1).padStart(2, '0')} // ${day.shortLabel}`;
-      document.getElementById('activeDayDate').textContent = formatDisplayDate(getTodayDateStr());
+      const slotDate = getDateForWeekdaySlot(day);
+      const activeDayDateEl = document.getElementById('activeDayDate');
+      const jumpTodayBtn = document.getElementById('jumpTodayWorkoutBtn');
+      if (slotDate) {
+        activeDayDateEl.textContent = slotDate.isToday
+          ? `TODAY · ${formatDisplayDate(slotDate.dateStr)}`
+          : formatDisplayDate(slotDate.dateStr);
+        if (jumpTodayBtn) jumpTodayBtn.classList.toggle('hidden', slotDate.isToday);
+      } else {
+        activeDayDateEl.textContent = formatDisplayDate(getTodayDateStr());
+        if (jumpTodayBtn) jumpTodayBtn.classList.add('hidden');
+      }
       document.getElementById('activeDayTitle').textContent = day.title;
 
       let totalSets = 0;
@@ -5079,7 +5130,7 @@
         };
       });
 
-      appState.activeDayId = 'day-mon';
+      appState.activeDayId = getTodayWorkoutDayId() || 'day-mon';
       appState.dietPlan.weight = weight;
       appState.dietPlan.goal = goal;
       saveState('CUSTOM PERSONAL PLAN APPLIED');
@@ -5641,7 +5692,7 @@
         'This resets your workout routine to the default 7-day split. Your attendance history and membership will remain intact.',
         () => {
           appState.days = getDefaultDays();
-          appState.activeDayId = appState.days[0].id;
+          appState.activeDayId = getTodayWorkoutDayId() || appState.days[0].id;
           saveState('DEFAULT SPLIT RESTORED');
           closeModal('backupModal');
           renderAll();
