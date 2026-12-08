@@ -1688,71 +1688,83 @@
         </div>
       </section>
 
-      <!-- Diet Configuration Panel -->
-      <section class="glass-card progress-card">
-        <div class="section-header-row" style="margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-          <div>
-            <div class="eyebrow-label" style="color:var(--emerald);">Nutrition &amp; Allergy Filter</div>
-            <h2 style="margin:3px 0 0; font-size:18px; font-weight:800;">Custom Goal &amp; Diet Planner</h2>
-          </div>
-          <span id="dietSafetyBadge" class="membership-status-badge active">Safe Range: 1.6–2.0g/kg</span>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:10px;">
-          <div>
-            <label class="form-label">Body Weight (kg)</label>
-            <input type="number" id="dietWeightInput" min="30" max="250" step="0.5" value="70" class="glass-input form-input mono" oninput="updateDietSettingsAndPlan()" />
-          </div>
-          <div>
-            <label class="form-label">Fitness Goal</label>
-            <select id="dietGoalInput" class="glass-input form-input" onchange="updateDietSettingsAndPlan()">
-              <option value="fat_loss">Reduce Fat (Deficit)</option>
-              <option value="muscle_gain" selected>Gain Muscle (Surplus)</option>
-              <option value="get_fit">Get Fit (Maintenance)</option>
-            </select>
-          </div>
-          <div>
-            <label id="dietPrefLabelForDay" class="form-label">Diet Preference</label>
-            <select id="dietPrefInput" class="glass-input form-input" onchange="updateDietSettingsAndPlan()">
-              <option value="omnivore" selected>Non-Veg + Eggs + Veg</option>
-              <option value="eggetarian">Eggetarian (Eggs + Veg)</option>
-              <option value="vegetarian">Pure Vegetarian</option>
-              <option value="vegan">100% Plant-Based / Vegan</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
-          <button type="button" class="btn-ghost" style="padding:6px 11px; font-size:11px;" onclick="applyCurrentDayPrefToAllDays()">
-            Apply This Preference to All 7 Days
-          </button>
-        </div>
-
-        <div class="form-field">
-          <label class="form-label">Allergies / Foods to Avoid (Comma Separated)</label>
-          <input type="text" id="dietAllergiesInput" placeholder="e.g., Dairy, Peanuts, Eggs, Soy, Gluten, Seafood..." class="glass-input form-input" oninput="updateDietSettingsAndPlan()" />
-          <div class="reason-pills" style="margin-bottom:0;">
-            <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Dairy')">+ Dairy</button>
-            <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Peanuts')">+ Peanuts</button>
-            <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Eggs')">+ Eggs</button>
-            <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Soy')">+ Soy</button>
-            <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Gluten')">+ Gluten</button>
-            <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Seafood')">+ Seafood</button>
-          </div>
-        </div>
-
-        <div class="glass-input" style="padding:12px 14px; margin-top:12px; border-color:var(--emerald-border);">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <div>
-              <div style="font-size:13px; font-weight:700;">Include Protein Powder Supplement?</div>
-              <div class="muted-text" style="font-size:11.5px; margin-top:2px;">
-                Enable if whole foods alone cannot complete your daily protein target.
-              </div>
+      <!-- Collapsible Diet Configuration Panel -->
+      <section class="glass-card" style="padding:12px 14px; margin-bottom:16px;">
+        <button type="button" id="dietPlannerToggleBtn" onclick="toggleDietPlannerPanel()" aria-expanded="false" aria-controls="dietPlannerBody" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left;">
+          <div style="min-width:0;">
+            <div class="eyebrow-label" style="color:var(--emerald); font-size:9.5px;">Custom Goal &amp; Diet Planner</div>
+            <div id="dietPlannerSummaryLine" class="mono" style="font-size:12px; font-weight:800; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              70kg • Gain Muscle • Non-Veg
             </div>
-            <input type="checkbox" id="dietUseProteinPowderToggle" class="cyber-checkbox" onchange="updateDietSettingsAndPlan()" />
           </div>
-          <div class="emerald-text" style="font-size:11px; font-weight:600; margin-top:8px; padding-top:8px; border-top:1px solid var(--glass-border);">
-            Safety Standard: Max 1–2 scoops/day (≤30% of total protein). ≥70% from whole foods.
+          <span id="dietPlannerTogglePill" class="btn-soft" style="padding:6px 10px; font-size:10px; flex-shrink:0;">
+            <span id="dietPlannerToggleLabel">Customize</span>
+            <span id="dietPlannerToggleArrow" style="display:inline-block; transition:transform 0.2s ease;">▾</span>
+          </span>
+        </button>
+
+        <div id="dietPlannerBody" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--glass-border);">
+          <div class="section-header-row" style="margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+            <span class="eyebrow-label" style="color:var(--emerald);">Nutrition &amp; Allergy Filter</span>
+            <span id="dietSafetyBadge" class="membership-status-badge active">Safe Range: 1.6–2.0g/kg</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:10px;">
+            <div>
+              <label class="form-label">Body Weight (kg)</label>
+              <input type="number" id="dietWeightInput" min="30" max="250" step="0.5" value="70" class="glass-input form-input mono" oninput="updateDietSettingsAndPlan()" />
+            </div>
+            <div>
+              <label class="form-label">Fitness Goal</label>
+              <select id="dietGoalInput" class="glass-input form-input" onchange="updateDietSettingsAndPlan()">
+                <option value="fat_loss">Reduce Fat (Deficit)</option>
+                <option value="muscle_gain" selected>Gain Muscle (Surplus)</option>
+                <option value="get_fit">Get Fit (Maintenance)</option>
+              </select>
+            </div>
+            <div>
+              <label id="dietPrefLabelForDay" class="form-label">Diet Preference</label>
+              <select id="dietPrefInput" class="glass-input form-input" onchange="updateDietSettingsAndPlan()">
+                <option value="omnivore" selected>Non-Veg + Eggs + Veg</option>
+                <option value="eggetarian">Eggetarian (Eggs + Veg)</option>
+                <option value="vegetarian">Pure Vegetarian</option>
+                <option value="vegan">100% Plant-Based / Vegan</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+            <button type="button" class="btn-ghost" style="padding:6px 11px; font-size:11px;" onclick="applyCurrentDayPrefToAllDays()">
+              Apply This Preference to All 7 Days
+            </button>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Allergies / Foods to Avoid (Comma Separated)</label>
+            <input type="text" id="dietAllergiesInput" placeholder="e.g., Dairy, Peanuts, Eggs, Soy, Gluten, Seafood..." class="glass-input form-input" oninput="updateDietSettingsAndPlan()" />
+            <div class="reason-pills" style="margin-bottom:0;">
+              <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Dairy')">+ Dairy</button>
+              <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Peanuts')">+ Peanuts</button>
+              <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Eggs')">+ Eggs</button>
+              <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Soy')">+ Soy</button>
+              <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Gluten')">+ Gluten</button>
+              <button type="button" class="reason-pill" onclick="toggleDietAllergyTag('Seafood')">+ Seafood</button>
+            </div>
+          </div>
+
+          <div class="glass-input" style="padding:12px 14px; margin-top:12px; border-color:var(--emerald-border);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <div style="font-size:13px; font-weight:700;">Include Protein Powder Supplement?</div>
+                <div class="muted-text" style="font-size:11.5px; margin-top:2px;">
+                  Enable if whole foods alone cannot complete your daily protein target.
+                </div>
+              </div>
+              <input type="checkbox" id="dietUseProteinPowderToggle" class="cyber-checkbox" onchange="updateDietSettingsAndPlan()" />
+            </div>
+            <div class="emerald-text" style="font-size:11px; font-weight:600; margin-top:8px; padding-top:8px; border-top:1px solid var(--glass-border);">
+              Safety Standard: Max 1–2 scoops/day (≤30% of total protein). ≥70% from whole foods.
+            </div>
           </div>
         </div>
       </section>
@@ -5361,6 +5373,19 @@
       renderDietView();
     }
 
+    function toggleDietPlannerPanel() {
+      const body = document.getElementById('dietPlannerBody');
+      const btn = document.getElementById('dietPlannerToggleBtn');
+      const label = document.getElementById('dietPlannerToggleLabel');
+      const arrow = document.getElementById('dietPlannerToggleArrow');
+      if (!body || !btn) return;
+      const willOpen = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (label) label.textContent = willOpen ? 'Hide' : 'Customize';
+      if (arrow) arrow.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
     function selectDietDay(dayKey) {
       appState.dietPlan.activeDietDay = dayKey;
       saveState();
@@ -5412,6 +5437,24 @@
 
       const activeBadgeEl = document.getElementById('dietActiveDayPrefBadge');
       if (activeBadgeEl) activeBadgeEl.textContent = `${activeDay} • ${prefShortBadge[dayPref] || 'NON-VEG'}`;
+
+      const goalShortLabel = {
+        fat_loss: 'Fat Loss',
+        muscle_gain: 'Gain Muscle',
+        get_fit: 'Get Fit'
+      };
+      const summaryLineEl = document.getElementById('dietPlannerSummaryLine');
+      if (summaryLineEl) {
+        const parts = [
+          `${Math.max(30, Number(d.weight) || 70)}kg`,
+          goalShortLabel[d.goal] || 'Gain Muscle',
+          prefShortBadge[dayPref] || 'NON-VEG'
+        ];
+        const allergyList = parseAllergyTokens(d.allergies);
+        if (allergyList.length) parts.push(`${allergyList.length} Allergy Filter`);
+        if (d.useProteinPowder) parts.push('+ Whey/Plant');
+        summaryLineEl.textContent = parts.join(' • ');
+      }
 
       const prefLabelEl = document.getElementById('dietPrefLabelForDay');
       if (prefLabelEl) prefLabelEl.textContent = `Diet Preference (${activeDay})`;
