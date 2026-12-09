@@ -389,6 +389,84 @@
       height: 16px;
     }
 
+    .phone-guide-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    #phoneGuideBtn.first-time-glow {
+      position: relative;
+      background: linear-gradient(135deg, #0A84FF, #5E5CE6);
+      color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(10, 132, 255, 0.85), 0 0 28px rgba(94, 92, 230, 0.45);
+      animation: phoneGlowPulse 1.8s ease-in-out infinite;
+    }
+
+    #phoneGuideBtn.first-time-glow svg {
+      stroke: #FFFFFF;
+    }
+
+    #phoneGuideBtn.first-time-glow::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      border: 2px solid rgba(10, 132, 255, 0.8);
+      pointer-events: none;
+      animation: phoneHaloRing 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .phone-guide-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background-color: var(--sys-green);
+      border: 2px solid var(--bg-base);
+      box-shadow: 0 0 8px var(--sys-green);
+    }
+
+    .phone-guide-hint {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: -4px;
+      z-index: 25;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0A84FF, #5E5CE6);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.45);
+      animation: phoneHintFloat 2s ease-in-out infinite;
+    }
+
+    @keyframes phoneGlowPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 12px rgba(10, 132, 255, 0.80), 0 0 24px rgba(94, 92, 230, 0.40);
+      }
+      50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 18px rgba(10, 132, 255, 0.95), 0 0 36px rgba(94, 92, 230, 0.65);
+      }
+    }
+
+    @keyframes phoneHaloRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+
+    @keyframes phoneHintFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
     .ios-large-title-row {
       display: flex;
       align-items: flex-end;
@@ -1394,9 +1472,13 @@
           <button type="button" class="ios-circle-btn" onclick="openClockPicker('reminder')" title="Daily Reminder" aria-label="Daily Reminder">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sys-orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           </button>
-          <button type="button" class="ios-circle-btn" onclick="openModal('iosHelpModal')" title="Add to Home Screen" aria-label="iPhone Home Screen Guide">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sys-blue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          </button>
+          <div class="phone-guide-wrap">
+            <button type="button" id="phoneGuideBtn" class="ios-circle-btn" onclick="openPhoneGuideModal()" title="How to Use &amp; Install Guide" aria-label="iPhone Home Screen Guide">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sys-blue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              <span id="phoneGuideDot" class="phone-guide-dot hidden"></span>
+            </button>
+            <button type="button" id="phoneGuideHintPill" class="phone-guide-hint hidden" onclick="openPhoneGuideModal()">Tap Guide ↑</button>
+          </div>
           <button type="button" class="ios-circle-btn" onclick="openModal('backupModal')" title="Backup &amp; Restore" aria-label="Backup Vault">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </button>
@@ -2368,6 +2450,7 @@
     const STORAGE_KEY = 'ironclan_workout_tracker_v1';
     const LEGACY_STORAGE_KEYS = ['ironlog_workout_tracker_v1'];
     const TOUR_SEEN_KEY = 'ironclan_tour_seen_v1';
+    const PHONE_GUIDE_SEEN_KEY = 'ironclan_phone_guide_opened_v1';
 
     function isFutureDateStr(dateStr) {
       return Boolean(dateStr && dateStr > getTodayDateStr());
@@ -3113,6 +3196,8 @@
       requestAnimationFrame(() => requestAnimationFrame(finishHydration));
       setTimeout(finishHydration, 60);
 
+      syncPhoneGuideFirstTimeGlow(!hadExistingStorage);
+
       if (!hadExistingStorage && !hasSeenTourStorage && !appState.tourCompleted) {
         setTimeout(() => startInteractiveTour(true), 280);
       }
@@ -3362,6 +3447,23 @@
       if (appState.activeView === 'calendar') renderCalendarView();
       if (appState.activeView === 'diet') renderDietView();
       if (persist) saveState();
+    }
+
+    function syncPhoneGuideFirstTimeGlow(isFirstTimeUser = false) {
+      const hasOpened = localStorage.getItem(PHONE_GUIDE_SEEN_KEY) === '1';
+      const shouldGlow = isFirstTimeUser && !hasOpened;
+      const btn = document.getElementById('phoneGuideBtn');
+      const dot = document.getElementById('phoneGuideDot');
+      const hint = document.getElementById('phoneGuideHintPill');
+      if (btn) btn.classList.toggle('first-time-glow', shouldGlow);
+      if (dot) dot.classList.toggle('hidden', !shouldGlow);
+      if (hint) hint.classList.toggle('hidden', !shouldGlow);
+    }
+
+    function openPhoneGuideModal() {
+      try { localStorage.setItem(PHONE_GUIDE_SEEN_KEY, '1'); } catch (e) {}
+      syncPhoneGuideFirstTimeGlow(false);
+      openModal('iosHelpModal');
     }
 
     function openModal(id) {
@@ -5044,6 +5146,13 @@
 
     // Interactive First-Time Walkthrough Engine
     const TOUR_STEPS = [
+      {
+        view: 'workout',
+        selector: '#phoneGuideBtn',
+        title: 'Start with the Guide Icon',
+        body: 'See the glowing blue <strong>Phone</strong> icon at the top right? Tap it anytime to open the full <strong>How to Use IRON CLAN</strong> guide, replay this interactive tour, or install the app on your phone.',
+        hint: 'Tap the glowing Phone icon anytime, or press Next →'
+      },
       {
         view: 'workout',
         selector: '.ios-segmented',
