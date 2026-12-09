@@ -5145,12 +5145,12 @@
       if (target) {
         const rect = target.getBoundingClientRect();
         if (rect.top < 70 || rect.bottom > window.innerHeight - 170) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.scrollIntoView({ behavior: 'auto', block: 'center' });
         }
       }
       positionTourSpotlight();
       clearTimeout(tourState.scrollTimer);
-      tourState.scrollTimer = setTimeout(positionTourSpotlight, 240);
+      tourState.scrollTimer = setTimeout(positionTourSpotlight, 120);
     }
 
     function positionTourSpotlight() {
