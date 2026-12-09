@@ -1275,7 +1275,7 @@
       </div>
 
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <button type="button" id="quickCheckInBtn" class="btn-ios-primary" onclick="openClockPicker('todayCheckIn')">
+        <button type="button" id="quickCheckInBtn" class="btn-ios-green" onclick="handleTodayClockCheckInOut()">
           <span id="quickCheckInLabel">Check In</span>
         </button>
         <button type="button" class="btn-ios-fill" onclick="triggerReminderAlert(true)">Test Alert</button>
@@ -1334,6 +1334,16 @@
               <div class="num-rounded" style="font-size:26px; font-weight:800; margin-top:2px;">
                 <span id="exDoneCount">0</span><span style="font-size:17px; color:var(--label-secondary);"> / <span id="exTotalCount">0</span></span>
               </div>
+            </div>
+          </div>
+
+          <div id="workoutCalendarSyncBar" style="margin-top:12px; padding:10px 14px; border-radius:16px; background:var(--bg-fill); border:1px solid var(--separator); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <button type="button" id="workoutCalendarLinkBtn" onclick="openCalendarForActiveWorkoutDay()" style="display:flex; align-items:center; gap:8px; text-align:left; min-width:0; flex:1;" title="View linked date in Calendar">
+              <span id="workoutCalendarDot" style="width:9px; height:9px; border-radius:999px; background:var(--label-tertiary); flex-shrink:0;"></span>
+              <span id="workoutCalendarStatusText" style="font-size:13px; font-weight:700; color:var(--label-secondary); overflow:hidden; text-overflow:ellipsis;">Calendar: Not Checked In • View ↗</span>
+            </button>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <button type="button" id="workoutCheckInOutBtn" class="btn-ios-green" style="min-height:38px; padding:6px 14px; font-size:13.5px;" onclick="toggleWorkoutDayCheckInOut()">Check In</button>
             </div>
           </div>
         </div>
@@ -1398,7 +1408,7 @@
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-ios-fill" onclick="logTodayAsRestDay()">Rest Day</button>
             <button type="button" class="btn-ios-fill" style="color:var(--sys-orange);" onclick="openTodayMissedPrompt()">Log Missed</button>
-            <button type="button" class="btn-ios-green" onclick="openClockPicker('todayCheckIn')">Check In Today</button>
+            <button type="button" id="calTodayQuickActionBtn" class="btn-ios-green" onclick="handleTodayClockCheckInOut()">Check In Today</button>
           </div>
         </div>
       </section>
@@ -1409,6 +1419,7 @@
           <div>
             <div style="font-size:13px; font-weight:700; color:var(--label-secondary);">Selected Date</div>
             <h3 id="selectedDateHeading" style="margin:3px 0 0; font-size:20px; font-weight:800;">Today</h3>
+            <button type="button" id="selectedDateLinkedWorkoutBtn" onclick="jumpFromCalendarToWorkoutDay()" class="btn-ios-tinted hidden" style="min-height:30px; padding:4px 10px; font-size:12px; margin-top:6px;">Open Workout ↗</button>
           </div>
 
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -2910,6 +2921,7 @@
       document.getElementById('navCalendarTab').classList.toggle('active', appState.activeView === 'calendar');
       document.getElementById('navDietTab').classList.toggle('active', appState.activeView === 'diet');
 
+      if (appState.activeView === 'workout') renderActiveDayWorkout();
       if (appState.activeView === 'calendar') renderCalendarView();
       if (appState.activeView === 'diet') renderDietView();
       if (persist) saveState();
@@ -3107,6 +3119,8 @@
       if (outerRing) outerRing.style.strokeDashoffset = (351.86 * (1 - setsRatio)).toFixed(2);
       if (innerRing) innerRing.style.strokeDashoffset = (238.76 * (1 - exRatio)).toFixed(2);
 
+      renderWorkoutCalendarSyncBar(day, slotDate ? slotDate.dateStr : getTodayDateStr());
+
       const container = document.getElementById('exercisesContainer');
       if (day.exercises.length === 0) {
         const isRestDay = /REST/i.test(day.title);
@@ -3213,10 +3227,20 @@
       } else {
         autoStampTodayWorkout(day, false);
       }
-      saveState(!wasDone ? 'Set Completed • Rest Started' : 'Set Unchecked');
+      const totalSets = day.exercises.reduce((a, e) => a + e.sets.length, 0);
+      const doneSets = day.exercises.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0);
+      const targetDateStr = getWorkoutDayDateStr(day);
+      const rec = appState.attendance[targetDateStr];
+      const toastMsg = !wasDone
+        ? (totalSets > 0 && doneSets === totalSets && rec && rec.status === 'attended' && !rec.checkOutTime
+          ? 'All Sets Complete • Tap Check Out when ready'
+          : 'Set Completed • Rest Started')
+        : 'Set Unchecked';
+      saveState(toastMsg);
       renderDayTabs();
       renderActiveDayWorkout();
       updateTodayCheckInHeaderUI();
+      if (appState.activeView === 'calendar') renderCalendarView();
     }
 
     function toggleAllSetsForExercise(exId, checked) {
@@ -3229,6 +3253,7 @@
       renderDayTabs();
       renderActiveDayWorkout();
       updateTodayCheckInHeaderUI();
+      if (appState.activeView === 'calendar') renderCalendarView();
     }
 
     function updateSetField(exId, setIdx, field, rawVal) {
@@ -3270,10 +3295,19 @@
       });
     }
 
-    function autoStampTodayWorkout(day, createIfMissing = true) {
-      const todayStr = getTodayDateStr();
-      const now = new Date();
-      const nowTimeStr = format12HourTime(now.getHours(), now.getMinutes());
+    function getWorkoutDayDateStr(day) {
+      const slot = getDateForWeekdaySlot(day);
+      return (slot && slot.dateStr) || getTodayDateStr();
+    }
+
+    function getWorkoutDayForDateStr(dateStr) {
+      const d = parseLocalDateStr(dateStr);
+      if (!d) return getActiveDay();
+      const short = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()];
+      return appState.days.find(item => item.id === `day-${short.toLowerCase()}` || String(item.shortLabel || '').toUpperCase() === short) || getActiveDay();
+    }
+
+    function buildExerciseLogSnapshot(day) {
       const doneSets = day.exercises.reduce((acc, ex) => acc + ex.sets.filter(s => s.done).length, 0);
       const exerciseLog = day.exercises
         .map(ex => {
@@ -3288,14 +3322,165 @@
           };
         })
         .filter(Boolean);
+      return { doneSets, exerciseLog };
+    }
 
-      const existing = appState.attendance[todayStr];
+    function performInstantCheckIn(dateStr, dayObj) {
+      const day = dayObj || getWorkoutDayForDateStr(dateStr) || getActiveDay();
+      const now = new Date();
+      const nowTimeStr = format12HourTime(now.getHours(), now.getMinutes());
+      const snap = buildExerciseLogSnapshot(day);
+      const existing = appState.attendance[dateStr] || {};
+      appState.attendance[dateStr] = {
+        status: 'attended',
+        checkInTime: nowTimeStr,
+        checkOutTime: '',
+        setsCompleted: Math.max(existing.setsCompleted || 0, snap.doneSets),
+        splitTitle: existing.splitTitle || day.title,
+        notes: existing.notes || '',
+        exerciseLog: snap.exerciseLog
+      };
+      calendarState.selectedDateStr = dateStr;
+      updateTodayCheckInHeaderUI();
+      renderActiveDayWorkout();
+      renderDayTabs();
+      if (appState.activeView === 'calendar') renderCalendarView();
+      saveState(`Checked In at ${nowTimeStr} • Calendar Linked`);
+    }
+
+    function performInstantCheckOut(dateStr, dayObj) {
+      const day = dayObj || getWorkoutDayForDateStr(dateStr) || getActiveDay();
+      const existing = appState.attendance[dateStr];
       if (!existing || existing.status !== 'attended') {
-        if (!createIfMissing) return;
-        appState.attendance[todayStr] = { status: 'attended', checkInTime: nowTimeStr, checkOutTime: '', setsCompleted: doneSets, splitTitle: day.title, notes: '', exerciseLog };
+        performInstantCheckIn(dateStr, day);
+        return;
+      }
+      const now = new Date();
+      const nowTimeStr = format12HourTime(now.getHours(), now.getMinutes());
+      const snap = buildExerciseLogSnapshot(day);
+      existing.checkOutTime = nowTimeStr;
+      existing.setsCompleted = Math.max(existing.setsCompleted || 0, snap.doneSets);
+      if (snap.exerciseLog.length > 0) existing.exerciseLog = snap.exerciseLog;
+      if (!existing.splitTitle) existing.splitTitle = day.title;
+      calendarState.selectedDateStr = dateStr;
+      const dur = computeDurationLabel(existing.checkInTime, existing.checkOutTime);
+      updateTodayCheckInHeaderUI();
+      renderActiveDayWorkout();
+      renderDayTabs();
+      if (appState.activeView === 'calendar') renderCalendarView();
+      saveState(dur ? `Checked Out at ${nowTimeStr} (${dur})` : `Checked Out at ${nowTimeStr}`);
+    }
+
+    function toggleWorkoutDayCheckInOut() {
+      const day = getActiveDay();
+      if (!day) return;
+      const dateStr = getWorkoutDayDateStr(day);
+      const rec = appState.attendance[dateStr];
+      if (rec && rec.status === 'attended' && !rec.checkOutTime) {
+        performInstantCheckOut(dateStr, day);
+      } else if (rec && rec.status === 'attended' && rec.checkOutTime) {
+        openCalendarForActiveWorkoutDay();
       } else {
-        existing.setsCompleted = doneSets;
-        existing.exerciseLog = exerciseLog;
+        performInstantCheckIn(dateStr, day);
+      }
+    }
+
+    function handleTodayClockCheckInOut() {
+      const todayStr = getTodayDateStr();
+      const todayDay = getWorkoutDayForDateStr(todayStr) || getActiveDay();
+      const rec = appState.attendance[todayStr];
+      if (rec && rec.status === 'attended' && !rec.checkOutTime) {
+        performInstantCheckOut(todayStr, todayDay);
+      } else if (rec && rec.status === 'attended' && rec.checkOutTime) {
+        openClockPicker('todayCheckIn');
+      } else {
+        performInstantCheckIn(todayStr, todayDay);
+      }
+    }
+
+    function openCalendarForActiveWorkoutDay() {
+      const day = getActiveDay();
+      const dateStr = getWorkoutDayDateStr(day);
+      const dt = parseLocalDateStr(dateStr);
+      if (dt) {
+        calendarState.year = dt.getFullYear();
+        calendarState.month = dt.getMonth();
+      }
+      calendarState.selectedDateStr = dateStr;
+      switchMainView('calendar');
+    }
+
+    function jumpFromCalendarToWorkoutDay() {
+      const day = getWorkoutDayForDateStr(calendarState.selectedDateStr);
+      if (day) appState.activeDayId = day.id;
+      switchMainView('workout');
+      renderDayTabs();
+      renderActiveDayWorkout();
+    }
+
+    function renderWorkoutCalendarSyncBar(day, dateStr) {
+      const dot = document.getElementById('workoutCalendarDot');
+      const text = document.getElementById('workoutCalendarStatusText');
+      const btn = document.getElementById('workoutCheckInOutBtn');
+      if (!dot || !text || !btn) return;
+      const rec = appState.attendance[dateStr];
+
+      if (rec && rec.status === 'attended' && !rec.checkOutTime) {
+        dot.style.background = 'var(--sys-green)';
+        text.style.color = 'var(--sys-green)';
+        text.textContent = `Checked In at ${rec.checkInTime || 'Now'} • View Calendar ↗`;
+        btn.className = 'btn-ios-primary';
+        btn.textContent = 'Check Out';
+      } else if (rec && rec.status === 'attended' && rec.checkOutTime) {
+        const dur = computeDurationLabel(rec.checkInTime, rec.checkOutTime);
+        dot.style.background = 'var(--sys-blue)';
+        text.style.color = 'var(--label-primary)';
+        text.textContent = `Checked Out ${rec.checkInTime || ''} → ${rec.checkOutTime}${dur ? ' (' + dur + ')' : ''} • Calendar ↗`;
+        btn.className = 'btn-ios-tinted';
+        btn.textContent = 'Completed ✓';
+      } else if (rec && rec.status === 'rest') {
+        dot.style.background = 'var(--sys-teal)';
+        text.style.color = 'var(--sys-teal)';
+        text.textContent = 'Calendar: Rest Day Logged • View ↗';
+        btn.className = 'btn-ios-green';
+        btn.textContent = 'Check In';
+      } else if (rec && rec.status === 'missed') {
+        dot.style.background = 'var(--sys-orange)';
+        text.style.color = 'var(--sys-orange)';
+        text.textContent = 'Calendar: Marked Missed • View ↗';
+        btn.className = 'btn-ios-green';
+        btn.textContent = 'Check In';
+      } else {
+        dot.style.background = 'var(--label-tertiary)';
+        text.style.color = 'var(--label-secondary)';
+        text.textContent = 'Calendar: Not Checked In • View ↗';
+        btn.className = 'btn-ios-green';
+        btn.textContent = 'Check In';
+      }
+    }
+
+    function autoStampTodayWorkout(day, createIfMissing = true) {
+      const targetDateStr = getWorkoutDayDateStr(day);
+      const todayStr = getTodayDateStr();
+      const now = new Date();
+      const nowTimeStr = format12HourTime(now.getHours(), now.getMinutes());
+      const snap = buildExerciseLogSnapshot(day);
+
+      const existing = appState.attendance[targetDateStr];
+      if (!existing || existing.status !== 'attended') {
+        if (!createIfMissing || targetDateStr !== todayStr) return;
+        appState.attendance[targetDateStr] = {
+          status: 'attended',
+          checkInTime: nowTimeStr,
+          checkOutTime: '',
+          setsCompleted: snap.doneSets,
+          splitTitle: day.title,
+          notes: '',
+          exerciseLog: snap.exerciseLog
+        };
+      } else {
+        existing.setsCompleted = snap.doneSets;
+        existing.exerciseLog = snap.exerciseLog;
         if (!existing.splitTitle) existing.splitTitle = day.title;
       }
     }
@@ -3910,14 +4095,16 @@
         appState.attendance[todayStr] = { status: 'attended', checkInTime: formatted12, checkOutTime: existing.checkOutTime || '', setsCompleted: Math.max(existing.setsCompleted || 0, doneSets), splitTitle: existing.splitTitle || day.title, notes: existing.notes || '' };
         calendarState.selectedDateStr = todayStr;
         updateTodayCheckInHeaderUI();
+        renderActiveDayWorkout();
         renderCalendarView();
         saveState(`Checked In at ${formatted12}`);
       } else if (clockPickerState.target === 'selectedCheckIn') {
         const dateStr = calendarState.selectedDateStr;
-        const day = getActiveDay();
+        const day = getWorkoutDayForDateStr(dateStr) || getActiveDay();
         const existing = appState.attendance[dateStr] || {};
-        appState.attendance[dateStr] = { status: 'attended', checkInTime: formatted12, checkOutTime: existing.checkOutTime || '', setsCompleted: existing.setsCompleted || 0, splitTitle: existing.splitTitle || day.title, notes: existing.notes || '' };
+        appState.attendance[dateStr] = { status: 'attended', checkInTime: formatted12, checkOutTime: existing.checkOutTime || '', setsCompleted: existing.setsCompleted || 0, splitTitle: existing.splitTitle || day.title, notes: existing.notes || '', exerciseLog: existing.exerciseLog || [] };
         updateTodayCheckInHeaderUI();
+        renderActiveDayWorkout();
         renderCalendarView();
         saveState(`Check-In: ${formatted12}`);
       } else if (clockPickerState.target === 'selectedCheckOut') {
@@ -3926,6 +4113,8 @@
         existing.status = 'attended';
         existing.checkOutTime = formatted12;
         appState.attendance[dateStr] = existing;
+        updateTodayCheckInHeaderUI();
+        renderActiveDayWorkout();
         renderCalendarView();
         saveState(`Check-Out: ${formatted12}`);
       }
@@ -3935,7 +4124,13 @@
     function clearOptionalClockTarget() {
       if (clockPickerState.target === 'selectedCheckOut') {
         const rec = appState.attendance[calendarState.selectedDateStr];
-        if (rec) { rec.checkOutTime = ''; saveState('Check-Out Cleared'); renderCalendarView(); }
+        if (rec) {
+          rec.checkOutTime = '';
+          saveState('Check-Out Cleared');
+          updateTodayCheckInHeaderUI();
+          renderActiveDayWorkout();
+          renderCalendarView();
+        }
       }
       closeModal('clockPickerModal');
     }
@@ -4004,21 +4199,39 @@
       const todayRec = appState.attendance[getTodayDateStr()];
       const badge = document.getElementById('todayCheckInBadge');
       const label = document.getElementById('quickCheckInLabel');
-      if (todayRec && todayRec.status === 'attended') {
+      const quickBtn = document.getElementById('quickCheckInBtn');
+      const calTodayBtn = document.getElementById('calTodayQuickActionBtn');
+
+      if (todayRec && todayRec.status === 'attended' && !todayRec.checkOutTime) {
         badge.classList.remove('hidden');
         badge.textContent = `Checked In • ${todayRec.checkInTime || 'Today'}`;
+        label.textContent = 'Check Out';
+        if (quickBtn) quickBtn.className = 'btn-ios-primary';
+        if (calTodayBtn) { calTodayBtn.className = 'btn-ios-primary'; calTodayBtn.textContent = 'Check Out Today'; }
+      } else if (todayRec && todayRec.status === 'attended' && todayRec.checkOutTime) {
+        const dur = computeDurationLabel(todayRec.checkInTime, todayRec.checkOutTime);
+        badge.classList.remove('hidden');
+        badge.textContent = `${todayRec.checkInTime || ''} → ${todayRec.checkOutTime}${dur ? ' (' + dur + ')' : ''}`;
         label.textContent = 'Edit Time';
+        if (quickBtn) quickBtn.className = 'btn-ios-fill';
+        if (calTodayBtn) { calTodayBtn.className = 'btn-ios-fill'; calTodayBtn.textContent = 'Edit Today Time'; }
       } else if (todayRec && todayRec.status === 'rest') {
         badge.classList.remove('hidden');
         badge.textContent = 'Rest Day';
         label.textContent = 'Check In';
+        if (quickBtn) quickBtn.className = 'btn-ios-green';
+        if (calTodayBtn) { calTodayBtn.className = 'btn-ios-green'; calTodayBtn.textContent = 'Check In Today'; }
       } else if (todayRec && todayRec.status === 'missed') {
         badge.classList.remove('hidden');
         badge.textContent = 'Missed';
         label.textContent = 'Check In';
+        if (quickBtn) quickBtn.className = 'btn-ios-green';
+        if (calTodayBtn) { calTodayBtn.className = 'btn-ios-green'; calTodayBtn.textContent = 'Check In Today'; }
       } else {
         badge.classList.add('hidden');
         label.textContent = 'Check In';
+        if (quickBtn) quickBtn.className = 'btn-ios-green';
+        if (calTodayBtn) { calTodayBtn.className = 'btn-ios-green'; calTodayBtn.textContent = 'Check In Today'; }
       }
       const streakPill = document.getElementById('headerStreakPill');
       if (streakPill) streakPill.textContent = `${computeAttendanceMetrics().currentStreak}d`;
@@ -4207,7 +4420,7 @@
         const dateStr = `${calendarState.year}-${String(calendarState.month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
         const rec = appState.attendance[dateStr];
         const status = rec ? rec.status : '';
-        const subLabel = status === 'attended' ? (rec.checkInTime ? rec.checkInTime.replace(/\s*(AM|PM)/i, '') : 'Done') : (status === 'rest' ? 'Rest' : (status === 'missed' ? (rec.missedReason || 'Missed') : ''));
+        const subLabel = status === 'attended' ? (rec.checkInTime ? (rec.checkOutTime ? '✓ ' : '') + rec.checkInTime.replace(/\s*(AM|PM)/i, '') : 'Done') : (status === 'rest' ? 'Rest' : (status === 'missed' ? (rec.missedReason || 'Missed') : ''));
 
         html += `
           <button type="button" class="cal-day-btn ${status} ${dateStr === todayStr ? 'today' : ''} ${dateStr === calendarState.selectedDateStr ? 'selected' : ''}" onclick="selectCalendarDate('${dateStr}')" title="${dateStr}${subLabel ? ' — ' + escapeHtml(subLabel) : ''}">
@@ -4237,13 +4450,10 @@
     }
 
     function quickStampCheckOutNow() {
-      const rec = appState.attendance[calendarState.selectedDateStr];
+      const dateStr = calendarState.selectedDateStr;
+      const rec = appState.attendance[dateStr];
       if (!rec || rec.status !== 'attended') return;
-      const now = new Date();
-      const nowStr = format12HourTime(now.getHours(), now.getMinutes());
-      rec.checkOutTime = nowStr;
-      saveState(`Checked Out at ${nowStr}`);
-      renderCalendarView();
+      performInstantCheckOut(dateStr, getWorkoutDayForDateStr(dateStr));
     }
 
     function renderSelectedDateInspector() {
@@ -4251,6 +4461,15 @@
       const rec = appState.attendance[dateStr];
       const status = rec ? rec.status : 'clear';
       document.getElementById('selectedDateHeading').textContent = formatDisplayDate(dateStr);
+
+      const linkedWorkoutBtn = document.getElementById('selectedDateLinkedWorkoutBtn');
+      const mappedDay = getWorkoutDayForDateStr(dateStr);
+      if (linkedWorkoutBtn && mappedDay) {
+        linkedWorkoutBtn.classList.remove('hidden');
+        linkedWorkoutBtn.textContent = `${mappedDay.shortLabel}: ${mappedDay.title} • Open ↗`;
+      } else if (linkedWorkoutBtn) {
+        linkedWorkoutBtn.classList.add('hidden');
+      }
 
       document.getElementById('statusBtnAttended').className = `ios-chip ${status === 'attended' ? 'active-attended' : ''}`;
       document.getElementById('statusBtnRest').className = `ios-chip ${status === 'rest' ? 'active-rest' : ''}`;
