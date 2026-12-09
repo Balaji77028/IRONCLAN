@@ -124,7 +124,6 @@
       min-height: 100vh;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     body {
@@ -523,7 +522,7 @@
        ========================================================================= */
     .ios-segmented {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       padding: 6px;
       border-radius: 20px;
@@ -536,15 +535,23 @@
 
     .ios-seg-tab {
       min-height: 48px;
+      padding: 0 6px;
       border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      font-size: 15px;
+      gap: 5px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--label-secondary);
+      white-space: nowrap;
       transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.14s ease;
+    }
+
+    @media (max-width: 440px) {
+      .ios-segmented { gap: 4px; padding: 5px; }
+      .ios-seg-tab { font-size: 12.5px; padding: 0 4px; gap: 4px; min-height: 44px; }
+      .ios-streak-badge { font-size: 10.5px; padding: 2px 6px; }
     }
 
     .ios-seg-tab.active {
@@ -572,6 +579,13 @@
       background-color: var(--sys-green);
       color: #FFFFFF;
       box-shadow: 0 6px 20px rgba(48, 209, 88, 0.34);
+    }
+
+    html.dark #navSleepTab.active,
+    #navSleepTab.active {
+      background-color: var(--sys-indigo);
+      color: #FFFFFF;
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.36);
     }
 
     .ios-seg-tab.active .ios-streak-badge {
@@ -1078,6 +1092,7 @@
       padding: 8px 14px;
       border-radius: 999px;
       background-color: var(--bg-fill);
+      color: var(--label-primary);
       font-size: 14px;
       font-weight: 600;
     }
@@ -1576,6 +1591,9 @@
         <span>Calendar</span>
         <span id="headerStreakPill" class="ios-streak-badge num-rounded">0d</span>
       </button>
+      <button type="button" id="navSleepTab" class="ios-seg-tab" onclick="switchMainView('sleep')">
+        <span>Sleep</span>
+      </button>
       <button type="button" id="navDietTab" class="ios-seg-tab" onclick="switchMainView('diet')">
         <span>Nutrition</span>
       </button>
@@ -1675,49 +1693,6 @@
               <button type="button" id="workoutScheduleBusyBtn" class="btn-ios-tinted hidden" style="min-height:36px; padding:6px 12px; font-size:13px; color:var(--sys-indigo); background:var(--sys-indigo-soft);" onclick="toggleWorkoutDayBusy()">Mark Busy</button>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- Apple Health Sleep Recovery Bar -->
-      <section id="sleepTrackerCard" class="ios-card" style="padding:18px 20px; margin-bottom:22px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div style="width:36px; height:36px; border-radius:12px; background:var(--sys-indigo-soft); color:var(--sys-indigo); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            </div>
-            <div>
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span style="font-size:16px; font-weight:800; letter-spacing:-0.01em;">Sleep Bar</span>
-                <span id="sleepQualityBadge" class="ios-badge num-rounded" style="padding:3px 9px; font-size:11.5px; background:var(--sys-indigo-soft); color:var(--sys-indigo);">Not Logged</span>
-              </div>
-              <div id="sleepTargetSubtext" style="font-size:12.5px; font-weight:600; color:var(--label-secondary); margin-top:2px;">Goal: 8 hrs for optimal muscle recovery</div>
-            </div>
-          </div>
-
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button type="button" id="sleepMinusBtn" class="step-mini-btn" style="width:32px; height:32px;" onclick="stepTodaySleep(-0.5)" aria-label="Decrease sleep hours">−</button>
-            <div class="num-rounded" style="font-size:20px; font-weight:800; min-width:74px; text-align:center;">
-              <span id="sleepHoursVal">0</span><span style="font-size:13px; color:var(--label-secondary); font-weight:700;"> / 8h</span>
-            </div>
-            <button type="button" id="sleepPlusBtn" class="step-mini-btn" style="width:32px; height:32px;" onclick="stepTodaySleep(0.5)" aria-label="Increase sleep hours">+</button>
-          </div>
-        </div>
-
-        <div id="sleepProgressTrack" class="sleep-bar-track">
-          <div id="sleepProgressFill" class="sleep-bar-fill"></div>
-        </div>
-
-        <input type="range" id="sleepRangeSlider" class="sleep-slider" min="0" max="12" step="0.5" value="0" oninput="setTodaySleepHours(this.value, false)" onchange="setTodaySleepHours(this.value, true)" aria-label="Sleep Hours Slider" />
-
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:8px;">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" id="sleepPresetRow">
-            <button type="button" class="ios-chip sleep-preset-chip" data-hrs="6" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="setTodaySleepHours(6, true)">6h</button>
-            <button type="button" class="ios-chip sleep-preset-chip" data-hrs="7" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="setTodaySleepHours(7, true)">7h</button>
-            <button type="button" class="ios-chip sleep-preset-chip" data-hrs="7.5" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="setTodaySleepHours(7.5, true)">7.5h</button>
-            <button type="button" class="ios-chip sleep-preset-chip" data-hrs="8" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="setTodaySleepHours(8, true)">8h</button>
-            <button type="button" class="ios-chip sleep-preset-chip" data-hrs="9" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="setTodaySleepHours(9, true)">9h</button>
-          </div>
-          <span id="sleepNightLabel" style="font-size:12px; font-weight:600; color:var(--label-tertiary);">Last Night</span>
         </div>
       </section>
 
@@ -1888,6 +1863,85 @@
           No activity logged on this date yet. Tap a status above to record it.
         </div>
       </section>
+    </div>
+
+    <!-- ===================================================================
+         VIEW 2B: DEDICATED APPLE HEALTH SLEEP TRACKER (SLEPT & WAKE TIME)
+         =================================================================== -->
+    <div id="sleepViewContainer" class="hidden">
+      <div class="ios-section-header">
+        <h2 class="ios-section-title">Sleep &amp; Recovery</h2>
+        <button type="button" class="btn-ios-fill" style="min-height:38px; padding:6px 14px; font-size:13px;" onclick="clearTodaySleepLog()">Clear Night</button>
+      </div>
+
+      <section id="sleepTrackerCard" class="ios-card" style="padding:22px; margin-bottom:20px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:44px; height:44px; border-radius:14px; background:var(--sys-indigo-soft); color:var(--sys-indigo); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </div>
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:18px; font-weight:800; letter-spacing:-0.01em;">Sleep Bar</span>
+                <span id="sleepQualityBadge" class="ios-badge num-rounded" style="padding:3px 10px; font-size:12px; background:var(--sys-indigo-soft); color:var(--sys-indigo);">Not Logged</span>
+              </div>
+              <div id="sleepTargetSubtext" style="font-size:13px; font-weight:600; color:var(--label-secondary); margin-top:3px;">Set Slept Time &amp; Wake-Up Time to calculate</div>
+            </div>
+          </div>
+
+          <div style="text-align:right;">
+            <div id="sleepDurationHero" class="num-rounded" style="font-size:28px; font-weight:800; color:var(--sys-indigo); letter-spacing:-0.02em;">0h 00m</div>
+            <div class="num-rounded" style="font-size:12.5px; font-weight:700; color:var(--label-secondary);"><span id="sleepHoursVal">0</span> / 8h goal</div>
+          </div>
+        </div>
+
+        <div id="sleepProgressTrack" class="sleep-bar-track" style="height:13px; margin-bottom:16px;">
+          <div id="sleepProgressFill" class="sleep-bar-fill"></div>
+        </div>
+
+        <!-- Slept Time & Wake-Up Time Calculator Controls -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:14px;">
+          <div class="ios-subcard" style="padding:14px 16px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+              <label class="field-label" style="margin:0; color:var(--sys-indigo);">Slept Time (Bedtime)</label>
+              <button type="button" class="btn-ios-tinted" style="min-height:26px; padding:3px 9px; font-size:11.5px; color:var(--sys-indigo); background:var(--sys-indigo-soft);" onclick="stampSleepTimeNow('start')">Slept Now</button>
+            </div>
+            <button type="button" id="sleepBedTimeBtn" class="ios-input" style="width:100%; display:flex; align-items:center; justify-content:space-between; font-weight:800; padding:11px 14px;" onclick="openClockPicker('sleepStart')">
+              <span id="displaySleepStartTime" class="num-rounded" style="color:var(--sys-indigo);">10:30 PM</span>
+              <span style="color:var(--sys-blue); font-size:13px;">Set Time</span>
+            </button>
+          </div>
+
+          <div class="ios-subcard" style="padding:14px 16px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+              <label class="field-label" style="margin:0; color:var(--sys-teal);">Wake-Up Time</label>
+              <button type="button" class="btn-ios-tinted" style="min-height:26px; padding:3px 9px; font-size:11.5px; color:var(--sys-teal); background:var(--sys-teal-soft);" onclick="stampSleepTimeNow('end')">Woke Now</button>
+            </div>
+            <button type="button" id="sleepWakeTimeBtn" class="ios-input" style="width:100%; display:flex; align-items:center; justify-content:space-between; font-weight:800; padding:11px 14px;" onclick="openClockPicker('sleepEnd')">
+              <span id="displaySleepEndTime" class="num-rounded" style="color:var(--sys-teal);">06:30 AM</span>
+              <span style="color:var(--sys-blue); font-size:13px;">Set Time</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" id="sleepPresetRow">
+            <span style="font-size:12px; font-weight:700; color:var(--label-secondary); margin-right:2px;">Quick Duration:</span>
+            <button type="button" class="ios-chip sleep-preset-chip" data-hrs="6" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="applySleepDurationShortcut(6)">6h</button>
+            <button type="button" class="ios-chip sleep-preset-chip" data-hrs="7" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="applySleepDurationShortcut(7)">7h</button>
+            <button type="button" class="ios-chip sleep-preset-chip" data-hrs="7.5" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="applySleepDurationShortcut(7.5)">7.5h</button>
+            <button type="button" class="ios-chip sleep-preset-chip" data-hrs="8" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="applySleepDurationShortcut(8)">8h</button>
+            <button type="button" class="ios-chip sleep-preset-chip" data-hrs="9" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="applySleepDurationShortcut(9)">9h</button>
+          </div>
+          <span id="sleepNightLabel" style="font-size:12px; font-weight:600; color:var(--label-tertiary);">Today's Log</span>
+        </div>
+      </section>
+
+      <div class="ios-section-header" style="margin-bottom:12px;">
+        <h3 class="ios-section-title" style="font-size:19px;">Recent Sleep History</h3>
+        <span id="sleepAvgLabel" class="num-rounded" style="font-size:13px; font-weight:700; color:var(--sys-indigo);"></span>
+      </div>
+      <div id="sleepHistoryList" class="ios-stack" style="gap:10px;"></div>
     </div>
 
     <!-- ===================================================================
@@ -3224,7 +3278,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             appState.theme = parsed.theme === 'light' ? 'light' : 'dark';
-            appState.activeView = ['workout', 'calendar', 'diet'].includes(parsed.activeView) ? parsed.activeView : 'workout';
+            appState.activeView = ['workout', 'calendar', 'sleep', 'diet'].includes(parsed.activeView) ? parsed.activeView : 'workout';
             appState.days = sanitizeDaysArray(parsed.days);
             appState.activeDayId = appState.days.some(d => d.id === parsed.activeDayId) ? parsed.activeDayId : appState.days[0].id;
             appState.lastOpenedDate = typeof parsed.lastOpenedDate === 'string' ? parsed.lastOpenedDate : '';
@@ -3531,17 +3585,20 @@
     }
 
     function switchMainView(view, persist = true) {
-      appState.activeView = ['workout', 'calendar', 'diet'].includes(view) ? view : 'workout';
+      appState.activeView = ['workout', 'calendar', 'sleep', 'diet'].includes(view) ? view : 'workout';
       document.getElementById('workoutViewContainer').classList.toggle('hidden', appState.activeView !== 'workout');
       document.getElementById('calendarViewContainer').classList.toggle('hidden', appState.activeView !== 'calendar');
+      document.getElementById('sleepViewContainer').classList.toggle('hidden', appState.activeView !== 'sleep');
       document.getElementById('dietViewContainer').classList.toggle('hidden', appState.activeView !== 'diet');
 
       document.getElementById('navWorkoutTab').classList.toggle('active', appState.activeView === 'workout');
       document.getElementById('navCalendarTab').classList.toggle('active', appState.activeView === 'calendar');
+      document.getElementById('navSleepTab').classList.toggle('active', appState.activeView === 'sleep');
       document.getElementById('navDietTab').classList.toggle('active', appState.activeView === 'diet');
 
       if (appState.activeView === 'workout') renderActiveDayWorkout();
       if (appState.activeView === 'calendar') renderCalendarView();
+      if (appState.activeView === 'sleep') renderSleepBarUI();
       if (appState.activeView === 'diet') renderDietView();
       if (persist) saveState();
     }
@@ -4780,6 +4837,11 @@
         const rec = appState.attendance[dStr];
         if (rec && rec.checkOutTime) Object.assign(clockPickerState, parse12HourString(rec.checkOutTime));
         else setClockValuesToNow();
+      } else if (target === 'sleepStart' || target === 'sleepEnd') {
+        titleEl.textContent = target === 'sleepStart' ? 'Slept Time (Bedtime)' : 'Wake-Up Time';
+        const todayRec = (appState.sleepLogs && appState.sleepLogs[getTodayDateStr()]) || {};
+        const timeStr = target === 'sleepStart' ? (todayRec.sleptTime || '10:30 PM') : (todayRec.wakeTime || '06:30 AM');
+        Object.assign(clockPickerState, parse12HourString(timeStr));
       }
 
       renderClockDial();
@@ -4865,6 +4927,12 @@
         renderActiveDayWorkout();
         renderCalendarView();
         saveState(`Check-Out: ${formatted12}`);
+      } else if (clockPickerState.target === 'sleepStart' || clockPickerState.target === 'sleepEnd') {
+        const todayStr = getTodayDateStr();
+        const existing = (appState.sleepLogs && appState.sleepLogs[todayStr]) || {};
+        const sleptTime = clockPickerState.target === 'sleepStart' ? formatted12 : (existing.sleptTime || '10:30 PM');
+        const wakeTime = clockPickerState.target === 'sleepEnd' ? formatted12 : (existing.wakeTime || '06:30 AM');
+        setTodaySleepByTimes(sleptTime, wakeTime, true);
       }
       closeModal('clockPickerModal');
     }
@@ -5190,7 +5258,7 @@
         view: 'workout',
         selector: '.ios-segmented',
         title: 'Switch Between Sections',
-        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li><strong>Summary:</strong> Daily exercises, sets &amp; weights.</li><li><strong>Calendar:</strong> Gym check-ins, streaks &amp; busy workdays.</li><li><strong>Nutrition:</strong> Daily meal plans, calories &amp; swaps.</li></ul>',
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li><strong>Summary:</strong> Daily exercises, sets &amp; weights.</li><li><strong>Calendar:</strong> Gym check-ins, streaks &amp; busy workdays.</li><li><strong>Sleep:</strong> Track slept time, wake time &amp; sleep bar.</li><li><strong>Nutrition:</strong> Daily meal plans, calories &amp; swaps.</li></ul>',
         hint: 'Tap any tab above or press Next →'
       },
       {
@@ -5335,7 +5403,30 @@
       card.style.left = `${cardLeft}px`;
     }
 
-    // Sleep Recovery Tracker
+    // Sleep Recovery Tracker (Slept Time + Wake-Up Time Calculator)
+    function parseTimeToMins24(timeStr) {
+      const p = parse12HourString(timeStr);
+      let h24 = p.hour12 % 12;
+      if (p.ampm === 'PM') h24 += 12;
+      return h24 * 60 + p.minute;
+    }
+
+    function computeSleepDurationFromTimes(sleptTimeStr, wakeTimeStr) {
+      if (!sleptTimeStr || !wakeTimeStr) return { diffMins: 0, hours: 0, label: '0h 00m' };
+      const startMins = parseTimeToMins24(sleptTimeStr);
+      const endMins = parseTimeToMins24(wakeTimeStr);
+      let diff = endMins - startMins;
+      if (diff <= 0) diff += 1440;
+      const hrsInt = Math.floor(diff / 60);
+      const minsRem = diff % 60;
+      const hoursDecimal = Math.round((diff / 60) * 10) / 10;
+      return {
+        diffMins: diff,
+        hours: hoursDecimal,
+        label: `${hrsInt}h ${String(minsRem).padStart(2, '0')}m`
+      };
+    }
+
     function getSleepQualityInfo(hours) {
       if (!hours || hours <= 0) return { label: 'Not Logged', bg: 'var(--sys-indigo-soft)', color: 'var(--sys-indigo)', optimal: false };
       if (hours < 5.5) return { label: 'Low', bg: 'var(--sys-orange-soft)', color: 'var(--sys-orange)', optimal: false };
@@ -5344,37 +5435,95 @@
       return { label: 'Well Rested', bg: 'var(--sys-teal-soft)', color: 'var(--sys-teal)', optimal: true };
     }
 
-    function setTodaySleepHours(rawHours, persistToast = true) {
-      const val = Math.max(0, Math.min(12, Math.round((Number(rawHours) || 0) * 2) / 2));
+    function setTodaySleepByTimes(sleptTime, wakeTime, persistToast = true) {
       const todayStr = getTodayDateStr();
       if (!appState.sleepLogs || typeof appState.sleepLogs !== 'object') appState.sleepLogs = {};
-      if (val <= 0) delete appState.sleepLogs[todayStr];
-      else appState.sleepLogs[todayStr] = { hours: val, goal: 8 };
+      const calc = computeSleepDurationFromTimes(sleptTime, wakeTime);
+      appState.sleepLogs[todayStr] = {
+        sleptTime,
+        wakeTime,
+        diffMins: calc.diffMins,
+        hours: calc.hours,
+        goal: 8
+      };
       renderSleepBarUI();
       if (appState.activeView === 'calendar') renderSelectedDateInspector();
-      if (persistToast) saveState(val > 0 ? `Sleep Logged: ${val}h` : 'Sleep Cleared');
+      if (persistToast) saveState(`Sleep: ${calc.label} (${sleptTime} → ${wakeTime})`);
       else saveState();
     }
 
-    function stepTodaySleep(delta) {
+    function stampSleepTimeNow(which) {
+      const now = new Date();
+      const nowStr = format12HourTime(now.getHours(), now.getMinutes());
       const todayStr = getTodayDateStr();
-      const cur = (appState.sleepLogs && appState.sleepLogs[todayStr] && Number(appState.sleepLogs[todayStr].hours)) || 0;
-      setTodaySleepHours(cur + delta, true);
+      const existing = (appState.sleepLogs && appState.sleepLogs[todayStr]) || {};
+      if (which === 'start') {
+        const wake = existing.wakeTime || '06:30 AM';
+        setTodaySleepByTimes(nowStr, wake, true);
+      } else {
+        const slept = existing.sleptTime || '10:30 PM';
+        setTodaySleepByTimes(slept, nowStr, true);
+      }
+    }
+
+    function applySleepDurationShortcut(targetHours) {
+      const todayStr = getTodayDateStr();
+      const existing = (appState.sleepLogs && appState.sleepLogs[todayStr]) || {};
+      const sleptTime = existing.sleptTime || '10:30 PM';
+      const startMins = parseTimeToMins24(sleptTime);
+      const endMins = (startMins + Math.round(Number(targetHours) * 60)) % 1440;
+      const wakeTime = format12HourTime(Math.floor(endMins / 60), endMins % 60);
+      setTodaySleepByTimes(sleptTime, wakeTime, true);
+    }
+
+    function clearTodaySleepLog() {
+      const todayStr = getTodayDateStr();
+      if (appState.sleepLogs && appState.sleepLogs[todayStr]) {
+        delete appState.sleepLogs[todayStr];
+        renderSleepBarUI();
+        if (appState.activeView === 'calendar') renderSelectedDateInspector();
+        saveState('Today Sleep Cleared');
+      }
     }
 
     function renderSleepBarUI() {
       const todayStr = getTodayDateStr();
       const rec = appState.sleepLogs && appState.sleepLogs[todayStr];
-      const hrs = rec ? Math.max(0, Math.min(12, Number(rec.hours) || 0)) : 0;
+      let sleptTime = (rec && rec.sleptTime) || '10:30 PM';
+      let wakeTime = (rec && rec.wakeTime) || '06:30 AM';
+      let hrs = 0;
+      let durLabel = '0h 00m';
+
+      if (rec && rec.sleptTime && rec.wakeTime) {
+        const calc = computeSleepDurationFromTimes(rec.sleptTime, rec.wakeTime);
+        hrs = calc.hours;
+        durLabel = calc.label;
+      } else if (rec && Number(rec.hours) > 0) {
+        hrs = Math.max(0, Math.min(12, Number(rec.hours)));
+        const mins = Math.round(hrs * 60);
+        durLabel = `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
+        const endM = (parseTimeToMins24(sleptTime) + mins) % 1440;
+        wakeTime = format12HourTime(Math.floor(endM / 60), endM % 60);
+      }
+
       const pct = Math.min(100, Math.round((hrs / 8) * 100));
       const q = getSleepQualityInfo(hrs);
 
       const valEl = document.getElementById('sleepHoursVal');
+      const heroEl = document.getElementById('sleepDurationHero');
       const badgeEl = document.getElementById('sleepQualityBadge');
       const fillEl = document.getElementById('sleepProgressFill');
-      const sliderEl = document.getElementById('sleepRangeSlider');
       const subEl = document.getElementById('sleepTargetSubtext');
+      const startEl = document.getElementById('displaySleepStartTime');
+      const endEl = document.getElementById('displaySleepEndTime');
+      const nightLabelEl = document.getElementById('sleepNightLabel');
+
       if (valEl) valEl.textContent = hrs % 1 === 0 ? String(hrs) : hrs.toFixed(1);
+      if (heroEl) heroEl.textContent = durLabel;
+      if (startEl) startEl.textContent = sleptTime;
+      if (endEl) endEl.textContent = wakeTime;
+      if (nightLabelEl) nightLabelEl.textContent = formatDisplayDate(todayStr);
+
       if (badgeEl) {
         badgeEl.textContent = q.label;
         badgeEl.style.background = q.bg;
@@ -5384,15 +5533,58 @@
         fillEl.style.width = `${pct}%`;
         fillEl.classList.toggle('optimal', q.optimal);
       }
-      if (sliderEl) sliderEl.value = String(hrs);
       if (subEl) {
         subEl.textContent = hrs > 0
-          ? (hrs >= 7 ? `${pct}% of 8h recovery goal met` : `${(8 - hrs).toFixed(1).replace(/\.0$/, '')}h short of 8h goal`)
-          : 'Goal: 8 hrs for optimal muscle recovery';
+          ? `${sleptTime} → ${wakeTime} • ${pct}% of 8h recovery goal`
+          : 'Tap Slept Time & Wake-Up Time to calculate your sleep';
       }
+
       document.querySelectorAll('.sleep-preset-chip').forEach(btn => {
-        btn.classList.toggle('active', Number(btn.dataset.hrs) === hrs && hrs > 0);
+        btn.classList.toggle('active', hrs > 0 && Math.abs(Number(btn.dataset.hrs) - hrs) < 0.05);
       });
+
+      const listEl = document.getElementById('sleepHistoryList');
+      const avgEl = document.getElementById('sleepAvgLabel');
+      const entries = Object.keys(appState.sleepLogs || {})
+        .filter(k => appState.sleepLogs[k] && Number(appState.sleepLogs[k].hours) > 0)
+        .sort()
+        .reverse();
+
+      if (avgEl) {
+        if (entries.length > 0) {
+          const avg = entries.reduce((sum, k) => sum + Number(appState.sleepLogs[k].hours), 0) / entries.length;
+          avgEl.textContent = `Avg: ${avg.toFixed(1).replace(/\.0$/, '')}h (${entries.length} night${entries.length === 1 ? '' : 's'})`;
+        } else {
+          avgEl.textContent = 'No nights logged yet';
+        }
+      }
+
+      if (listEl) {
+        if (entries.length === 0) {
+          listEl.innerHTML = `<div class="ios-card" style="padding:20px; text-align:center; color:var(--label-secondary); font-size:14px;">Set your Slept Time &amp; Wake-Up Time above to record your first night.</div>`;
+        } else {
+          listEl.innerHTML = entries.slice(0, 7).map(dateStr => {
+            const item = appState.sleepLogs[dateStr];
+            const itemHrs = Number(item.hours) || 0;
+            const info = getSleepQualityInfo(itemHrs);
+            const mins = item.diffMins || Math.round(itemHrs * 60);
+            const fmtDur = `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
+            const windowText = (item.sleptTime && item.wakeTime) ? `${item.sleptTime} → ${item.wakeTime}` : `${itemHrs}h logged`;
+            return `
+              <div class="ios-card" style="padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:15px; font-weight:800;">${formatDisplayDate(dateStr)}</div>
+                  <div class="num-rounded" style="font-size:13px; color:var(--label-secondary); font-weight:600; margin-top:2px;">${escapeHtml(windowText)}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="num-rounded" style="font-size:16px; font-weight:800; color:var(--sys-indigo);">${fmtDur}</span>
+                  <span class="ios-badge" style="background:${info.bg}; color:${info.color}; font-size:11.5px;">${info.label}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
     }
 
     // Calendar
@@ -6262,7 +6454,7 @@
           if (!imported || !Array.isArray(imported.days)) { showToast('Invalid Backup'); return; }
           appState.days = sanitizeDaysArray(imported.days);
           appState.activeDayId = appState.days.some(d => d.id === imported.activeDayId) ? imported.activeDayId : appState.days[0].id;
-          if (['workout', 'calendar', 'diet'].includes(imported.activeView)) appState.activeView = imported.activeView;
+          if (['workout', 'calendar', 'sleep', 'diet'].includes(imported.activeView)) appState.activeView = imported.activeView;
           if (imported.membership) appState.membership = Object.assign(getDefaultMembership(), imported.membership);
           if (imported.attendance && typeof imported.attendance === 'object') appState.attendance = imported.attendance;
           if (imported.sleepLogs && typeof imported.sleepLogs === 'object') appState.sleepLogs = imported.sleepLogs;
