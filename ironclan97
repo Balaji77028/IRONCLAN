@@ -129,6 +129,28 @@
     body {
       padding-top: env(safe-area-inset-top);
       padding-bottom: calc(114px + env(safe-area-inset-bottom));
+      --clock-accent: var(--sys-red);
+      --clock-accent-soft: var(--sys-red-soft);
+    }
+
+    body[data-active-tab="workout"] {
+      --clock-accent: var(--sys-red);
+      --clock-accent-soft: var(--sys-red-soft);
+    }
+
+    body[data-active-tab="calendar"] {
+      --clock-accent: var(--sys-blue);
+      --clock-accent-soft: var(--sys-blue-soft);
+    }
+
+    body[data-active-tab="sleep"] {
+      --clock-accent: var(--sys-indigo);
+      --clock-accent-soft: var(--sys-indigo-soft);
+    }
+
+    body[data-active-tab="diet"] {
+      --clock-accent: var(--sys-green);
+      --clock-accent-soft: var(--sys-green-soft);
     }
 
     html:not(.dark) body {
@@ -612,6 +634,13 @@
       gap: 14px;
       flex-wrap: wrap;
       margin-bottom: 22px;
+      border-color: var(--clock-accent-soft);
+      transition: border-color 0.22s ease;
+    }
+
+    #liveClock {
+      color: var(--clock-accent);
+      transition: color 0.22s ease;
     }
 
     .ios-analog-dial {
@@ -619,8 +648,10 @@
       width: 54px;
       height: 54px;
       border-radius: 999px;
-      background-color: var(--bg-fill);
+      background-color: var(--clock-accent-soft);
+      border: 1.5px solid var(--clock-accent-soft);
       flex-shrink: 0;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
     }
 
     .ios-analog-dot {
@@ -630,9 +661,10 @@
       width: 6px;
       height: 6px;
       border-radius: 999px;
-      background-color: var(--sys-red);
+      background-color: var(--clock-accent);
       transform: translate(-50%, -50%);
       z-index: 4;
+      transition: background-color 0.22s ease;
     }
 
     .ios-hand {
@@ -645,7 +677,7 @@
 
     .ios-hand.hour { width: 3px; height: 14px; background-color: var(--label-primary); z-index: 2; }
     .ios-hand.minute { width: 2px; height: 20px; background-color: var(--label-secondary); z-index: 2; }
-    .ios-hand.second { width: 1.5px; height: 22px; background-color: var(--sys-red); z-index: 3; }
+    .ios-hand.second { width: 1.5px; height: 22px; background-color: var(--clock-accent); z-index: 3; transition: background-color 0.22s ease; }
 
     /* =========================================================================
        DAY PILLS (WRAPPED CLEANLY) & FITNESS ACTIVITY RINGS CARD
@@ -1262,7 +1294,7 @@
       width: 12px;
       height: 12px;
       border-radius: 999px;
-      background-color: var(--sys-red);
+      background-color: var(--clock-accent);
       transform: translate(-50%, -50%);
       z-index: 4;
       pointer-events: none;
@@ -1274,7 +1306,7 @@
       left: 50%;
       width: 3px;
       height: 92px;
-      background-color: var(--sys-red);
+      background-color: var(--clock-accent);
       transform-origin: bottom center;
       border-radius: 999px;
       z-index: 2;
@@ -1288,7 +1320,7 @@
       width: 34px;
       height: 34px;
       border-radius: 999px;
-      background-color: var(--sys-red);
+      background-color: var(--clock-accent);
       transform: translateX(-50%);
       opacity: 0.22;
       pointer-events: none;
@@ -1311,7 +1343,7 @@
     }
 
     .dial-num-btn.selected {
-      background-color: var(--sys-red);
+      background-color: var(--clock-accent);
       color: #FFFFFF;
     }
 
@@ -1326,7 +1358,7 @@
     }
 
     .clock-seg-btn.active {
-      background-color: var(--sys-red);
+      background-color: var(--clock-accent);
       color: #FFFFFF;
     }
 
@@ -1341,7 +1373,7 @@
     }
 
     .ampm-btn.active {
-      background-color: var(--sys-red);
+      background-color: var(--clock-accent);
       color: #FFFFFF;
     }
 
@@ -2251,7 +2283,7 @@
 
       <div style="display:flex; gap:10px; margin-top:16px;">
         <button type="button" id="clockClearOptionalBtn" class="btn-ios-fill hidden" onclick="clearOptionalClockTarget()">Clear</button>
-        <button type="button" class="btn-ios-primary" style="flex:1;" onclick="confirmClockPickerSelection()">Done</button>
+        <button type="button" class="btn-ios-primary" style="flex:1; background-color:var(--clock-accent);" onclick="confirmClockPickerSelection()">Done</button>
       </div>
     </div>
   </div>
@@ -2513,7 +2545,7 @@
           <div style="font-size:13px; font-weight:800; color:var(--sys-orange); text-transform:uppercase; margin-bottom:6px;">3. Points &amp; Rank Ring (Header Trophy)</div>
           <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.6; color:var(--label-secondary);">
             <li>Tap the circular Trophy icon beside <strong style="color:var(--label-primary);">Gym Pass / ID</strong> to open your score and rank tiers (<strong style="color:var(--label-primary);">Lv 1–Lv 8</strong>).</li>
-            <li>Earn XP automatically: <strong style="color:var(--label-primary);">+100</strong> Worked Out, <strong style="color:var(--label-primary);">+50</strong> Check-Out, <strong style="color:var(--label-primary);">+5</strong>/set, <strong style="color:var(--label-primary);">+25</strong> Rest Day, and streak bonuses.</li>
+            <li>Earn XP automatically: <strong style="color:var(--label-primary);">+100</strong> Worked Out, <strong style="color:var(--label-primary);">+50</strong> Check-Out, <strong style="color:var(--label-primary);">+5</strong>/set, <strong style="color:var(--label-primary);">+25/+50</strong> Sleep, <strong style="color:var(--label-primary);">+25</strong> Rest Day, and streak bonuses.</li>
           </ul>
         </div>
 
@@ -2575,7 +2607,7 @@
         <div id="pointsBreakdownChips" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
 
         <div style="margin-top:10px; font-size:12px; color:var(--label-secondary); font-weight:600; line-height:1.45;">
-          Earn Points: <strong>+100</strong> Worked Out · <strong>+50</strong> Check-Out · <strong>+5</strong> / completed set · <strong>+25</strong> Rest Day · <strong>+15 × Best Streak</strong>
+          Earn Points: <strong>+100</strong> Worked Out · <strong>+50</strong> Check-Out · <strong>+5</strong> / completed set · <strong>+25/+50</strong> Sleep (7h+ bonus) · <strong>+25</strong> Rest · <strong>+15 × Best Streak</strong>
         </div>
       </div>
 
@@ -3586,6 +3618,7 @@
 
     function switchMainView(view, persist = true) {
       appState.activeView = ['workout', 'calendar', 'sleep', 'diet'].includes(view) ? view : 'workout';
+      document.body.setAttribute('data-active-tab', appState.activeView);
       document.getElementById('workoutViewContainer').classList.toggle('hidden', appState.activeView !== 'workout');
       document.getElementById('calendarViewContainer').classList.toggle('hidden', appState.activeView !== 'calendar');
       document.getElementById('sleepViewContainer').classList.toggle('hidden', appState.activeView !== 'sleep');
@@ -5150,8 +5183,20 @@
         }
       });
 
+      const sleepEntries = appState.sleepLogs || {};
+      let sleepNights = 0, optimalSleepNights = 0;
+      Object.keys(sleepEntries).forEach(k => {
+        const s = sleepEntries[k];
+        const hrs = s ? Number(s.hours) || 0 : 0;
+        if (hrs > 0) {
+          sleepNights++;
+          if (hrs >= 7) optimalSleepNights++;
+        }
+      });
+      const sleepXp = (sleepNights * 25) + (optimalSleepNights * 25);
+
       const metrics = computeAttendanceMetrics();
-      const totalXp = (attendedDays * 100) + (checkOuts * 50) + (loggedSets * 5) + (restDays * 25) + (metrics.bestStreak * 15);
+      const totalXp = (attendedDays * 100) + (checkOuts * 50) + (loggedSets * 5) + (restDays * 25) + sleepXp + (metrics.bestStreak * 15);
 
       let current = POINT_RANKS[0];
       for (let i = 0; i < POINT_RANKS.length; i++) {
@@ -5162,7 +5207,7 @@
       const pct = next ? Math.min(100, Math.max(0, Math.round(((totalXp - current.minXp) / span) * 100))) : 100;
       const xpNeeded = next ? Math.max(0, next.minXp - totalXp) : 0;
 
-      return { totalXp, attendedDays, checkOuts, restDays, loggedSets, bestStreak: metrics.bestStreak, current, next, pct, xpNeeded };
+      return { totalXp, attendedDays, checkOuts, restDays, loggedSets, sleepNights, sleepXp, bestStreak: metrics.bestStreak, current, next, pct, xpNeeded };
     }
 
     function updatePointsCircleUI(announceUpgrade = false) {
@@ -5217,6 +5262,7 @@
           `Worked Out: ${prog.attendedDays}d (+${prog.attendedDays * 100} XP)`,
           `Check-Outs: ${prog.checkOuts} (+${prog.checkOuts * 50} XP)`,
           `Sets: ${prog.loggedSets} (+${prog.loggedSets * 5} XP)`,
+          `Sleep: ${prog.sleepNights}n (+${prog.sleepXp} XP)`,
           `Rest: ${prog.restDays}d (+${prog.restDays * 25} XP)`,
           `Best Streak: ${prog.bestStreak}d (+${prog.bestStreak * 15} XP)`
         ].map(lbl => `<span class="ios-chip num-rounded" style="min-height:28px; padding:4px 10px; font-size:11.5px; cursor:default;">${lbl}</span>`).join('');
