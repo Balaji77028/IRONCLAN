@@ -1268,10 +1268,21 @@
           </div>
         </div>
 
-        <button type="button" class="ios-wallet-pill" onclick="openMembershipModal()">
-          <span style="width:10px; height:10px; border-radius:999px; background:var(--sys-indigo);"></span>
-          <span id="headerGymPillText">Gym Pass</span>
-        </button>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" id="pointsCircleBtn" onclick="openModal('pointsModal')" aria-label="Points &amp; Rank" title="Points &amp; Rank" style="position:relative; width:44px; height:44px; border-radius:999px; background-color:var(--bg-grouped); backdrop-filter:blur(20px) saturate(170%); -webkit-backdrop-filter:blur(20px) saturate(170%); border:1px solid var(--glass-border); box-shadow:var(--shadow-ios); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <svg width="44" height="44" viewBox="0 0 44 44" style="position:absolute; inset:0; transform:rotate(-90deg); pointer-events:none;">
+              <circle cx="22" cy="22" r="19" fill="none" stroke="var(--bg-fill-strong)" stroke-width="2.6"></circle>
+              <circle id="pointsCircleRing" cx="22" cy="22" r="19" fill="none" stroke="var(--sys-orange)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" style="transition:stroke-dashoffset 0.35s ease, stroke 0.25s ease;"></circle>
+            </svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--sys-orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="pointsCircleIcon" style="position:relative; z-index:1;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span id="pointsLevelDotBadge" class="num-rounded" style="position:absolute; bottom:-3px; right:-3px; min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:var(--sys-orange); color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid var(--bg-base); z-index:2;">1</span>
+          </button>
+
+          <button type="button" class="ios-wallet-pill" onclick="openMembershipModal()">
+            <span style="width:10px; height:10px; border-radius:999px; background:var(--sys-indigo);"></span>
+            <span id="headerGymPillText">Gym Pass</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -2095,6 +2106,48 @@
     </div>
   </div>
 
+  <!-- SHEET 7B: POINTS & RANK PROGRESSION -->
+  <div id="pointsModal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'pointsModal')">
+    <div class="ios-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--sys-orange); text-transform:uppercase;">Workout Score</div>
+          <h3 class="sheet-title" style="margin-top:2px;">Points &amp; Ranks</h3>
+        </div>
+        <button type="button" class="ios-circle-btn" onclick="closeModal('pointsModal')">✕</button>
+      </div>
+
+      <div class="ios-subcard" style="padding:18px; margin-bottom:16px; border:1px solid var(--glass-border);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="pointsModalLevelPill" class="ios-badge num-rounded">Lv 1</span>
+              <span id="pointsModalNextText" class="num-rounded" style="font-size:13px; font-weight:700; color:var(--label-secondary);">250 XP to Lv 2</span>
+            </div>
+            <div id="pointsModalRankTitle" style="font-size:24px; font-weight:800; letter-spacing:-0.02em; margin-top:6px;">Iron Recruit</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; font-weight:700; color:var(--sys-orange); text-transform:uppercase;">Total Score</div>
+            <div id="pointsModalTotalVal" class="num-rounded" style="font-size:28px; font-weight:800; color:var(--sys-orange);">0 XP</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; height:8px; border-radius:999px; background:var(--bg-fill-strong); overflow:hidden;">
+          <div id="pointsModalProgressBar" style="height:100%; width:0%; border-radius:999px; transition:width 0.35s ease;"></div>
+        </div>
+
+        <div id="pointsBreakdownChips" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
+
+        <div style="margin-top:10px; font-size:12px; color:var(--label-secondary); font-weight:600; line-height:1.45;">
+          Earn Points: <strong>+100</strong> Worked Out · <strong>+50</strong> Check-Out · <strong>+5</strong> / completed set · <strong>+25</strong> Rest Day · <strong>+15 × Best Streak</strong>
+        </div>
+      </div>
+
+      <h4 style="margin:0 0 10px; font-size:16px; font-weight:800;">Rank Tiers</h4>
+      <div id="pointsTiersList" class="ios-stack" style="gap:8px;"></div>
+    </div>
+  </div>
+
   <!-- SHEET 8: CONFIRMATION DIALOG -->
   <div id="confirmModal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'confirmModal')">
     <div class="ios-sheet" style="max-width:380px;" onclick="event.stopPropagation()">
@@ -2812,7 +2865,9 @@
     function saveState(toastMsg = '') {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        if (toastMsg) showToast(toastMsg);
+        const rankUpgradeMsg = updatePointsCircleUI(true);
+        if (rankUpgradeMsg) showToast(rankUpgradeMsg);
+        else if (toastMsg) showToast(toastMsg);
       } catch (e) {}
     }
 
@@ -2839,6 +2894,8 @@
       }
 
       renderAll();
+      lastKnownPointsLevel = computePointsProgress().current.level;
+      updatePointsCircleUI(false);
       startClockAndReminderWatcher();
       renderRestTimerDisplay();
 
@@ -2858,6 +2915,7 @@
       updateMembershipHeaderUI();
       updateReminderHeaderUI();
       updateTodayCheckInHeaderUI();
+      updatePointsCircleUI(false);
       switchMainView(appState.activeView, false);
       renderDayTabs();
       renderActiveDayWorkout();
@@ -3088,6 +3146,7 @@
       if (!el) return;
       if (id === 'manageDaysModal') renderManageDaysList();
       if (id === 'backupModal') renderBackupStatsSummary();
+      if (id === 'pointsModal') renderPointsModal();
       el.classList.remove('hidden');
       document.body.classList.add('modal-open');
     }
@@ -4633,6 +4692,131 @@
       restTimerState.endAt = 0;
       restTimerState.secondsLeft = restTimerState.defaultSeconds;
       renderRestTimerDisplay();
+    }
+
+    // Circular Header Points & Rank System
+    const POINT_RANKS = [
+      { level: 1, name: 'Iron Recruit', minXp: 0, color: '#8E8E93', soft: 'rgba(142, 142, 147, 0.16)' },
+      { level: 2, name: 'Copper Lifter', minXp: 250, color: '#FF9500', soft: 'rgba(255, 149, 0, 0.16)' },
+      { level: 3, name: 'Steel Contender', minXp: 650, color: '#5AC8FA', soft: 'rgba(90, 200, 250, 0.16)' },
+      { level: 4, name: 'Titanium Grinder', minXp: 1300, color: '#0A84FF', soft: 'rgba(10, 132, 255, 0.16)' },
+      { level: 5, name: 'Obsidian Knight', minXp: 2400, color: '#BF5AF2', soft: 'rgba(191, 90, 242, 0.16)' },
+      { level: 6, name: 'Apex Spartan', minXp: 4000, color: '#30D158', soft: 'rgba(48, 209, 88, 0.16)' },
+      { level: 7, name: 'Sovereign Champion', minXp: 6500, color: '#FF453A', soft: 'rgba(255, 69, 58, 0.16)' },
+      { level: 8, name: 'Eternal Titan', minXp: 10000, color: '#FFD60A', soft: 'rgba(255, 214, 10, 0.18)' }
+    ];
+
+    let lastKnownPointsLevel = 1;
+
+    function computePointsProgress() {
+      const entries = appState.attendance || {};
+      let attendedDays = 0, checkOuts = 0, restDays = 0, loggedSets = 0;
+
+      Object.keys(entries).forEach(k => {
+        const rec = entries[k];
+        if (!rec) return;
+        if (rec.status === 'attended') {
+          attendedDays++;
+          if (rec.checkOutTime) checkOuts++;
+          loggedSets += Math.max(0, Number(rec.setsCompleted) || 0);
+        } else if (rec.status === 'rest') {
+          restDays++;
+        }
+      });
+
+      const metrics = computeAttendanceMetrics();
+      const totalXp = (attendedDays * 100) + (checkOuts * 50) + (loggedSets * 5) + (restDays * 25) + (metrics.bestStreak * 15);
+
+      let current = POINT_RANKS[0];
+      for (let i = 0; i < POINT_RANKS.length; i++) {
+        if (totalXp >= POINT_RANKS[i].minXp) current = POINT_RANKS[i];
+      }
+      const next = POINT_RANKS.find(t => t.level === current.level + 1) || null;
+      const span = next ? Math.max(1, next.minXp - current.minXp) : 1;
+      const pct = next ? Math.min(100, Math.max(0, Math.round(((totalXp - current.minXp) / span) * 100))) : 100;
+      const xpNeeded = next ? Math.max(0, next.minXp - totalXp) : 0;
+
+      return { totalXp, attendedDays, checkOuts, restDays, loggedSets, bestStreak: metrics.bestStreak, current, next, pct, xpNeeded };
+    }
+
+    function updatePointsCircleUI(announceUpgrade = false) {
+      const prog = computePointsProgress();
+      const tier = prog.current;
+
+      const ring = document.getElementById('pointsCircleRing');
+      const icon = document.getElementById('pointsCircleIcon');
+      const badge = document.getElementById('pointsLevelDotBadge');
+      const btn = document.getElementById('pointsCircleBtn');
+
+      if (ring) {
+        ring.style.strokeDashoffset = (119.38 * (1 - prog.pct / 100)).toFixed(2);
+        ring.style.stroke = tier.color;
+      }
+      if (icon) icon.style.stroke = tier.color;
+      if (badge) {
+        badge.textContent = String(tier.level);
+        badge.style.background = tier.color;
+      }
+      if (btn) btn.title = `Lv ${tier.level} ${tier.name} • ${prog.totalXp.toLocaleString()} XP`;
+
+      const modal = document.getElementById('pointsModal');
+      if (modal && !modal.classList.contains('hidden')) renderPointsModal();
+
+      let upgradeMsg = '';
+      if (announceUpgrade && tier.level > lastKnownPointsLevel) {
+        upgradeMsg = `Rank Up! Lv ${tier.level} ${tier.name} Unlocked!`;
+      }
+      lastKnownPointsLevel = tier.level;
+      return upgradeMsg;
+    }
+
+    function renderPointsModal() {
+      const prog = computePointsProgress();
+      const tier = prog.current;
+
+      const pill = document.getElementById('pointsModalLevelPill');
+      if (pill) { pill.textContent = `Lv ${tier.level}`; pill.style.color = tier.color; pill.style.background = tier.soft; }
+      const nextText = document.getElementById('pointsModalNextText');
+      if (nextText) nextText.textContent = prog.next ? `${prog.xpNeeded.toLocaleString()} XP to Lv ${prog.next.level} (${prog.next.name})` : 'Max Rank Reached!';
+      const titleEl = document.getElementById('pointsModalRankTitle');
+      if (titleEl) { titleEl.textContent = tier.name; titleEl.style.color = tier.color; }
+      const totalEl = document.getElementById('pointsModalTotalVal');
+      if (totalEl) { totalEl.textContent = `${prog.totalXp.toLocaleString()} XP`; totalEl.style.color = tier.color; }
+      const bar = document.getElementById('pointsModalProgressBar');
+      if (bar) { bar.style.width = `${prog.pct}%`; bar.style.background = tier.color; }
+
+      const chipsEl = document.getElementById('pointsBreakdownChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = [
+          `Worked Out: ${prog.attendedDays}d (+${prog.attendedDays * 100} XP)`,
+          `Check-Outs: ${prog.checkOuts} (+${prog.checkOuts * 50} XP)`,
+          `Sets: ${prog.loggedSets} (+${prog.loggedSets * 5} XP)`,
+          `Rest: ${prog.restDays}d (+${prog.restDays * 25} XP)`,
+          `Best Streak: ${prog.bestStreak}d (+${prog.bestStreak * 15} XP)`
+        ].map(lbl => `<span class="ios-chip num-rounded" style="min-height:28px; padding:4px 10px; font-size:11.5px; cursor:default;">${lbl}</span>`).join('');
+      }
+
+      const listEl = document.getElementById('pointsTiersList');
+      if (!listEl) return;
+      listEl.innerHTML = POINT_RANKS.map(t => {
+        const unlocked = prog.totalXp >= t.minXp;
+        const isCurrent = t.level === tier.level;
+        const remaining = Math.max(0, t.minXp - prog.totalXp);
+        return `
+          <div class="ios-subcard" style="padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid ${isCurrent ? t.color : 'var(--separator)'};">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="ios-badge num-rounded" style="background:${t.soft}; color:${t.color};">Lv ${t.level}</span>
+              <strong style="font-size:15px; color:${unlocked ? 'var(--label-primary)' : 'var(--label-secondary)'};">${t.name}</strong>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="num-rounded" style="font-size:12.5px; font-weight:700; color:var(--label-secondary);">${t.minXp.toLocaleString()} XP</span>
+              <span class="num-rounded" style="padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:800; background:${unlocked ? 'var(--sys-green-soft)' : 'var(--bg-fill)'}; color:${unlocked ? 'var(--sys-green)' : 'var(--label-secondary)'};">
+                ${isCurrent ? 'Current' : (unlocked ? 'Unlocked ✓' : `-${remaining.toLocaleString()} XP`)}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     // Calendar
