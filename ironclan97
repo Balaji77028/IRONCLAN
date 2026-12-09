@@ -41,6 +41,7 @@
       --sys-orange: #FF9500;
       --sys-orange-soft: rgba(255, 149, 0, 0.15);
       --sys-indigo: #5856D6;
+      --sys-indigo-soft: rgba(88, 86, 214, 0.14);
       --sys-teal: #30B0C7;
       --sys-teal-soft: rgba(48, 176, 199, 0.15);
 
@@ -72,6 +73,7 @@
       --sys-orange: #FF9F0A;
       --sys-orange-soft: rgba(255, 159, 10, 0.20);
       --sys-indigo: #5E5CE6;
+      --sys-indigo-soft: rgba(94, 92, 230, 0.22);
       --sys-teal: #64D2FF;
       --sys-teal-soft: rgba(100, 210, 255, 0.20);
 
@@ -777,6 +779,7 @@
 
     .cal-day-btn.attended { background-color: var(--sys-green-soft); color: var(--sys-green); }
     .cal-day-btn.rest { background-color: var(--sys-teal-soft); color: var(--sys-teal); }
+    .cal-day-btn.busy { background-color: var(--sys-indigo-soft); color: var(--sys-indigo); }
     .cal-day-btn.missed { background-color: var(--sys-orange-soft); color: var(--sys-orange); }
 
     .cal-day-sub {
@@ -890,6 +893,18 @@
     .ios-chip.active-missed {
       background-color: var(--sys-orange);
       color: #FFFFFF;
+    }
+
+    .ios-chip.active-busy {
+      background-color: var(--sys-indigo);
+      color: #FFFFFF;
+    }
+
+    .ios-chip:disabled,
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      pointer-events: auto;
     }
 
     /* =========================================================================
@@ -1254,7 +1269,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" id="headerRankPillBtn" class="ios-wallet-pill" onclick="openModal('rankRewardsModal')" title="View Points, Rank & Level Rewards">
+          <button type="button" id="headerRankPillBtn" class="ios-wallet-pill hidden" onclick="openModal('rankRewardsModal')" title="View Points, Rank & Level Rewards">
             <span id="headerRankDot" style="width:10px; height:10px; border-radius:999px; background:var(--sys-orange);"></span>
             <span id="headerRankPillText" class="num-rounded">Lv 1 • Recruit</span>
             <span id="headerRankXpBadge" class="num-rounded" style="padding:2px 8px; border-radius:999px; background:var(--sys-orange-soft); color:var(--sys-orange); font-size:12px; font-weight:800;">0 XP</span>
@@ -1374,6 +1389,7 @@
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex-shrink:0;">
               <button type="button" id="workoutCheckInBtn" class="btn-ios-green" style="min-height:36px; padding:6px 12px; font-size:13px;" onclick="handleWorkoutDayCheckInClick()">Check In</button>
               <button type="button" id="workoutCheckOutBtn" class="btn-ios-fill" style="min-height:36px; padding:6px 12px; font-size:13px;" onclick="handleWorkoutDayCheckOutClick()">Check Out</button>
+              <button type="button" id="workoutScheduleBusyBtn" class="btn-ios-tinted hidden" style="min-height:36px; padding:6px 12px; font-size:13px; color:var(--sys-indigo); background:var(--sys-indigo-soft);" onclick="toggleWorkoutDayBusy()">Mark Busy</button>
             </div>
           </div>
         </div>
@@ -1410,8 +1426,8 @@
         </div>
       </section>
 
-      <!-- Rank & XP Progress Summary Card -->
-      <section id="calendarRankCard" class="ios-card" style="margin-bottom:20px; padding:16px 18px;">
+      <!-- Rank & XP Progress Summary Card (Hidden while Rewards disabled) -->
+      <section id="calendarRankCard" class="ios-card hidden" style="margin-bottom:20px; padding:16px 18px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
           <div style="min-width:0; flex:1 1 210px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1453,11 +1469,13 @@
           <div style="display:flex; align-items:center; gap:14px; font-size:13px; font-weight:600; color:var(--label-secondary); flex-wrap:wrap;">
             <span style="display:inline-flex; align-items:center; gap:6px;"><span style="width:11px; height:11px; border-radius:999px; background:var(--sys-green);"></span> Worked Out</span>
             <span style="display:inline-flex; align-items:center; gap:6px;"><span style="width:11px; height:11px; border-radius:999px; background:var(--sys-teal);"></span> Rest Day</span>
+            <span style="display:inline-flex; align-items:center; gap:6px;"><span style="width:11px; height:11px; border-radius:999px; background:var(--sys-indigo);"></span> Busy / Work</span>
             <span style="display:inline-flex; align-items:center; gap:6px;"><span style="width:11px; height:11px; border-radius:999px; background:var(--sys-orange);"></span> Missed</span>
           </div>
 
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-ios-fill" onclick="logTodayAsRestDay()">Rest Day</button>
+            <button type="button" class="btn-ios-fill" style="color:var(--sys-indigo);" onclick="markSelectedDateBusyQuick()">Mark Busy</button>
             <button type="button" class="btn-ios-fill" style="color:var(--sys-orange);" onclick="openTodayMissedPrompt()">Log Missed</button>
             <button type="button" id="calTodayQuickActionBtn" class="btn-ios-green" onclick="handleTodayClockCheckInOut()">Check In Today</button>
           </div>
@@ -1476,6 +1494,7 @@
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button type="button" id="statusBtnAttended" class="ios-chip" onclick="setSelectedDateStatus('attended')">Worked Out</button>
             <button type="button" id="statusBtnRest" class="ios-chip" onclick="setSelectedDateStatus('rest')">Rest Day</button>
+            <button type="button" id="statusBtnBusy" class="ios-chip" onclick="setSelectedDateStatus('busy')">Busy / Work</button>
             <button type="button" id="statusBtnMissed" class="ios-chip" onclick="setSelectedDateStatus('missed')">Missed</button>
             <button type="button" id="statusBtnClear" class="ios-chip" onclick="setSelectedDateStatus('clear')">Clear</button>
           </div>
@@ -1526,6 +1545,22 @@
           </div>
           <label class="field-label">Recovery Notes</label>
           <input type="text" id="logRestNoteInput" placeholder="e.g., Mobility, stretching, 10k steps" class="ios-input" style="width:100%;" oninput="saveSelectedDateRestDetails()" />
+        </div>
+
+        <div id="selectedDateBusyArea" class="hidden" style="padding-top:16px; border-top:1px solid var(--separator);">
+          <div style="font-size:15px; font-weight:700; color:var(--sys-indigo); margin-bottom:10px;">
+            Scheduled work / busy day — planned unavailability (does not hurt workout streak).
+          </div>
+          <label class="field-label" style="color:var(--sys-indigo);">Work / Busy Schedule</label>
+          <div id="busyReasonPills" class="reason-chips" style="margin-bottom:12px;">
+            <button type="button" class="ios-chip" onclick="selectBusyPreset('Work Shift')">Work Shift</button>
+            <button type="button" class="ios-chip" onclick="selectBusyPreset('Overtime')">Overtime</button>
+            <button type="button" class="ios-chip" onclick="selectBusyPreset('Travel')">Travel</button>
+            <button type="button" class="ios-chip" onclick="selectBusyPreset('Meeting')">Meeting</button>
+            <button type="button" class="ios-chip" onclick="selectBusyPreset('Family')">Family</button>
+            <button type="button" class="ios-chip" onclick="selectBusyPreset('Study')">Study</button>
+          </div>
+          <input type="text" id="logBusyNoteInput" placeholder="e.g., Late office shift until 9 PM..." class="ios-input" style="width:100%;" oninput="saveSelectedDateBusyDetails()" />
         </div>
 
         <div id="selectedDateMissedArea" class="hidden" style="padding-top:16px; border-top:1px solid var(--separator);">
@@ -2153,6 +2188,11 @@
   <script>
     const STORAGE_KEY = 'ironclan_workout_tracker_v1';
     const LEGACY_STORAGE_KEYS = ['ironlog_workout_tracker_v1'];
+    const ENABLE_REWARDS_SYSTEM = false;
+
+    function isFutureDateStr(dateStr) {
+      return Boolean(dateStr && dateStr > getTodayDateStr());
+    }
 
     function getDefaultMembership() {
       return { gymName: '', memberName: '', gymId: '', duration: '', cost: '', startDate: '', endDate: '', renewDate: '' };
@@ -2855,7 +2895,7 @@
     function saveState(toastMsg = '') {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        const rankUpgradeMsg = updateRankProgressUI(true);
+        const rankUpgradeMsg = ENABLE_REWARDS_SYSTEM ? updateRankProgressUI(true) : '';
         if (rankUpgradeMsg) showToast(rankUpgradeMsg);
         else if (toastMsg) showToast(toastMsg);
       } catch (e) {}
@@ -2884,8 +2924,10 @@
       }
 
       renderAll();
-      lastKnownRankLevel = computeRankProgress().current.level;
-      updateRankProgressUI(false);
+      if (ENABLE_REWARDS_SYSTEM) {
+        lastKnownRankLevel = computeRankProgress().current.level;
+        updateRankProgressUI(false);
+      }
       startClockAndReminderWatcher();
       renderRestTimerDisplay();
 
@@ -3041,7 +3083,10 @@
       if (!el) return;
       if (id === 'manageDaysModal') renderManageDaysList();
       if (id === 'backupModal') renderBackupStatsSummary();
-      if (id === 'rankRewardsModal') renderRankRewardsModal();
+      if (id === 'rankRewardsModal') {
+        if (!ENABLE_REWARDS_SYSTEM) return;
+        renderRankRewardsModal();
+      }
       el.classList.remove('hidden');
       document.body.classList.add('modal-open');
     }
@@ -3436,6 +3481,10 @@
     }
 
     function performInstantCheckIn(dateStr, dayObj) {
+      if (isFutureDateStr(dateStr)) {
+        showToast('Future date not reached yet — mark Busy / Work or Rest instead');
+        return;
+      }
       const day = dayObj || getWorkoutDayForDateStr(dateStr) || getActiveDay();
       const now = new Date();
       const nowTimeStr = format12HourTime(now.getHours(), now.getMinutes());
@@ -3459,6 +3508,10 @@
     }
 
     function performInstantCheckOut(dateStr, dayObj) {
+      if (isFutureDateStr(dateStr)) {
+        showToast('Future date not reached yet — check-out opens on that day');
+        return;
+      }
       const day = dayObj || getWorkoutDayForDateStr(dateStr) || getActiveDay();
       const existing = appState.attendance[dateStr];
       if (!existing || existing.status !== 'attended') {
@@ -3481,10 +3534,31 @@
       saveState(dur ? `Checked Out at ${nowTimeStr} (${dur})` : `Checked Out at ${nowTimeStr}`);
     }
 
+    function toggleWorkoutDayBusy() {
+      const day = getActiveDay();
+      if (!day) return;
+      const dateStr = getWorkoutDayDateStr(day);
+      const existing = appState.attendance[dateStr];
+      if (existing && existing.status === 'busy') {
+        delete appState.attendance[dateStr];
+        saveState('Scheduled Work Cleared');
+      } else {
+        appState.attendance[dateStr] = { status: 'busy', busyLabel: 'Work Shift', busyNote: '' };
+        saveState(`Scheduled Busy (${day.shortLabel})`);
+      }
+      updateTodayCheckInHeaderUI();
+      renderActiveDayWorkout();
+      if (appState.activeView === 'calendar') renderCalendarView();
+    }
+
     function handleWorkoutDayCheckInClick() {
       const day = getActiveDay();
       if (!day) return;
       const dateStr = getWorkoutDayDateStr(day);
+      if (isFutureDateStr(dateStr)) {
+        showToast('Upcoming day — check-in unlocks on that date');
+        return;
+      }
       const rec = appState.attendance[dateStr];
       if (rec && rec.status === 'attended') {
         openClockPicker('dateCheckIn', dateStr);
@@ -3497,6 +3571,10 @@
       const day = getActiveDay();
       if (!day) return;
       const dateStr = getWorkoutDayDateStr(day);
+      if (isFutureDateStr(dateStr)) {
+        showToast('Upcoming day — check-out unlocks on that date');
+        return;
+      }
       const rec = appState.attendance[dateStr];
       if (rec && rec.status === 'attended' && rec.checkOutTime) {
         openClockPicker('dateCheckOut', dateStr);
@@ -3565,8 +3643,40 @@
       const text = document.getElementById('workoutCalendarStatusText');
       const inBtn = document.getElementById('workoutCheckInBtn');
       const outBtn = document.getElementById('workoutCheckOutBtn');
+      const busyBtn = document.getElementById('workoutScheduleBusyBtn');
       if (!dot || !text || !inBtn || !outBtn) return;
       const rec = appState.attendance[dateStr];
+      const isFuture = isFutureDateStr(dateStr);
+
+      inBtn.disabled = isFuture;
+      outBtn.disabled = isFuture;
+      if (busyBtn) {
+        busyBtn.classList.toggle('hidden', !isFuture && !(rec && rec.status === 'busy'));
+        busyBtn.textContent = rec && rec.status === 'busy' ? 'Busy ✓' : 'Mark Busy';
+      }
+
+      if (isFuture) {
+        if (rec && rec.status === 'busy') {
+          dot.style.background = 'var(--sys-indigo)';
+          text.style.color = 'var(--sys-indigo)';
+          text.textContent = `Scheduled Busy (${rec.busyLabel || 'Work'}) • Calendar ↗`;
+        } else if (rec && rec.status === 'rest') {
+          dot.style.background = 'var(--sys-teal)';
+          text.style.color = 'var(--sys-teal)';
+          text.textContent = 'Planned Rest Day • View Calendar ↗';
+        } else {
+          dot.style.background = 'var(--label-tertiary)';
+          text.style.color = 'var(--label-secondary)';
+          text.textContent = 'Upcoming Day • Schedule Busy or View ↗';
+        }
+        inBtn.className = 'btn-ios-fill';
+        inBtn.style.color = 'var(--label-secondary)';
+        inBtn.textContent = 'Check In';
+        outBtn.className = 'btn-ios-fill';
+        outBtn.style.color = 'var(--label-secondary)';
+        outBtn.textContent = 'Check Out';
+        return;
+      }
 
       if (rec && rec.status === 'attended' && !rec.checkOutTime) {
         dot.style.background = 'var(--sys-green)';
@@ -3589,6 +3699,16 @@
         outBtn.className = 'btn-ios-tinted';
         outBtn.style.color = 'var(--sys-red)';
         outBtn.textContent = `Out: ${rec.checkOutTime}`;
+      } else if (rec && rec.status === 'busy') {
+        dot.style.background = 'var(--sys-indigo)';
+        text.style.color = 'var(--sys-indigo)';
+        text.textContent = `Scheduled Busy: ${rec.busyLabel || 'Work'} • View ↗`;
+        inBtn.className = 'btn-ios-green';
+        inBtn.style.color = '#FFFFFF';
+        inBtn.textContent = 'Check In';
+        outBtn.className = 'btn-ios-fill';
+        outBtn.style.color = 'var(--label-secondary)';
+        outBtn.textContent = 'Check Out';
       } else if (rec && rec.status === 'rest') {
         dot.style.background = 'var(--sys-teal)';
         text.style.color = 'var(--sys-teal)';
@@ -4169,15 +4289,23 @@
         clockPickerState.hour12 = h24 % 12 === 0 ? 12 : h24 % 12;
         clockPickerState.minute = appState.reminder.minute;
       } else if (target === 'todayCheckIn' || target === 'selectedCheckIn' || target === 'dateCheckIn') {
-        titleEl.textContent = 'Check-In Time';
         const dStr = target === 'todayCheckIn' ? getTodayDateStr() : (target === 'dateCheckIn' && clockPickerState.dateStr ? clockPickerState.dateStr : calendarState.selectedDateStr);
+        if (isFutureDateStr(dStr)) {
+          showToast('Future date not reached yet — mark Busy / Work or Rest instead');
+          return;
+        }
+        titleEl.textContent = 'Check-In Time';
         const existing = appState.attendance[dStr];
         if (existing && existing.checkInTime) Object.assign(clockPickerState, parse12HourString(existing.checkInTime));
         else setClockValuesToNow();
       } else if (target === 'selectedCheckOut' || target === 'dateCheckOut') {
+        const dStr = target === 'dateCheckOut' && clockPickerState.dateStr ? clockPickerState.dateStr : calendarState.selectedDateStr;
+        if (isFutureDateStr(dStr)) {
+          showToast('Future date not reached yet');
+          return;
+        }
         titleEl.textContent = 'Check-Out Time';
         clearBtn.classList.remove('hidden');
-        const dStr = target === 'dateCheckOut' && clockPickerState.dateStr ? clockPickerState.dateStr : calendarState.selectedDateStr;
         const rec = appState.attendance[dStr];
         if (rec && rec.checkOutTime) Object.assign(clockPickerState, parse12HourString(rec.checkOutTime));
         else setClockValuesToNow();
@@ -4640,6 +4768,13 @@
     }
 
     function updateRankProgressUI(announceUpgrade = false) {
+      if (!ENABLE_REWARDS_SYSTEM) {
+        const pillBtn = document.getElementById('headerRankPillBtn');
+        const calCard = document.getElementById('calendarRankCard');
+        if (pillBtn) pillBtn.classList.add('hidden');
+        if (calCard) calCard.classList.add('hidden');
+        return '';
+      }
       const prog = computeRankProgress();
       const tier = prog.current;
 
@@ -4779,9 +4914,10 @@
       const entries = appState.attendance || {};
       const attendedDates = Object.keys(entries).filter(k => entries[k] && entries[k].status === 'attended').sort();
       const restDates = Object.keys(entries).filter(k => entries[k] && entries[k].status === 'rest');
+      const busyDates = Object.keys(entries).filter(k => entries[k] && entries[k].status === 'busy');
 
       let bestStreak = 0, runningStreak = 0, prevDate = null;
-      const allRelevant = Object.keys(entries).filter(k => entries[k] && (entries[k].status === 'attended' || entries[k].status === 'rest')).sort();
+      const allRelevant = Object.keys(entries).filter(k => entries[k] && ['attended', 'rest', 'busy'].includes(entries[k].status)).sort();
       allRelevant.forEach(dateStr => {
         const curDate = parseLocalDateStr(dateStr);
         const isAttended = entries[dateStr].status === 'attended';
@@ -4802,14 +4938,14 @@
         const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
         const rec = entries[key];
         if (rec && rec.status === 'attended') currentStreak++;
-        else if (rec && rec.status === 'rest') {}
+        else if (rec && (rec.status === 'rest' || rec.status === 'busy')) {}
         else if (i === 0) {}
         else break;
         cursor.setDate(cursor.getDate() - 1);
       }
 
       const monthPrefix = `${calendarState.year}-${String(calendarState.month + 1).padStart(2, '0')}-`;
-      return { currentStreak, bestStreak, monthCount: attendedDates.filter(d => d.startsWith(monthPrefix)).length, restCount: restDates.length };
+      return { currentStreak, bestStreak, monthCount: attendedDates.filter(d => d.startsWith(monthPrefix)).length, restCount: restDates.length, busyCount: busyDates.length };
     }
 
     function changeCalendarMonth(delta) {
@@ -4856,7 +4992,9 @@
         const dateStr = `${calendarState.year}-${String(calendarState.month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
         const rec = appState.attendance[dateStr];
         const status = rec ? rec.status : '';
-        const subLabel = status === 'attended' ? (rec.checkInTime ? (rec.checkOutTime ? '✓ ' : '') + rec.checkInTime.replace(/\s*(AM|PM)/i, '') : 'Done') : (status === 'rest' ? 'Rest' : (status === 'missed' ? (rec.missedReason || 'Missed') : ''));
+        const subLabel = status === 'attended'
+          ? (rec.checkInTime ? (rec.checkOutTime ? '✓ ' : '') + rec.checkInTime.replace(/\s*(AM|PM)/i, '') : 'Done')
+          : (status === 'rest' ? 'Rest' : (status === 'busy' ? (rec.busyLabel || 'Busy') : (status === 'missed' ? (rec.missedReason || 'Missed') : '')));
 
         html += `
           <button type="button" class="cal-day-btn ${status} ${dateStr === todayStr ? 'today' : ''} ${dateStr === calendarState.selectedDateStr ? 'selected' : ''}" onclick="selectCalendarDate('${dateStr}')" title="${dateStr}${subLabel ? ' — ' + escapeHtml(subLabel) : ''}">
@@ -4896,7 +5034,10 @@
       const dateStr = calendarState.selectedDateStr;
       const rec = appState.attendance[dateStr];
       const status = rec ? rec.status : 'clear';
-      document.getElementById('selectedDateHeading').textContent = formatDisplayDate(dateStr);
+      const isFuture = isFutureDateStr(dateStr);
+      document.getElementById('selectedDateHeading').textContent = isFuture
+        ? `${formatDisplayDate(dateStr)} • Upcoming`
+        : formatDisplayDate(dateStr);
 
       const linkedWorkoutBtn = document.getElementById('selectedDateLinkedWorkoutBtn');
       const mappedDay = getWorkoutDayForDateStr(dateStr);
@@ -4907,15 +5048,31 @@
         linkedWorkoutBtn.classList.add('hidden');
       }
 
-      document.getElementById('statusBtnAttended').className = `ios-chip ${status === 'attended' ? 'active-attended' : ''}`;
-      document.getElementById('statusBtnRest').className = `ios-chip ${status === 'rest' ? 'active-rest' : ''}`;
-      document.getElementById('statusBtnMissed').className = `ios-chip ${status === 'missed' ? 'active-missed' : ''}`;
+      const btnAttended = document.getElementById('statusBtnAttended');
+      const btnRest = document.getElementById('statusBtnRest');
+      const btnBusy = document.getElementById('statusBtnBusy');
+      const btnMissed = document.getElementById('statusBtnMissed');
+
+      btnAttended.className = `ios-chip ${status === 'attended' ? 'active-attended' : ''}`;
+      btnAttended.disabled = isFuture;
+      btnRest.className = `ios-chip ${status === 'rest' ? 'active-rest' : ''}`;
+      if (btnBusy) btnBusy.className = `ios-chip ${status === 'busy' ? 'active-busy' : ''}`;
+      btnMissed.className = `ios-chip ${status === 'missed' ? 'active-missed' : ''}`;
+      btnMissed.disabled = isFuture;
       document.getElementById('statusBtnClear').className = 'ios-chip';
 
       document.getElementById('selectedDateAttendedArea').classList.toggle('hidden', status !== 'attended');
       document.getElementById('selectedDateRestArea').classList.toggle('hidden', status !== 'rest');
+      const busyArea = document.getElementById('selectedDateBusyArea');
+      if (busyArea) busyArea.classList.toggle('hidden', status !== 'busy');
       document.getElementById('selectedDateMissedArea').classList.toggle('hidden', status !== 'missed');
-      document.getElementById('selectedDateUnloggedArea').classList.toggle('hidden', status !== 'clear');
+      const unloggedArea = document.getElementById('selectedDateUnloggedArea');
+      unloggedArea.classList.toggle('hidden', status !== 'clear');
+      if (status === 'clear') {
+        unloggedArea.textContent = isFuture
+          ? 'Upcoming date — check-in opens on this day. Tap Busy / Work or Rest Day to schedule ahead.'
+          : 'No activity logged on this date yet. Tap a status above to record it.';
+      }
 
       if (status === 'attended') {
         document.getElementById('displaySelectedCheckInTime').textContent = rec.checkInTime || '07:00 AM';
@@ -4932,6 +5089,11 @@
         if (checkOutBtn) checkOutBtn.classList.toggle('hidden', Boolean(rec.checkOutTime));
       } else if (status === 'rest') {
         document.getElementById('logRestNoteInput').value = rec.restNote || '';
+      } else if (status === 'busy') {
+        const label = rec.busyLabel || '';
+        const noteEl = document.getElementById('logBusyNoteInput');
+        if (noteEl) noteEl.value = rec.busyNote || '';
+        document.querySelectorAll('#busyReasonPills .ios-chip').forEach(btn => btn.classList.toggle('active', btn.textContent.trim() === label));
       } else if (status === 'missed') {
         const reason = rec.missedReason || '';
         document.getElementById('logMissedReasonInput').value = reason;
@@ -4941,11 +5103,15 @@
 
     function setSelectedDateStatus(newStatus) {
       const dateStr = calendarState.selectedDateStr;
+      if ((newStatus === 'attended' || newStatus === 'missed') && isFutureDateStr(dateStr)) {
+        showToast('Future date not reached yet — schedule Busy / Work or Rest instead');
+        return;
+      }
       const existing = appState.attendance[dateStr];
       if (newStatus === 'clear') { delete appState.attendance[dateStr]; saveState('Date Cleared'); }
       else if (newStatus === 'attended') {
         if (existing && existing.status === 'attended') return;
-        const day = getActiveDay(), now = new Date();
+        const day = getWorkoutDayForDateStr(dateStr) || getActiveDay(), now = new Date();
         const doneSets = dateStr === getTodayDateStr() ? day.exercises.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0) : 0;
         appState.attendance[dateStr] = {
           status: 'attended',
@@ -4959,12 +5125,43 @@
       } else if (newStatus === 'rest') {
         appState.attendance[dateStr] = { status: 'rest', restNote: (existing && existing.restNote) || 'Active recovery & rest' };
         saveState('Rest Day Logged');
+      } else if (newStatus === 'busy') {
+        appState.attendance[dateStr] = {
+          status: 'busy',
+          busyLabel: (existing && existing.busyLabel) || 'Work Shift',
+          busyNote: (existing && existing.busyNote) || ''
+        };
+        saveState('Scheduled Busy / Work');
       } else if (newStatus === 'missed') {
         appState.attendance[dateStr] = { status: 'missed', missedReason: (existing && existing.missedReason) || 'Rest / Recovery' };
         saveState('Marked Missed');
       }
       updateTodayCheckInHeaderUI();
       renderCalendarView();
+      renderActiveDayWorkout();
+    }
+
+    function markSelectedDateBusyQuick() {
+      setSelectedDateStatus('busy');
+    }
+
+    function selectBusyPreset(label) {
+      const rec = appState.attendance[calendarState.selectedDateStr];
+      if (rec && rec.status === 'busy') {
+        rec.busyLabel = label;
+        saveState(`Busy: ${label}`);
+        renderCalendarView();
+        renderActiveDayWorkout();
+      }
+    }
+
+    function saveSelectedDateBusyDetails() {
+      const rec = appState.attendance[calendarState.selectedDateStr];
+      if (rec && rec.status === 'busy') {
+        const noteEl = document.getElementById('logBusyNoteInput');
+        rec.busyNote = noteEl ? noteEl.value : '';
+        saveState();
+      }
     }
 
     function logTodayAsRestDay() {
@@ -5528,17 +5725,18 @@
       const attKeys = Object.keys(appState.attendance || {});
       const attendedCount = attKeys.filter(k => appState.attendance[k] && appState.attendance[k].status === 'attended').length;
       const restCount = attKeys.filter(k => appState.attendance[k] && appState.attendance[k].status === 'rest').length;
+      const busyCount = attKeys.filter(k => appState.attendance[k] && appState.attendance[k].status === 'busy').length;
       const missedCount = attKeys.filter(k => appState.attendance[k] && appState.attendance[k].status === 'missed').length;
       const totalExercises = (appState.days || []).reduce((sum, d) => sum + (d.exercises ? d.exercises.length : 0), 0);
       const dietMealDays = Object.keys((appState.dietPlan && appState.dietPlan.checkedMealsByDay) || {})
         .filter(k => Array.isArray(appState.dietPlan.checkedMealsByDay[k]) && appState.dietPlan.checkedMealsByDay[k].length > 0).length;
       const hasPass = Boolean(appState.membership && (appState.membership.gymName || appState.membership.gymId || appState.membership.memberName));
-      const rankProg = computeRankProgress();
+      const rankProg = ENABLE_REWARDS_SYSTEM ? computeRankProgress() : null;
 
       el.innerHTML = `
         <div style="font-size:11px; font-weight:800; color:var(--sys-green); text-transform:uppercase; margin-bottom:4px;">Included in Backup</div>
-        <div>• Rank &amp; Points: <strong>Lv ${rankProg.current.level} ${escapeHtml(rankProg.current.name)} (${rankProg.totalXp.toLocaleString()} XP)</strong></div>
-        <div>• Calendar &amp; Activity: <strong>${attKeys.length}</strong> days (${attendedCount} worked out, ${restCount} rest, ${missedCount} missed)</div>
+        ${rankProg ? `<div>• Rank &amp; Points: <strong>Lv ${rankProg.current.level} ${escapeHtml(rankProg.current.name)} (${rankProg.totalXp.toLocaleString()} XP)</strong></div>` : ''}
+        <div>• Calendar &amp; Activity: <strong>${attKeys.length}</strong> days (${attendedCount} worked out, ${restCount} rest, ${busyCount} busy, ${missedCount} missed)</div>
         <div>• Workout Routine: <strong>${(appState.days || []).length}</strong> split days, <strong>${totalExercises}</strong> exercises</div>
         <div>• Diet &amp; Meal Logs: <strong>${dietMealDays}</strong> logged day(s)</div>
         <div>• Gym Pass &amp; Reminder: <strong>${hasPass ? 'Configured' : 'Default'}</strong></div>
