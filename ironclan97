@@ -1253,10 +1253,18 @@
           </div>
         </div>
 
-        <button type="button" class="ios-wallet-pill" onclick="openMembershipModal()">
-          <span style="width:10px; height:10px; border-radius:999px; background:var(--sys-indigo);"></span>
-          <span id="headerGymPillText">Gym Pass</span>
-        </button>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="headerRankPillBtn" class="ios-wallet-pill" onclick="openModal('rankRewardsModal')" title="View Points, Rank & Level Rewards">
+            <span id="headerRankDot" style="width:10px; height:10px; border-radius:999px; background:var(--sys-orange);"></span>
+            <span id="headerRankPillText" class="num-rounded">Lv 1 • Recruit</span>
+            <span id="headerRankXpBadge" class="num-rounded" style="padding:2px 8px; border-radius:999px; background:var(--sys-orange-soft); color:var(--sys-orange); font-size:12px; font-weight:800;">0 XP</span>
+          </button>
+
+          <button type="button" class="ios-wallet-pill" onclick="openMembershipModal()">
+            <span style="width:10px; height:10px; border-radius:999px; background:var(--sys-indigo);"></span>
+            <span id="headerGymPillText">Gym Pass</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -1399,6 +1407,27 @@
         <div class="ios-stat-tile">
           <div style="font-size:14px; font-weight:700; color:var(--sys-teal);">Rest Days</div>
           <div class="ios-stat-big"><span id="statRestCount">0</span> <span style="font-size:16px; color:var(--label-secondary); font-weight:600;">logged</span></div>
+        </div>
+      </section>
+
+      <!-- Rank & XP Progress Summary Card -->
+      <section id="calendarRankCard" class="ios-card" style="margin-bottom:20px; padding:16px 18px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div style="min-width:0; flex:1 1 210px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="calRankLevelBadge" class="ios-badge num-rounded">Lv 1</span>
+              <span id="calRankTitle" style="font-size:17px; font-weight:800; letter-spacing:-0.01em;">Iron Recruit</span>
+            </div>
+            <div id="calRankSubtext" class="num-rounded" style="font-size:13px; color:var(--label-secondary); font-weight:600; margin-top:4px;">
+              0 XP • 0 workout days • Next rank at 250 XP
+            </div>
+            <div style="margin-top:9px; height:7px; border-radius:999px; background:var(--bg-fill-strong); overflow:hidden;">
+              <div id="calRankProgressBar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--sys-orange), var(--sys-red)); border-radius:999px; transition:width 0.35s ease;"></div>
+            </div>
+          </div>
+          <button type="button" class="btn-ios-tinted" style="min-height:40px; padding:8px 14px; font-size:13.5px; color:var(--sys-orange); background:var(--sys-orange-soft);" onclick="openModal('rankRewardsModal')">
+            Rewards ↗
+          </button>
         </div>
       </section>
 
@@ -2060,6 +2089,52 @@
     </div>
   </div>
 
+  <!-- SHEET 7B: RANKS, POINTS & LEVEL REWARDS -->
+  <div id="rankRewardsModal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'rankRewardsModal')">
+    <div class="ios-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--sys-orange); text-transform:uppercase;">IRON CLAN Progression</div>
+          <h3 class="sheet-title" style="margin-top:2px;">Points, Ranks &amp; Rewards</h3>
+        </div>
+        <button type="button" class="ios-circle-btn" onclick="closeModal('rankRewardsModal')">✕</button>
+      </div>
+
+      <div id="rankHeroSummaryCard" class="ios-subcard" style="padding:18px; margin-bottom:16px; border:1px solid var(--glass-border);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="modalRankLevelPill" class="ios-badge num-rounded">Lv 1</span>
+              <span id="modalRankNextText" class="num-rounded" style="font-size:13px; font-weight:700; color:var(--label-secondary);">250 XP to Lv 2</span>
+            </div>
+            <div id="modalRankTitle" style="font-size:24px; font-weight:800; letter-spacing:-0.02em; margin-top:6px;">Iron Recruit</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; font-weight:700; color:var(--sys-orange); text-transform:uppercase;">Total Score</div>
+            <div id="modalTotalXpVal" class="num-rounded" style="font-size:28px; font-weight:800; color:var(--sys-orange);">0 XP</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; height:9px; border-radius:999px; background:var(--bg-fill-strong); overflow:hidden;">
+          <div id="modalRankProgressBar" style="height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg, var(--sys-orange), var(--sys-red)); transition:width 0.35s ease;"></div>
+        </div>
+
+        <div id="modalXpBreakdownChips" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
+
+        <div style="margin-top:10px; font-size:12px; color:var(--label-secondary); font-weight:600; line-height:1.45;">
+          Earn XP: <strong>+100</strong> Check-In · <strong>+50</strong> Check-Out · <strong>+5</strong> / completed set · <strong>+25</strong> Rest Day · <strong>+15 × Best Streak</strong> · <strong>+10</strong> / meal logged
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <h4 style="margin:0; font-size:16px; font-weight:800;">Level Rewards Track</h4>
+        <span style="font-size:12px; font-weight:600; color:var(--label-secondary);">Tap Edit to set your own rewards</span>
+      </div>
+
+      <div id="rankLevelsList" class="ios-stack" style="gap:10px;"></div>
+    </div>
+  </div>
+
   <!-- SHEET 8: CONFIRMATION DIALOG -->
   <div id="confirmModal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'confirmModal')">
     <div class="ios-sheet" style="max-width:380px;" onclick="event.stopPropagation()">
@@ -2607,6 +2682,7 @@
       reminder: { enabled: true, hour24: 7, minute: 0, lastTriggeredDate: '' },
       days: getDefaultDays(),
       attendance: {},
+      rankRewards: { customByLevel: {}, claimedLevels: {} },
       plannerProfile: { weight: 70, height: 175, daysPerWeek: 4, level: 'beginner', goal: 'muscle_gain', focus: 'balanced' },
       dietPlan: {
         weight: 70,
@@ -2754,6 +2830,12 @@
             appState.membership = Object.assign(getDefaultMembership(), parsed.membership || {});
             appState.reminder = Object.assign(appState.reminder, parsed.reminder || {});
             appState.attendance = (parsed.attendance && typeof parsed.attendance === 'object') ? parsed.attendance : {};
+            if (parsed.rankRewards && typeof parsed.rankRewards === 'object') {
+              appState.rankRewards = {
+                customByLevel: (parsed.rankRewards.customByLevel && typeof parsed.rankRewards.customByLevel === 'object') ? parsed.rankRewards.customByLevel : {},
+                claimedLevels: (parsed.rankRewards.claimedLevels && typeof parsed.rankRewards.claimedLevels === 'object') ? parsed.rankRewards.claimedLevels : {}
+              };
+            }
             if (parsed.plannerProfile) appState.plannerProfile = Object.assign(appState.plannerProfile, parsed.plannerProfile);
             if (parsed.dietPlan) {
               appState.dietPlan = Object.assign(appState.dietPlan, parsed.dietPlan);
@@ -2773,7 +2855,9 @@
     function saveState(toastMsg = '') {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        if (toastMsg) showToast(toastMsg);
+        const rankUpgradeMsg = updateRankProgressUI(true);
+        if (rankUpgradeMsg) showToast(rankUpgradeMsg);
+        else if (toastMsg) showToast(toastMsg);
       } catch (e) {}
     }
 
@@ -2800,6 +2884,8 @@
       }
 
       renderAll();
+      lastKnownRankLevel = computeRankProgress().current.level;
+      updateRankProgressUI(false);
       startClockAndReminderWatcher();
       renderRestTimerDisplay();
 
@@ -2819,6 +2905,7 @@
       updateMembershipHeaderUI();
       updateReminderHeaderUI();
       updateTodayCheckInHeaderUI();
+      updateRankProgressUI(false);
       switchMainView(appState.activeView, false);
       renderDayTabs();
       renderActiveDayWorkout();
@@ -2954,6 +3041,7 @@
       if (!el) return;
       if (id === 'manageDaysModal') renderManageDaysList();
       if (id === 'backupModal') renderBackupStatsSummary();
+      if (id === 'rankRewardsModal') renderRankRewardsModal();
       el.classList.remove('hidden');
       document.body.classList.add('modal-open');
     }
@@ -4418,6 +4506,274 @@
       renderRestTimerDisplay();
     }
 
+    // =========================================================================
+    // POINTS, RANKS & LEVEL REWARDS ENGINE
+    // =========================================================================
+    const RANK_TIERS = [
+      { level: 1, name: 'Iron Recruit', shortName: 'Recruit', minXp: 0, color: '#8E8E93', soft: 'rgba(142, 142, 147, 0.16)', defaultReward: 'Welcome Crest: Start your streak & log Workout #1' },
+      { level: 2, name: 'Copper Lifter', shortName: 'Copper', minXp: 250, color: '#FF9500', soft: 'rgba(255, 149, 0, 0.16)', defaultReward: 'Recovery Treat: Post-workout protein smoothie or favorite snack' },
+      { level: 3, name: 'Steel Contender', shortName: 'Steel', minXp: 650, color: '#5AC8FA', soft: 'rgba(90, 200, 250, 0.16)', defaultReward: 'Gear Boost: Lifting straps, wrist wraps, or new shaker bottle' },
+      { level: 4, name: 'Titanium Grinder', shortName: 'Titanium', minXp: 1300, color: '#0A84FF', soft: 'rgba(10, 132, 255, 0.16)', defaultReward: 'Apparel Unlock: Fresh gym t-shirt or compression top' },
+      { level: 5, name: 'Obsidian Knight', shortName: 'Obsidian', minXp: 2400, color: '#BF5AF2', soft: 'rgba(191, 90, 242, 0.16)', defaultReward: 'Recovery Day: Deep-tissue massage, sauna, or spa session' },
+      { level: 6, name: 'Apex Spartan', shortName: 'Spartan', minXp: 4000, color: '#30D158', soft: 'rgba(48, 209, 88, 0.16)', defaultReward: 'Pro Equipment: Powerlifting belt, knee sleeves, or lifting shoes' },
+      { level: 7, name: 'Sovereign Champion', shortName: 'Champion', minXp: 6500, color: '#FF453A', soft: 'rgba(255, 69, 58, 0.16)', defaultReward: 'Feast & Gear Pass: Celebratory cheat dinner + training accessory' },
+      { level: 8, name: 'Eternal Titan', shortName: 'Titan', minXp: 10000, color: '#FFD60A', soft: 'rgba(255, 214, 10, 0.18)', defaultReward: 'Hall of Iron: Grand custom milestone reward & Elite Crest' }
+    ];
+
+    let lastKnownRankLevel = 1;
+    let editingRewardLevel = null;
+
+    function computeRankProgress() {
+      const entries = appState.attendance || {};
+      let attendedDays = 0;
+      let checkOuts = 0;
+      let restDays = 0;
+      let loggedSets = 0;
+
+      Object.keys(entries).forEach(k => {
+        const rec = entries[k];
+        if (!rec) return;
+        if (rec.status === 'attended') {
+          attendedDays++;
+          if (rec.checkOutTime) checkOuts++;
+          loggedSets += Math.max(0, Number(rec.setsCompleted) || 0);
+        } else if (rec.status === 'rest') {
+          restDays++;
+        }
+      });
+
+      const metrics = computeAttendanceMetrics();
+      const checkedByDay = (appState.dietPlan && appState.dietPlan.checkedMealsByDay) || {};
+      let mealsLogged = 0;
+      Object.keys(checkedByDay).forEach(d => {
+        const list = checkedByDay[d];
+        if (Array.isArray(list)) mealsLogged += list.length;
+      });
+
+      const workoutXp = attendedDays * 100;
+      const checkOutXp = checkOuts * 50;
+      const setsXp = loggedSets * 5;
+      const restXp = restDays * 25;
+      const streakXp = metrics.bestStreak * 15;
+      const mealXp = mealsLogged * 10;
+      const totalXp = workoutXp + checkOutXp + setsXp + restXp + streakXp + mealXp;
+
+      let current = RANK_TIERS[0];
+      for (let i = 0; i < RANK_TIERS.length; i++) {
+        if (totalXp >= RANK_TIERS[i].minXp) current = RANK_TIERS[i];
+      }
+      const next = RANK_TIERS.find(t => t.level === current.level + 1) || null;
+      const span = next ? Math.max(1, next.minXp - current.minXp) : 1;
+      const pct = next ? Math.min(100, Math.max(0, Math.round(((totalXp - current.minXp) / span) * 100))) : 100;
+      const xpNeeded = next ? Math.max(0, next.minXp - totalXp) : 0;
+
+      return {
+        totalXp,
+        attendedDays,
+        checkOuts,
+        restDays,
+        loggedSets,
+        mealsLogged,
+        bestStreak: metrics.bestStreak,
+        current,
+        next,
+        pct,
+        xpNeeded
+      };
+    }
+
+    function getRewardTextForTier(tier) {
+      const custom = appState.rankRewards && appState.rankRewards.customByLevel && appState.rankRewards.customByLevel[tier.level];
+      return (typeof custom === 'string' && custom.trim()) ? custom.trim() : tier.defaultReward;
+    }
+
+    function isLevelRewardClaimed(level) {
+      return Boolean(appState.rankRewards && appState.rankRewards.claimedLevels && appState.rankRewards.claimedLevels[level]);
+    }
+
+    function claimLevelReward(level) {
+      const prog = computeRankProgress();
+      const tier = RANK_TIERS.find(t => t.level === level);
+      if (!tier || prog.totalXp < tier.minXp) return;
+      if (!appState.rankRewards) appState.rankRewards = { customByLevel: {}, claimedLevels: {} };
+      if (!appState.rankRewards.claimedLevels) appState.rankRewards.claimedLevels = {};
+      const already = Boolean(appState.rankRewards.claimedLevels[level]);
+      if (already) {
+        delete appState.rankRewards.claimedLevels[level];
+        saveState(`Lv ${level} Reward Unclaimed`);
+      } else {
+        appState.rankRewards.claimedLevels[level] = getTodayDateStr();
+        saveState(`Claimed Lv ${level} Reward!`);
+      }
+      renderRankRewardsModal();
+    }
+
+    function startEditLevelReward(level) {
+      editingRewardLevel = editingRewardLevel === level ? null : level;
+      renderRankRewardsModal();
+      if (editingRewardLevel === level) {
+        const inp = document.getElementById(`rewardEditInput-${level}`);
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    }
+
+    function saveCustomLevelReward(level) {
+      const inp = document.getElementById(`rewardEditInput-${level}`);
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!appState.rankRewards) appState.rankRewards = { customByLevel: {}, claimedLevels: {} };
+      if (!appState.rankRewards.customByLevel) appState.rankRewards.customByLevel = {};
+      if (val) appState.rankRewards.customByLevel[level] = val;
+      else delete appState.rankRewards.customByLevel[level];
+      editingRewardLevel = null;
+      saveState(`Lv ${level} Reward Saved`);
+      renderRankRewardsModal();
+    }
+
+    function resetCustomLevelReward(level) {
+      if (appState.rankRewards && appState.rankRewards.customByLevel) {
+        delete appState.rankRewards.customByLevel[level];
+      }
+      editingRewardLevel = null;
+      saveState(`Lv ${level} Reward Reset`);
+      renderRankRewardsModal();
+    }
+
+    function updateRankProgressUI(announceUpgrade = false) {
+      const prog = computeRankProgress();
+      const tier = prog.current;
+
+      const dot = document.getElementById('headerRankDot');
+      const txt = document.getElementById('headerRankPillText');
+      const xpBadge = document.getElementById('headerRankXpBadge');
+      if (dot) dot.style.background = tier.color;
+      if (txt) txt.textContent = `Lv ${tier.level} • ${tier.shortName}`;
+      if (xpBadge) {
+        xpBadge.textContent = `${prog.totalXp.toLocaleString()} XP`;
+        xpBadge.style.color = tier.color;
+        xpBadge.style.background = tier.soft;
+      }
+
+      const calBadge = document.getElementById('calRankLevelBadge');
+      const calTitle = document.getElementById('calRankTitle');
+      const calSub = document.getElementById('calRankSubtext');
+      const calBar = document.getElementById('calRankProgressBar');
+      if (calBadge) {
+        calBadge.textContent = `Lv ${tier.level}`;
+        calBadge.style.color = tier.color;
+        calBadge.style.background = tier.soft;
+      }
+      if (calTitle) calTitle.textContent = tier.name;
+      if (calSub) {
+        calSub.textContent = prog.next
+          ? `${prog.totalXp.toLocaleString()} XP • ${prog.attendedDays} workout day(s) • ${prog.xpNeeded} XP to ${prog.next.shortName}`
+          : `${prog.totalXp.toLocaleString()} XP • ${prog.attendedDays} workout day(s) • Max Rank Reached!`;
+      }
+      if (calBar) {
+        calBar.style.width = `${prog.pct}%`;
+        calBar.style.background = tier.color;
+      }
+
+      const modal = document.getElementById('rankRewardsModal');
+      if (modal && !modal.classList.contains('hidden')) renderRankRewardsModal();
+
+      let upgradeToast = '';
+      if (announceUpgrade && tier.level > lastKnownRankLevel) {
+        upgradeToast = `Rank Up! Lv ${tier.level} ${tier.name} Unlocked!`;
+      }
+      lastKnownRankLevel = tier.level;
+      return upgradeToast;
+    }
+
+    function renderRankRewardsModal() {
+      const prog = computeRankProgress();
+      const tier = prog.current;
+
+      const pill = document.getElementById('modalRankLevelPill');
+      if (pill) {
+        pill.textContent = `Lv ${tier.level} • ${tier.shortName}`;
+        pill.style.color = tier.color;
+        pill.style.background = tier.soft;
+      }
+      const nextText = document.getElementById('modalRankNextText');
+      if (nextText) {
+        nextText.textContent = prog.next ? `${prog.xpNeeded.toLocaleString()} XP to Lv ${prog.next.level} (${prog.next.name})` : 'Max Rank Achieved!';
+      }
+      const titleEl = document.getElementById('modalRankTitle');
+      if (titleEl) {
+        titleEl.textContent = tier.name;
+        titleEl.style.color = tier.color;
+      }
+      const xpEl = document.getElementById('modalTotalXpVal');
+      if (xpEl) {
+        xpEl.textContent = `${prog.totalXp.toLocaleString()} XP`;
+        xpEl.style.color = tier.color;
+      }
+      const bar = document.getElementById('modalRankProgressBar');
+      if (bar) {
+        bar.style.width = `${prog.pct}%`;
+        bar.style.background = tier.color;
+      }
+
+      const chipsEl = document.getElementById('modalXpBreakdownChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = [
+          `Worked Out: ${prog.attendedDays}d (+${prog.attendedDays * 100} XP)`,
+          `Check-Outs: ${prog.checkOuts} (+${prog.checkOuts * 50} XP)`,
+          `Sets: ${prog.loggedSets} (+${prog.loggedSets * 5} XP)`,
+          `Rest: ${prog.restDays}d (+${prog.restDays * 25} XP)`,
+          `Best Streak: ${prog.bestStreak}d (+${prog.bestStreak * 15} XP)`,
+          `Meals: ${prog.mealsLogged} (+${prog.mealsLogged * 10} XP)`
+        ].map(lbl => `<span class="ios-chip num-rounded" style="min-height:28px; padding:4px 10px; font-size:11.5px; cursor:default;">${lbl}</span>`).join('');
+      }
+
+      const listEl = document.getElementById('rankLevelsList');
+      if (!listEl) return;
+      listEl.innerHTML = RANK_TIERS.map(t => {
+        const unlocked = prog.totalXp >= t.minXp;
+        const isCurrent = t.level === tier.level;
+        const claimed = isLevelRewardClaimed(t.level);
+        const isEditing = editingRewardLevel === t.level;
+        const rewardText = getRewardTextForTier(t);
+        const remaining = Math.max(0, t.minXp - prog.totalXp);
+
+        return `
+          <div class="ios-subcard" style="padding:14px 16px; border:1px solid ${isCurrent ? t.color : (unlocked ? 'var(--sys-green-soft)' : 'var(--separator)')};">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <div style="min-width:0; flex:1 1 220px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="ios-badge num-rounded" style="background:${t.soft}; color:${t.color};">Lv ${t.level}</span>
+                  <strong style="font-size:15.5px; color:${unlocked ? 'var(--label-primary)' : 'var(--label-secondary)'};">${t.name}</strong>
+                  <span class="num-rounded" style="font-size:12px; font-weight:700; color:var(--label-secondary);">${t.minXp.toLocaleString()} XP</span>
+                  ${isCurrent ? '<span style="font-size:11px; font-weight:800; color:var(--sys-blue); text-transform:uppercase;">Current</span>' : ''}
+                </div>
+
+                <div style="margin-top:8px; font-size:13.5px; line-height:1.45; font-weight:600; color:${unlocked ? 'var(--label-primary)' : 'var(--label-secondary)'};">
+                  Reward: ${escapeHtml(rewardText)}
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex-shrink:0;">
+                <button type="button" class="btn-ios-fill" style="min-height:34px; padding:5px 11px; font-size:12.5px;" onclick="startEditLevelReward(${t.level})">${isEditing ? 'Cancel' : 'Edit'}</button>
+                ${unlocked
+                  ? `<button type="button" class="${claimed ? 'btn-ios-tinted' : 'btn-ios-green'}" style="min-height:34px; padding:5px 12px; font-size:12.5px;" onclick="claimLevelReward(${t.level})">${claimed ? 'Claimed ★' : 'Claim Reward'}</button>`
+                  : `<span class="num-rounded" style="padding:6px 10px; border-radius:999px; background:var(--bg-fill); color:var(--label-secondary); font-size:12px; font-weight:700;">Locked · -${remaining.toLocaleString()} XP</span>`
+                }
+              </div>
+            </div>
+
+            ${isEditing ? `
+              <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--separator); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="rewardEditInput-${t.level}" class="ios-input" style="flex:1 1 200px; min-height:38px; padding:8px 12px; font-size:13.5px;" value="${escapeHtml(rewardText)}" placeholder="Enter custom reward for Level ${t.level}" />
+                <button type="button" class="btn-ios-primary" style="min-height:38px; padding:6px 14px; font-size:13px;" onclick="saveCustomLevelReward(${t.level})">Save</button>
+                <button type="button" class="btn-ios-fill" style="min-height:38px; padding:6px 12px; font-size:12.5px;" onclick="resetCustomLevelReward(${t.level})">Reset</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
     // Calendar
     function computeAttendanceMetrics() {
       const entries = appState.attendance || {};
@@ -5177,9 +5533,11 @@
       const dietMealDays = Object.keys((appState.dietPlan && appState.dietPlan.checkedMealsByDay) || {})
         .filter(k => Array.isArray(appState.dietPlan.checkedMealsByDay[k]) && appState.dietPlan.checkedMealsByDay[k].length > 0).length;
       const hasPass = Boolean(appState.membership && (appState.membership.gymName || appState.membership.gymId || appState.membership.memberName));
+      const rankProg = computeRankProgress();
 
       el.innerHTML = `
         <div style="font-size:11px; font-weight:800; color:var(--sys-green); text-transform:uppercase; margin-bottom:4px;">Included in Backup</div>
+        <div>• Rank &amp; Points: <strong>Lv ${rankProg.current.level} ${escapeHtml(rankProg.current.name)} (${rankProg.totalXp.toLocaleString()} XP)</strong></div>
         <div>• Calendar &amp; Activity: <strong>${attKeys.length}</strong> days (${attendedCount} worked out, ${restCount} rest, ${missedCount} missed)</div>
         <div>• Workout Routine: <strong>${(appState.days || []).length}</strong> split days, <strong>${totalExercises}</strong> exercises</div>
         <div>• Diet &amp; Meal Logs: <strong>${dietMealDays}</strong> logged day(s)</div>
@@ -5213,6 +5571,12 @@
           if (imported.membership) appState.membership = Object.assign(getDefaultMembership(), imported.membership);
           if (imported.reminder) appState.reminder = Object.assign(appState.reminder, imported.reminder);
           if (imported.attendance && typeof imported.attendance === 'object') appState.attendance = imported.attendance;
+          if (imported.rankRewards && typeof imported.rankRewards === 'object') {
+            appState.rankRewards = {
+              customByLevel: (imported.rankRewards.customByLevel && typeof imported.rankRewards.customByLevel === 'object') ? imported.rankRewards.customByLevel : {},
+              claimedLevels: (imported.rankRewards.claimedLevels && typeof imported.rankRewards.claimedLevels === 'object') ? imported.rankRewards.claimedLevels : {}
+            };
+          }
           if (imported.plannerProfile && typeof imported.plannerProfile === 'object') appState.plannerProfile = Object.assign(appState.plannerProfile, imported.plannerProfile);
           if (imported.dietPlan && typeof imported.dietPlan === 'object') {
             appState.dietPlan = Object.assign(appState.dietPlan, imported.dietPlan);
