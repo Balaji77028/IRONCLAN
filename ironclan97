@@ -1388,18 +1388,6 @@
   <!-- INTERACTIVE TOUCH-RESPONSIVE AMBIENT BACKGROUND -->
   <canvas id="interactiveBgCanvas" aria-hidden="true"></canvas>
 
-  <!-- APPLE NOTIFICATION BANNER -->
-  <div id="alarmBanner" class="ios-banner hidden" role="alert">
-    <div>
-      <div id="alarmBannerEyebrow" style="font-size:12px; font-weight:700; color:var(--sys-red); text-transform:uppercase;">
-        Fitness Reminder
-      </div>
-      <div id="alarmTitle" style="font-size:17px; font-weight:800; margin-top:2px;">07:00 AM Workout</div>
-      <div id="alarmSubtitle" style="font-size:14px; color:var(--label-secondary); margin-top:2px;">Time to start your session.</div>
-    </div>
-    <button type="button" class="btn-ios-primary" style="min-height:42px; padding:8px 16px;" onclick="dismissAlarmBanner()">Done</button>
-  </div>
-
   <!-- APPLE PILL TOAST -->
   <div id="toast" class="ios-toast" aria-live="polite">
     <span style="width:9px; height:9px; border-radius:999px; background:var(--sys-green); display:inline-block;"></span>
@@ -1411,7 +1399,6 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
       <div class="skel-bar" style="width:130px; height:14px;"></div>
       <div style="display:flex; gap:7px;">
-        <div class="skel-bar" style="width:34px; height:34px; border-radius:999px;"></div>
         <div class="skel-bar" style="width:34px; height:34px; border-radius:999px;"></div>
         <div class="skel-bar" style="width:34px; height:34px; border-radius:999px;"></div>
         <div class="skel-bar" style="width:34px; height:34px; border-radius:999px;"></div>
@@ -1468,9 +1455,6 @@
         <div class="ios-top-actions">
           <button type="button" class="ios-circle-btn" onclick="toggleTheme()" title="Appearance" aria-label="Toggle Theme">
             <span id="themeIconSlot"></span>
-          </button>
-          <button type="button" class="ios-circle-btn" onclick="openClockPicker('reminder')" title="Daily Reminder" aria-label="Daily Reminder">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sys-orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           </button>
           <div class="phone-guide-wrap">
             <button type="button" id="phoneGuideBtn" class="ios-circle-btn" onclick="openPhoneGuideModal()" title="How to Use &amp; Install Guide" aria-label="iPhone Home Screen Guide">
@@ -1537,7 +1521,7 @@
         <div>
           <div id="liveClock" class="num-rounded" style="font-size:24px; font-weight:800; letter-spacing:-0.02em;">07:00:00 AM</div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:3px;">
-            <span id="reminderCountdownText" style="font-size:14px; color:var(--label-secondary); font-weight:500;">Reminder at 07:00 AM</span>
+            <span id="clockTodayLabel" style="font-size:14px; color:var(--label-secondary); font-weight:500;">Today's Gym Session</span>
             <span id="todayCheckInBadge" class="hidden" style="padding:3px 10px; border-radius:999px; background:var(--sys-green-soft); color:var(--sys-green); font-size:13px; font-weight:700;"></span>
           </div>
         </div>
@@ -1550,7 +1534,6 @@
         <button type="button" id="quickCheckOutBtn" class="btn-ios-fill" style="min-height:40px; padding:8px 13px; font-size:13.5px;" onclick="handleTodayClockCheckOutAction()">
           <span id="quickCheckOutLabel">Check Out</span>
         </button>
-        <button type="button" class="btn-ios-fill" style="min-height:40px; padding:8px 12px; font-size:13px;" onclick="triggerReminderAlert(true)">Test Alert</button>
       </div>
     </section>
 
@@ -2094,16 +2077,6 @@
         <button type="button" class="btn-ios-fill" style="min-height:44px;" onclick="setClockPreset(8, 0, 'AM')">8:00 AM</button>
       </div>
 
-      <div id="clockReminderExtras" class="hidden ios-subcard" style="margin-top:14px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-          <span style="font-size:15px; font-weight:700;">Enable Daily Reminder</span>
-          <input type="checkbox" id="reminderEnabledToggle" class="ios-check-circle" onchange="updateReminderEnabled()" />
-        </div>
-        <button type="button" class="btn-ios-fill" style="width:100%;" onclick="requestBrowserNotificationPermission()">
-          Notifications (<span id="notifPermissionBadge">Check</span>)
-        </button>
-      </div>
-
       <div style="display:flex; gap:10px; margin-top:16px;">
         <button type="button" id="clockClearOptionalBtn" class="btn-ios-fill hidden" onclick="clearOptionalClockTarget()">Clear</button>
         <button type="button" class="btn-ios-primary" style="flex:1;" onclick="confirmClockPickerSelection()">Done</button>
@@ -2347,38 +2320,46 @@
       <div class="ios-stack" style="gap:12px; margin-bottom:18px;">
         <div class="ios-subcard">
           <div style="font-size:13px; font-weight:800; color:var(--sys-red); text-transform:uppercase; margin-bottom:6px;">1. Workouts &amp; Sets (Summary)</div>
-          <div style="font-size:14px; line-height:1.55; color:var(--label-secondary);">
-            Pick your weekday (<strong style="color:var(--label-primary);">MON–SUN</strong>), adjust <strong style="color:var(--label-primary);">kg / reps</strong> with <strong>− / +</strong>, and tap the circle when each set is done. Completing a set automatically starts your floating <strong style="color:var(--label-primary);">Rest Timer</strong> at the bottom. Use <strong style="color:var(--label-primary);">Form Guide</strong> for animated movement cues, and <strong style="color:var(--label-primary);">Smart Planner</strong> for 4/5/6-day splits + 4-Wk Viewer.
-          </div>
+          <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.6; color:var(--label-secondary);">
+            <li>Select your weekday (<strong style="color:var(--label-primary);">MON–SUN</strong>) or tap <strong style="color:var(--label-primary);">Today</strong> to jump back.</li>
+            <li>Adjust weight (<strong style="color:var(--label-primary);">kg</strong>) and <strong style="color:var(--label-primary);">reps</strong> with <strong style="color:var(--label-primary);">− / +</strong>.</li>
+            <li>Tap any set circle when done — the bottom <strong style="color:var(--label-primary);">Rest Timer</strong> starts automatically.</li>
+            <li>Use <strong style="color:var(--label-primary);">Form Guide</strong> for animated movement cues and <strong style="color:var(--label-primary);">Smart Planner</strong> for 4/5/6-day splits + 4-Wk Viewer.</li>
+          </ul>
         </div>
 
         <div class="ios-subcard">
           <div style="font-size:13px; font-weight:800; color:var(--sys-green); text-transform:uppercase; margin-bottom:6px;">2. Check-In, Check-Out &amp; Calendar</div>
-          <div style="font-size:14px; line-height:1.55; color:var(--label-secondary);">
-            Tap <strong style="color:var(--label-primary);">Check In</strong> in the Clock Bar or Workout card when arriving at the gym to stamp your entry time directly on the linked Calendar date, and tap <strong style="color:var(--label-primary);">Check Out</strong> after finishing to log exit time and session duration. Future dates cannot be checked in until they arrive — mark upcoming busy workdays with <strong style="color:var(--label-primary);">Busy / Work</strong> or <strong style="color:var(--label-primary);">Rest Day</strong> to protect your streak.
-          </div>
+          <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.6; color:var(--label-secondary);">
+            <li>Tap <strong style="color:var(--label-primary);">Check In</strong> on arrival to stamp your entry time onto the Calendar.</li>
+            <li>Tap <strong style="color:var(--label-primary);">Check Out</strong> after training to log finish time and session duration.</li>
+            <li>Future dates stay locked until the day arrives — use <strong style="color:var(--label-primary);">Busy / Work</strong> or <strong style="color:var(--label-primary);">Rest Day</strong> to schedule ahead without hurting your streak.</li>
+          </ul>
         </div>
 
         <div class="ios-subcard">
           <div style="font-size:13px; font-weight:800; color:var(--sys-orange); text-transform:uppercase; margin-bottom:6px;">3. Points &amp; Rank Ring (Header Trophy)</div>
-          <div style="font-size:14px; line-height:1.55; color:var(--label-secondary);">
-            Tap the circular Trophy icon beside <strong style="color:var(--label-primary);">Gym Pass / ID</strong> anytime to inspect your workout score and rank progress (<strong style="color:var(--label-primary);">+100</strong> per worked-out day, <strong style="color:var(--label-primary);">+50</strong> Check-Out bonus, <strong style="color:var(--label-primary);">+5</strong>/set, <strong style="color:var(--label-primary);">+25</strong> Rest, and streak bonuses from Lv 1 to Lv 8).
-          </div>
+          <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.6; color:var(--label-secondary);">
+            <li>Tap the circular Trophy icon beside <strong style="color:var(--label-primary);">Gym Pass / ID</strong> to open your score and rank tiers (<strong style="color:var(--label-primary);">Lv 1–Lv 8</strong>).</li>
+            <li>Earn XP automatically: <strong style="color:var(--label-primary);">+100</strong> Worked Out, <strong style="color:var(--label-primary);">+50</strong> Check-Out, <strong style="color:var(--label-primary);">+5</strong>/set, <strong style="color:var(--label-primary);">+25</strong> Rest Day, and streak bonuses.</li>
+          </ul>
         </div>
 
         <div class="ios-subcard">
           <div style="font-size:13px; font-weight:800; color:var(--sys-blue); text-transform:uppercase; margin-bottom:6px;">4. Nutrition, Gym Pass &amp; Backups</div>
-          <div style="font-size:14px; line-height:1.55; color:var(--label-secondary);">
-            In <strong style="color:var(--label-primary);">Nutrition</strong>, expand <em>Custom Goal &amp; Diet Planner</em> to set allergies or preference (Veg / Vegan / Egg / Non-Veg), and tap <strong style="color:var(--label-primary);">↻ Swap</strong> on meals to cycle alternatives. Store your gym ID in <strong style="color:var(--label-primary);">Gym Pass</strong>, set a daily workout bell reminder, and export JSON backups via the top-right <strong style="color:var(--label-primary);">Backup Vault</strong> icon.
-          </div>
+          <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.6; color:var(--label-secondary);">
+            <li>In <strong style="color:var(--label-primary);">Nutrition</strong>, expand <em>Custom Goal &amp; Diet Planner</em> to set preference (Veg / Vegan / Egg / Non-Veg) and allergies.</li>
+            <li>Tap <strong style="color:var(--label-primary);">↻ Swap</strong> on any meal for alternatives; check off meals to track Calories &amp; Protein.</li>
+            <li>Save your gym membership card in <strong style="color:var(--label-primary);">Gym Pass</strong> and export/restore JSON data via <strong style="color:var(--label-primary);">Backup Vault</strong>.</li>
+          </ul>
         </div>
 
         <div class="ios-subcard">
           <div style="font-size:13px; font-weight:800; color:var(--sys-indigo); text-transform:uppercase; margin-bottom:6px;">5. Install on Your Phone (App Mode)</div>
-          <div style="font-size:14px; line-height:1.6; color:var(--label-secondary);">
-            <div><strong style="color:var(--label-primary);">iPhone (Safari):</strong> Tap <strong>Share</strong> (square with arrow) → <strong>Add to Home Screen</strong> → <strong>Add</strong>.</div>
-            <div style="margin-top:4px;"><strong style="color:var(--label-primary);">Android (Chrome):</strong> Tap menu <strong>⋮</strong> → <strong>Add to Home screen</strong> / <strong>Install app</strong>.</div>
-          </div>
+          <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.6; color:var(--label-secondary);">
+            <li><strong style="color:var(--label-primary);">iPhone (Safari):</strong> Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>.</li>
+            <li><strong style="color:var(--label-primary);">Android (Chrome):</strong> Tap menu <strong>⋮</strong> → <strong>Add to Home screen</strong> / <strong>Install app</strong>.</li>
+          </ul>
         </div>
       </div>
 
@@ -2981,7 +2962,6 @@
       activeDayId: 'day-mon',
       lastOpenedDate: '',
       membership: getDefaultMembership(),
-      reminder: { enabled: true, hour24: 7, minute: 0, lastTriggeredDate: '' },
       days: getDefaultDays(),
       attendance: {},
       tourCompleted: false,
@@ -3130,7 +3110,6 @@
             appState.activeDayId = appState.days.some(d => d.id === parsed.activeDayId) ? parsed.activeDayId : appState.days[0].id;
             appState.lastOpenedDate = typeof parsed.lastOpenedDate === 'string' ? parsed.lastOpenedDate : '';
             appState.membership = Object.assign(getDefaultMembership(), parsed.membership || {});
-            appState.reminder = Object.assign(appState.reminder, parsed.reminder || {});
             appState.attendance = (parsed.attendance && typeof parsed.attendance === 'object') ? parsed.attendance : {};
             appState.tourCompleted = Boolean(parsed.tourCompleted);
             if (parsed.plannerProfile) appState.plannerProfile = Object.assign(appState.plannerProfile, parsed.plannerProfile);
@@ -3189,7 +3168,7 @@
       renderAll();
       lastKnownPointsLevel = computePointsProgress().current.level;
       updatePointsCircleUI(false);
-      startClockAndReminderWatcher();
+      startClockWatcher();
       renderRestTimerDisplay();
 
       const finishHydration = () => document.documentElement.classList.remove('app-hydrating');
@@ -3214,14 +3193,11 @@
           closeModal(openModals[openModals.length - 1].id);
           return;
         }
-        const banner = document.getElementById('alarmBanner');
-        if (banner && !banner.classList.contains('hidden')) dismissAlarmBanner();
       });
     }
 
     function renderAll() {
       updateMembershipHeaderUI();
-      updateReminderHeaderUI();
       updateTodayCheckInHeaderUI();
       updatePointsCircleUI(false);
       switchMainView(appState.activeView, false);
@@ -4659,21 +4635,10 @@
       clockPickerState.dateStr = targetDateStr || '';
       clockPickerState.mode = 'hour';
       const titleEl = document.getElementById('clockPickerTitle');
-      const extrasEl = document.getElementById('clockReminderExtras');
       const clearBtn = document.getElementById('clockClearOptionalBtn');
-      extrasEl.classList.add('hidden');
       clearBtn.classList.add('hidden');
 
-      if (target === 'reminder') {
-        titleEl.textContent = 'Daily Reminder';
-        extrasEl.classList.remove('hidden');
-        document.getElementById('reminderEnabledToggle').checked = Boolean(appState.reminder.enabled);
-        updateNotifPermissionBadge();
-        const h24 = appState.reminder.hour24;
-        clockPickerState.ampm = h24 >= 12 ? 'PM' : 'AM';
-        clockPickerState.hour12 = h24 % 12 === 0 ? 12 : h24 % 12;
-        clockPickerState.minute = appState.reminder.minute;
-      } else if (target === 'todayCheckIn' || target === 'selectedCheckIn' || target === 'dateCheckIn') {
+      if (target === 'todayCheckIn' || target === 'selectedCheckIn' || target === 'dateCheckIn') {
         const dStr = target === 'todayCheckIn' ? getTodayDateStr() : (target === 'dateCheckIn' && clockPickerState.dateStr ? clockPickerState.dateStr : calendarState.selectedDateStr);
         if (isFutureDateStr(dStr)) {
           showToast('Future date not reached yet — mark Busy / Work or Rest instead');
@@ -4755,13 +4720,7 @@
       if (clockPickerState.ampm === 'PM') h24 += 12;
       const formatted12 = format12HourTime(h24, clockPickerState.minute);
 
-      if (clockPickerState.target === 'reminder') {
-        appState.reminder.hour24 = h24;
-        appState.reminder.minute = clockPickerState.minute;
-        appState.reminder.lastTriggeredDate = '';
-        updateReminderHeaderUI();
-        saveState(`Reminder: ${formatted12}`);
-      } else if (clockPickerState.target === 'todayCheckIn' || clockPickerState.target === 'selectedCheckIn' || clockPickerState.target === 'dateCheckIn') {
+      if (clockPickerState.target === 'todayCheckIn' || clockPickerState.target === 'selectedCheckIn' || clockPickerState.target === 'dateCheckIn') {
         const dStr = clockPickerState.target === 'todayCheckIn'
           ? getTodayDateStr()
           : (clockPickerState.target === 'dateCheckIn' && clockPickerState.dateStr ? clockPickerState.dateStr : calendarState.selectedDateStr);
@@ -4804,33 +4763,8 @@
       closeModal('clockPickerModal');
     }
 
-    function updateReminderHeaderUI() {
-      const el = document.getElementById('reminderCountdownText');
-      if (el) {
-        el.textContent = appState.reminder.enabled
-          ? `Reminder at ${format12HourTime(appState.reminder.hour24, appState.reminder.minute)}`
-          : 'Daily reminder off';
-      }
-    }
-
-    function updateReminderEnabled() {
-      appState.reminder.enabled = document.getElementById('reminderEnabledToggle').checked;
-      updateReminderHeaderUI();
-      saveState(appState.reminder.enabled ? 'Reminder On' : 'Reminder Off');
-    }
-
-    function updateNotifPermissionBadge() {
-      const badge = document.getElementById('notifPermissionBadge');
-      if (badge) badge.textContent = !('Notification' in window) ? 'Unsupported' : Notification.permission;
-    }
-
-    function requestBrowserNotificationPermission() {
-      if (!('Notification' in window)) { showToast('Not supported in this browser'); return; }
-      Notification.requestPermission().then(perm => { updateNotifPermissionBadge(); showToast(`Permission: ${perm}`); });
-    }
-
     let sharedAudioCtx = null;
-    function playAlarmChime() {
+    function playRestCompleteChime() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -4848,21 +4782,6 @@
         });
       } catch (e) {}
     }
-
-    function triggerReminderAlert(isManual = false) {
-      const day = getActiveDay();
-      const timeStr = format12HourTime(appState.reminder.hour24, appState.reminder.minute);
-      document.getElementById('alarmBannerEyebrow').textContent = isManual ? 'Test Alert' : 'Fitness Reminder';
-      document.getElementById('alarmTitle').textContent = `${timeStr} Workout`;
-      document.getElementById('alarmSubtitle').textContent = day ? day.title : 'Time to train';
-      document.getElementById('alarmBanner').classList.remove('hidden');
-      playAlarmChime();
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try { new Notification('IRON CLAN // Fitness Reminder', { body: `${timeStr} — ${day ? day.title : 'Time to train'}` }); } catch (e) {}
-      }
-    }
-
-    function dismissAlarmBanner() { document.getElementById('alarmBanner').classList.add('hidden'); }
 
     function updateTodayCheckInHeaderUI() {
       const todayRec = appState.attendance[getTodayDateStr()];
@@ -4916,9 +4835,11 @@
       }
       const streakPill = document.getElementById('headerStreakPill');
       if (streakPill) streakPill.textContent = `${computeAttendanceMetrics().currentStreak}d`;
+      const todayLabelEl = document.getElementById('clockTodayLabel');
+      if (todayLabelEl) todayLabelEl.textContent = formatDisplayDate(getTodayDateStr());
     }
 
-    function startClockAndReminderWatcher() {
+    function startClockWatcher() {
       const tick = () => {
         const now = new Date();
         let h = now.getHours();
@@ -4936,15 +4857,6 @@
         if (hourHand) hourHand.style.transform = `translateX(-50%) rotate(${((now.getHours() % 12) * 30) + (now.getMinutes() * 0.5)}deg)`;
         if (minHand) minHand.style.transform = `translateX(-50%) rotate(${now.getMinutes() * 6 + now.getSeconds() * 0.1}deg)`;
         if (secHand) secHand.style.transform = `translateX(-50%) rotate(${now.getSeconds() * 6}deg)`;
-
-        if (appState.reminder.enabled) {
-          const todayStr = getTodayDateStr();
-          if (now.getHours() === appState.reminder.hour24 && now.getMinutes() === appState.reminder.minute && appState.reminder.lastTriggeredDate !== todayStr) {
-            appState.reminder.lastTriggeredDate = todayStr;
-            saveState();
-            triggerReminderAlert(false);
-          }
-        }
       };
       tick();
       setInterval(tick, 1000);
@@ -4992,7 +4904,7 @@
           restTimerState.running = false;
           restTimerState.endAt = 0;
           renderRestTimerDisplay();
-          playAlarmChime();
+          playRestCompleteChime();
           showToast('Rest Complete');
         }
       }, 250);
@@ -5150,51 +5062,51 @@
         view: 'workout',
         selector: '#phoneGuideBtn',
         title: 'Start with the Guide Icon',
-        body: 'See the glowing blue <strong>Phone</strong> icon at the top right? Tap it anytime to open the full <strong>How to Use IRON CLAN</strong> guide, replay this interactive tour, or install the app on your phone.',
-        hint: 'Tap the glowing Phone icon anytime, or press Next →'
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li>Tap the glowing <strong>Phone</strong> icon anytime for all instructions.</li><li>Includes quick tips, this interactive tour, and phone install steps.</li></ul>',
+        hint: 'Tap the Phone icon anytime, or press Next →'
       },
       {
         view: 'workout',
         selector: '.ios-segmented',
         title: 'Switch Between Sections',
-        body: '<strong>Summary</strong> tracks today\'s exercises and sets. <strong>Calendar</strong> logs gym attendance and busy workdays. <strong>Nutrition</strong> manages your daily calories, protein, and safe meal swaps.',
-        hint: 'Try tapping any tab above or press Next →'
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li><strong>Summary:</strong> Daily exercises, sets &amp; weights.</li><li><strong>Calendar:</strong> Gym check-ins, streaks &amp; busy workdays.</li><li><strong>Nutrition:</strong> Daily meal plans, calories &amp; swaps.</li></ul>',
+        hint: 'Tap any tab above or press Next →'
       },
       {
         view: 'workout',
         selector: '#workoutCalendarSyncBar',
         title: '1-Tap Check In & Check Out',
-        body: 'Tap <strong>Check In</strong> when you arrive at the gym to stamp entry time onto your Calendar. After finishing your sets, tap <strong>Check Out</strong> to log your exit time and session duration.',
-        hint: 'Try tapping Check In right inside the highlighted box →'
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li>Tap <strong>Check In</strong> on arrival to log entry time on Calendar.</li><li>Tap <strong>Check Out</strong> when done to record exit time &amp; duration.</li><li>Future dates unlock automatically when the day arrives.</li></ul>',
+        hint: 'Try tapping Check In right above →'
       },
       {
         view: 'workout',
         selector: '#exercisesContainer .ios-card, #exercisesContainer',
         title: 'Log Sets & Auto Rest Timer',
-        body: 'Adjust weight (<strong>kg</strong>) and <strong>reps</strong> with <strong>− / +</strong>, view animated cues in <strong>Form Guide</strong>, or tap a circle when a set finishes — the floating <strong>Rest Timer</strong> dock starts automatically.',
-        hint: 'Try checking a set or tapping − / + right above →'
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li>Tap <strong>− / +</strong> to adjust kg and reps.</li><li>Use <strong>Form Guide</strong> for animated technique cues.</li><li>Check a set circle to auto-start the bottom <strong>Rest Timer</strong>.</li></ul>',
+        hint: 'Try checking a set or tapping − / + →'
       },
       {
         view: 'calendar',
         selector: '#statusBtnBusy, #calendarDaysGrid',
         focusSelector: '#calendarDaysGrid',
         title: 'Calendar & Busy / Work Days',
-        body: 'Checked-in workouts sync here automatically. Have work coming up? Pick any future date and tap <strong>Busy / Work</strong> (or <strong>Rest Day</strong>) to protect your streak. Future workouts stay locked until the day arrives.',
-        hint: 'Tap any calendar date tile or try Busy / Work →'
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li>Checked-in workouts sync directly onto calendar dates.</li><li>Select upcoming dates and tap <strong>Busy / Work</strong> or <strong>Rest Day</strong>.</li><li>Planned busy &amp; rest days keep your streak intact.</li></ul>',
+        hint: 'Tap any date tile or try Busy / Work →'
       },
       {
         view: 'diet',
         selector: '#dietPlannerToggleBtn',
         title: 'Custom Diet & Meal Swaps',
-        body: 'Tap <strong>Custom Goal & Diet Planner</strong> to set your body weight, Veg/Vegan/Non-Veg preference, and allergies. Check off meals to fill the Calorie Ring or tap <strong>↻ Swap</strong> for alternatives.',
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li>Expand this panel to pick Veg/Vegan/Non-Veg and allergies.</li><li>Tap <strong>↻ Swap</strong> on any meal to cycle alternatives.</li><li>Check off meals to track your Calorie Ring &amp; Protein bar.</li></ul>',
         hint: 'Tap this card to expand options, or press Next →'
       },
       {
         view: 'workout',
         selector: '#pointsCircleBtn',
         title: 'Points Ring & Gym Pass',
-        body: 'Logged workouts, check-outs, sets, and streaks fill this circular <strong>Points &amp; Rank</strong> trophy ring beside your <strong>Gym Pass / ID</strong>. Open the blue <strong>Phone</strong> icon anytime to replay this guide.',
-        hint: 'Tap the trophy ring to preview ranks, or tap Finish!'
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li>Workouts, check-outs &amp; sets fill this circular Trophy ring.</li><li>Tap the ring for ranks (<strong style="color:var(--label-primary);">Lv 1–8</strong>) or tap <strong>Gym Pass</strong> for your ID.</li></ul>',
+        hint: 'Tap the trophy ring to view ranks, or tap Finish!'
       }
     ];
 
@@ -6130,7 +6042,7 @@
         <div>• Calendar &amp; Activity: <strong>${attKeys.length}</strong> days (${attendedCount} worked out, ${restCount} rest, ${busyCount} busy, ${missedCount} missed)</div>
         <div>• Workout Routine: <strong>${(appState.days || []).length}</strong> split days, <strong>${totalExercises}</strong> exercises</div>
         <div>• Diet &amp; Meal Logs: <strong>${dietMealDays}</strong> logged day(s)</div>
-        <div>• Gym Pass &amp; Reminder: <strong>${hasPass ? 'Configured' : 'Default'}</strong></div>
+        <div>• Gym Pass: <strong>${hasPass ? 'Configured' : 'Default'}</strong></div>
       `;
     }
 
@@ -6158,7 +6070,6 @@
           appState.activeDayId = appState.days.some(d => d.id === imported.activeDayId) ? imported.activeDayId : appState.days[0].id;
           if (['workout', 'calendar', 'diet'].includes(imported.activeView)) appState.activeView = imported.activeView;
           if (imported.membership) appState.membership = Object.assign(getDefaultMembership(), imported.membership);
-          if (imported.reminder) appState.reminder = Object.assign(appState.reminder, imported.reminder);
           if (imported.attendance && typeof imported.attendance === 'object') appState.attendance = imported.attendance;
           if (imported.plannerProfile && typeof imported.plannerProfile === 'object') appState.plannerProfile = Object.assign(appState.plannerProfile, imported.plannerProfile);
           if (imported.dietPlan && typeof imported.dietPlan === 'object') {
