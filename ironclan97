@@ -19,7 +19,7 @@
         document.documentElement.classList.toggle('dark', !isLight);
         document.documentElement.classList.add('app-hydrating');
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', isLight ? '#F2F2F7' : '#05050A');
+        if (m) m.setAttribute('content', isLight ? '#EEF2F9' : '#05050A');
       } catch (e) {}
     })();
   </script>
@@ -33,33 +33,37 @@
        APPLE HUMAN INTERFACE GUIDELINES (HIG) — LARGE & BOLD FITNESS DESIGN SYSTEM
        ========================================================================= */
     :root {
-      --bg-base: #F2F2F7;
-      --bg-elevated: rgba(255, 255, 255, 0.82);
-      --bg-grouped: rgba(255, 255, 255, 0.72);
-      --bg-fill: rgba(120, 120, 128, 0.12);
-      --bg-fill-strong: rgba(120, 120, 128, 0.20);
-      --glass-border: rgba(255, 255, 255, 0.65);
-      --separator: rgba(60, 60, 67, 0.14);
-      --label-primary: #000000;
-      --label-secondary: rgba(60, 60, 67, 0.74);
-      --label-tertiary: rgba(60, 60, 67, 0.50);
+      --bg-base: #EEF2F9;
+      --bg-elevated: rgba(255, 255, 255, 0.94);
+      --bg-grouped: rgba(255, 255, 255, 0.88);
+      --bg-fill: rgba(100, 116, 139, 0.10);
+      --bg-fill-strong: rgba(100, 116, 139, 0.17);
+      --glass-border: rgba(15, 23, 42, 0.09);
+      --subcard-border: rgba(15, 23, 42, 0.08);
+      --check-border: rgba(15, 23, 42, 0.24);
+      --card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --backdrop-scrim: rgba(15, 23, 42, 0.34);
+      --separator: rgba(15, 23, 42, 0.12);
+      --label-primary: #0F172A;
+      --label-secondary: rgba(15, 23, 42, 0.68);
+      --label-tertiary: rgba(15, 23, 42, 0.46);
 
-      /* Apple System Colors */
+      /* Apple System Colors — Vivid Studio Light Palette */
       --sys-red: #FF3B30;
-      --sys-red-soft: rgba(255, 59, 48, 0.14);
+      --sys-red-soft: rgba(255, 59, 48, 0.13);
       --sys-blue: #007AFF;
-      --sys-blue-soft: rgba(0, 122, 255, 0.14);
-      --sys-green: #34C759;
-      --sys-green-soft: rgba(52, 199, 89, 0.15);
-      --sys-orange: #FF9500;
-      --sys-orange-soft: rgba(255, 149, 0, 0.15);
-      --sys-indigo: #5856D6;
-      --sys-indigo-soft: rgba(88, 86, 214, 0.14);
-      --sys-teal: #30B0C7;
-      --sys-teal-soft: rgba(48, 176, 199, 0.15);
+      --sys-blue-soft: rgba(0, 122, 255, 0.12);
+      --sys-green: #16A34A;
+      --sys-green-soft: rgba(22, 163, 74, 0.13);
+      --sys-orange: #EA7A00;
+      --sys-orange-soft: rgba(234, 122, 0, 0.13);
+      --sys-indigo: #4F46E5;
+      --sys-indigo-soft: rgba(79, 70, 229, 0.12);
+      --sys-teal: #0284C7;
+      --sys-teal-soft: rgba(2, 132, 199, 0.13);
 
-      --shadow-ios: 0 8px 28px rgba(0, 0, 0, 0.06);
-      --shadow-sheet: 0 24px 60px rgba(0, 0, 0, 0.22);
+      --shadow-ios: 0 10px 30px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-sheet: 0 24px 64px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
 
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
       --font-rounded: "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
@@ -72,6 +76,10 @@
       --bg-fill: rgba(120, 120, 128, 0.24);
       --bg-fill-strong: rgba(120, 120, 128, 0.36);
       --glass-border: rgba(255, 255, 255, 0.13);
+      --subcard-border: rgba(255, 255, 255, 0.08);
+      --check-border: rgba(235, 235, 245, 0.34);
+      --card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --backdrop-scrim: rgba(0, 0, 0, 0.60);
       --separator: rgba(84, 84, 88, 0.45);
       --label-primary: #FFFFFF;
       --label-secondary: rgba(235, 235, 245, 0.76);
@@ -122,6 +130,14 @@
     body {
       padding-top: env(safe-area-inset-top);
       padding-bottom: calc(114px + env(safe-area-inset-bottom));
+    }
+
+    html:not(.dark) body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(255, 59, 48, 0.11), transparent 42%),
+        radial-gradient(circle at 75% 86%, rgba(22, 163, 74, 0.12), transparent 46%);
+      background-attachment: fixed;
     }
 
     body.modal-open {
@@ -228,7 +244,7 @@
       -webkit-backdrop-filter: blur(26px) saturate(180%);
       border: 1px solid var(--glass-border);
       border-radius: 26px;
-      box-shadow: var(--shadow-ios);
+      box-shadow: var(--shadow-ios), var(--card-specular);
       padding: 22px;
       transition: border-color 0.2s ease;
     }
@@ -241,14 +257,14 @@
       background-color: var(--bg-fill);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--subcard-border);
       border-radius: 18px;
       padding: 16px;
     }
 
     .ios-input {
       background-color: var(--bg-fill);
-      border: 1.5px solid transparent;
+      border: 1.5px solid var(--subcard-border);
       border-radius: 16px;
       color: var(--label-primary);
       font-size: 16px;
@@ -377,7 +393,9 @@
       width: 34px;
       height: 34px;
       border-radius: 999px;
-      background-color: var(--bg-fill);
+      background-color: var(--bg-grouped);
+      border: 1px solid var(--subcard-border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -736,8 +754,8 @@
       width: 30px;
       height: 30px;
       border-radius: 999px;
-      border: 2.5px solid var(--separator);
-      background-color: var(--bg-fill);
+      border: 2.5px solid var(--check-border);
+      background-color: var(--bg-elevated);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -798,11 +816,13 @@
       padding: 12px 14px;
       border-radius: 18px;
       background-color: var(--bg-fill);
+      border: 1px solid var(--subcard-border);
       flex-wrap: wrap;
     }
 
     .ios-set-row.completed {
       background-color: var(--sys-green-soft);
+      border-color: rgba(22, 163, 74, 0.24);
     }
 
     .ios-stepper-group {
@@ -817,6 +837,8 @@
       align-items: center;
       gap: 4px;
       background-color: var(--bg-elevated);
+      border: 1px solid var(--subcard-border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
       border-radius: 14px;
       padding: 5px 8px;
       min-height: 42px;
@@ -897,6 +919,7 @@
       padding: 4px 3px;
       border-radius: 16px;
       background-color: var(--bg-fill);
+      border: 1px solid var(--subcard-border);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -908,7 +931,7 @@
       overflow: hidden;
     }
 
-    .cal-day-btn.empty { background: transparent; pointer-events: none; }
+    .cal-day-btn.empty { background: transparent; border-color: transparent; pointer-events: none; }
     .cal-day-btn.today { outline: 2px solid var(--sys-red); }
     .cal-day-btn.selected { box-shadow: 0 0 0 2.5px var(--sys-blue); }
 
@@ -1108,7 +1131,7 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background-color: rgba(0, 0, 0, 0.55);
+      background-color: var(--backdrop-scrim);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: flex;
@@ -3219,7 +3242,7 @@
         if (iconSlot) iconSlot.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sys-orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
       } else {
         htmlEl.classList.remove('dark');
-        if (metaTheme) metaTheme.setAttribute('content', '#F2F2F7');
+        if (metaTheme) metaTheme.setAttribute('content', '#EEF2F9');
         if (iconSlot) iconSlot.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
       }
       if (persist) saveState(`${appState.theme === 'dark' ? 'Dark' : 'Light'} Mode`);
@@ -3250,10 +3273,10 @@
       window.addEventListener('resize', resize);
 
       const orbs = [
-        { x: width * 0.22, y: height * 0.25, vx: 0.42, vy: 0.31, r: 230, dark: 'rgba(255, 69, 58, 0.34)', light: 'rgba(255, 59, 48, 0.22)' },
-        { x: width * 0.78, y: height * 0.32, vx: -0.35, vy: 0.38, r: 250, dark: 'rgba(10, 132, 255, 0.32)', light: 'rgba(0, 122, 255, 0.20)' },
-        { x: width * 0.50, y: height * 0.76, vx: 0.30, vy: -0.34, r: 240, dark: 'rgba(48, 209, 88, 0.26)', light: 'rgba(52, 199, 89, 0.18)' },
-        { x: width * 0.28, y: height * 0.68, vx: -0.28, vy: -0.26, r: 210, dark: 'rgba(94, 92, 230, 0.30)', light: 'rgba(88, 86, 214, 0.18)' }
+        { x: width * 0.22, y: height * 0.25, vx: 0.42, vy: 0.31, r: 230, dark: 'rgba(255, 69, 58, 0.34)', light: 'rgba(255, 59, 48, 0.16)' },
+        { x: width * 0.78, y: height * 0.32, vx: -0.35, vy: 0.38, r: 250, dark: 'rgba(10, 132, 255, 0.32)', light: 'rgba(0, 122, 255, 0.16)' },
+        { x: width * 0.50, y: height * 0.76, vx: 0.30, vy: -0.34, r: 240, dark: 'rgba(48, 209, 88, 0.26)', light: 'rgba(22, 163, 74, 0.13)' },
+        { x: width * 0.28, y: height * 0.68, vx: -0.28, vy: -0.26, r: 210, dark: 'rgba(94, 92, 230, 0.30)', light: 'rgba(79, 70, 229, 0.14)' }
       ];
 
       const pointer = { x: width * 0.5, y: height * 0.4, active: false, pulse: 0 };
@@ -3357,7 +3380,7 @@
 
             ctx.fillStyle = isDark
               ? `rgba(255, 255, 255, ${p.alpha})`
-              : `rgba(90, 155, 225, ${p.alpha * 0.68})`;
+              : `rgba(59, 130, 246, ${p.alpha * 0.72})`;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             ctx.fill();
