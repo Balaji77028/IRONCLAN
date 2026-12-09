@@ -1240,6 +1240,39 @@
       gap: 14px;
     }
 
+    /* Interactive First-Time Walkthrough Spotlight */
+    #tourOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10060;
+      pointer-events: none;
+    }
+
+    #tourSpotlightBox {
+      position: fixed;
+      border-radius: 20px;
+      border: 2.5px solid var(--sys-blue);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.56), 0 0 0 6px rgba(10, 132, 255, 0.25);
+      pointer-events: none;
+      transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1), left 0.28s cubic-bezier(0.25, 1, 0.5, 1), width 0.28s cubic-bezier(0.25, 1, 0.5, 1), height 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    #tourPopoverCard {
+      position: fixed;
+      width: calc(100vw - 28px);
+      max-width: 372px;
+      border-radius: 24px;
+      padding: 18px;
+      background-color: var(--bg-elevated);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sheet);
+      pointer-events: auto;
+      z-index: 10065;
+      transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1), left 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
     @media (max-width: 600px) {
       .ios-toast,
       .ios-banner {
@@ -1809,6 +1842,24 @@
 
   </div>
 
+  <!-- INTERACTIVE FIRST-TIME WALKTHROUGH OVERLAY -->
+  <div id="tourOverlay" class="hidden" role="dialog" aria-modal="false" aria-label="Interactive App Walkthrough">
+    <div id="tourSpotlightBox"></div>
+    <div id="tourPopoverCard">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <span id="tourStepCounter" class="ios-badge num-rounded" style="color:var(--sys-blue); background:var(--sys-blue-soft);">Step 1 of 6</span>
+        <button type="button" id="tourSkipBtn" class="btn-ios-fill" style="min-height:30px; padding:4px 11px; font-size:12px;" onclick="finishInteractiveTour()">Skip</button>
+      </div>
+      <h4 id="tourStepTitle" style="margin:0 0 6px; font-size:18px; font-weight:800; letter-spacing:-0.015em;">Switch Between Views</h4>
+      <p id="tourStepBody" style="margin:0 0 10px; font-size:14px; line-height:1.52; color:var(--label-secondary);"></p>
+      <div id="tourActionHint" style="font-size:12.5px; font-weight:700; color:var(--sys-green); margin-bottom:14px;"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <button type="button" id="tourBackBtn" class="btn-ios-fill" style="min-height:38px; padding:6px 14px; font-size:13.5px;" onclick="stepInteractiveTour(-1)">Back</button>
+        <button type="button" id="tourNextBtn" class="btn-ios-blue" style="min-height:38px; padding:6px 18px; font-size:13.5px;" onclick="stepInteractiveTour(1)">Next</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FLOATING APPLE REST TIMER DOCK -->
   <div class="ios-dock-wrap">
     <div id="restTimerBar" class="ios-dock-bar">
@@ -2249,7 +2300,10 @@
         </div>
       </div>
 
-      <button type="button" class="btn-ios-primary" style="width:100%;" onclick="closeModal('iosHelpModal')">Got It</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" class="btn-ios-tinted" onclick="closeModal('iosHelpModal'); startInteractiveTour(false);">Interactive Tour</button>
+        <button type="button" class="btn-ios-primary" onclick="closeModal('iosHelpModal')">Got It</button>
+      </div>
     </div>
   </div>
 
@@ -2313,6 +2367,7 @@
   <script>
     const STORAGE_KEY = 'ironclan_workout_tracker_v1';
     const LEGACY_STORAGE_KEYS = ['ironlog_workout_tracker_v1'];
+    const TOUR_SEEN_KEY = 'ironclan_tour_seen_v1';
 
     function isFutureDateStr(dateStr) {
       return Boolean(dateStr && dateStr > getTodayDateStr());
@@ -2846,6 +2901,7 @@
       reminder: { enabled: true, hour24: 7, minute: 0, lastTriggeredDate: '' },
       days: getDefaultDays(),
       attendance: {},
+      tourCompleted: false,
       plannerProfile: { weight: 70, height: 175, daysPerWeek: 4, level: 'beginner', goal: 'muscle_gain', focus: 'balanced' },
       dietPlan: {
         weight: 70,
@@ -2993,6 +3049,7 @@
             appState.membership = Object.assign(getDefaultMembership(), parsed.membership || {});
             appState.reminder = Object.assign(appState.reminder, parsed.reminder || {});
             appState.attendance = (parsed.attendance && typeof parsed.attendance === 'object') ? parsed.attendance : {};
+            appState.tourCompleted = Boolean(parsed.tourCompleted);
             if (parsed.plannerProfile) appState.plannerProfile = Object.assign(appState.plannerProfile, parsed.plannerProfile);
             if (parsed.dietPlan) {
               appState.dietPlan = Object.assign(appState.dietPlan, parsed.dietPlan);
@@ -3019,7 +3076,13 @@
     }
 
     function initApp() {
+      const hadExistingStorage = Boolean(
+        localStorage.getItem(STORAGE_KEY) || LEGACY_STORAGE_KEYS.some(k => localStorage.getItem(k))
+      );
+      const hasSeenTourStorage = localStorage.getItem(TOUR_SEEN_KEY) === '1';
+
       loadState();
+      if (hadExistingStorage) appState.tourCompleted = true;
       applyTheme(appState.theme || 'dark', false);
       initInteractiveBackground();
       initAnalogClockInteractions();
@@ -3050,8 +3113,17 @@
       requestAnimationFrame(() => requestAnimationFrame(finishHydration));
       setTimeout(finishHydration, 60);
 
+      if (!hadExistingStorage && !hasSeenTourStorage && !appState.tourCompleted) {
+        setTimeout(() => startInteractiveTour(true), 280);
+      }
+
       document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
+        const tourEl = document.getElementById('tourOverlay');
+        if (tourEl && !tourEl.classList.contains('hidden')) {
+          finishInteractiveTour();
+          return;
+        }
         const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
         if (openModals.length > 0) {
           closeModal(openModals[openModals.length - 1].id);
@@ -4968,6 +5040,157 @@
           </div>
         `;
       }).join('');
+    }
+
+    // Interactive First-Time Walkthrough Engine
+    const TOUR_STEPS = [
+      {
+        view: 'workout',
+        selector: '.ios-segmented',
+        title: 'Switch Between Sections',
+        body: '<strong>Summary</strong> tracks today\'s exercises and sets. <strong>Calendar</strong> logs gym attendance and busy workdays. <strong>Nutrition</strong> manages your daily calories, protein, and safe meal swaps.',
+        hint: 'Try tapping any tab above or press Next →'
+      },
+      {
+        view: 'workout',
+        selector: '#workoutCalendarSyncBar',
+        title: '1-Tap Check In & Check Out',
+        body: 'Tap <strong>Check In</strong> when you arrive at the gym to stamp entry time onto your Calendar. After finishing your sets, tap <strong>Check Out</strong> to log your exit time and session duration.',
+        hint: 'Try tapping Check In right inside the highlighted box →'
+      },
+      {
+        view: 'workout',
+        selector: '#exercisesContainer .ios-card, #exercisesContainer',
+        title: 'Log Sets & Auto Rest Timer',
+        body: 'Adjust weight (<strong>kg</strong>) and <strong>reps</strong> with <strong>− / +</strong>, view animated cues in <strong>Form Guide</strong>, or tap a circle when a set finishes — the floating <strong>Rest Timer</strong> dock starts automatically.',
+        hint: 'Try checking a set or tapping − / + right above →'
+      },
+      {
+        view: 'calendar',
+        selector: '#statusBtnBusy, #calendarDaysGrid',
+        focusSelector: '#calendarDaysGrid',
+        title: 'Calendar & Busy / Work Days',
+        body: 'Checked-in workouts sync here automatically. Have work coming up? Pick any future date and tap <strong>Busy / Work</strong> (or <strong>Rest Day</strong>) to protect your streak. Future workouts stay locked until the day arrives.',
+        hint: 'Tap any calendar date tile or try Busy / Work →'
+      },
+      {
+        view: 'diet',
+        selector: '#dietPlannerToggleBtn',
+        title: 'Custom Diet & Meal Swaps',
+        body: 'Tap <strong>Custom Goal & Diet Planner</strong> to set your body weight, Veg/Vegan/Non-Veg preference, and allergies. Check off meals to fill the Calorie Ring or tap <strong>↻ Swap</strong> for alternatives.',
+        hint: 'Tap this card to expand options, or press Next →'
+      },
+      {
+        view: 'workout',
+        selector: '#pointsCircleBtn',
+        title: 'Points Ring & Gym Pass',
+        body: 'Logged workouts, check-outs, sets, and streaks fill this circular <strong>Points &amp; Rank</strong> trophy ring beside your <strong>Gym Pass / ID</strong>. Open the blue <strong>Phone</strong> icon anytime to replay this guide.',
+        hint: 'Tap the trophy ring to preview ranks, or tap Finish!'
+      }
+    ];
+
+    let tourState = { active: false, index: 0, scrollTimer: null, listenersBound: false };
+
+    function startInteractiveTour(isAutoFirstTime = false) {
+      if (isAutoFirstTime && localStorage.getItem(TOUR_SEEN_KEY) === '1') return;
+      tourState.active = true;
+      tourState.index = 0;
+      if (!tourState.listenersBound) {
+        window.addEventListener('resize', () => { if (tourState.active) positionTourSpotlight(); }, { passive: true });
+        window.addEventListener('scroll', () => { if (tourState.active) positionTourSpotlight(); }, { passive: true });
+        tourState.listenersBound = true;
+      }
+      renderTourStep();
+    }
+
+    function stepInteractiveTour(delta) {
+      if (!tourState.active) return;
+      const nextIdx = tourState.index + delta;
+      if (nextIdx < 0) return;
+      if (nextIdx >= TOUR_STEPS.length) {
+        finishInteractiveTour();
+        return;
+      }
+      tourState.index = nextIdx;
+      renderTourStep();
+    }
+
+    function finishInteractiveTour() {
+      tourState.active = false;
+      clearTimeout(tourState.scrollTimer);
+      const overlay = document.getElementById('tourOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      try { localStorage.setItem(TOUR_SEEN_KEY, '1'); } catch (e) {}
+      appState.tourCompleted = true;
+      if (appState.activeView !== 'workout') switchMainView('workout', false);
+      saveState('Ready to Train!');
+    }
+
+    function renderTourStep() {
+      const step = TOUR_STEPS[tourState.index];
+      const overlay = document.getElementById('tourOverlay');
+      if (!step || !overlay) return;
+
+      if (appState.activeView !== step.view) switchMainView(step.view, false);
+      overlay.classList.remove('hidden');
+
+      document.getElementById('tourStepCounter').textContent = `Step ${tourState.index + 1} of ${TOUR_STEPS.length}`;
+      document.getElementById('tourStepTitle').textContent = step.title;
+      document.getElementById('tourStepBody').innerHTML = step.body;
+      document.getElementById('tourActionHint').textContent = step.hint;
+      document.getElementById('tourBackBtn').disabled = tourState.index === 0;
+      document.getElementById('tourNextBtn').textContent = tourState.index === TOUR_STEPS.length - 1 ? 'Finish' : 'Next';
+
+      const target = document.querySelector(step.selector);
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        if (rect.top < 70 || rect.bottom > window.innerHeight - 170) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+      positionTourSpotlight();
+      clearTimeout(tourState.scrollTimer);
+      tourState.scrollTimer = setTimeout(positionTourSpotlight, 240);
+    }
+
+    function positionTourSpotlight() {
+      if (!tourState.active) return;
+      const step = TOUR_STEPS[tourState.index];
+      const target = step ? document.querySelector(step.selector) : null;
+      const box = document.getElementById('tourSpotlightBox');
+      const card = document.getElementById('tourPopoverCard');
+      if (!box || !card || !target) return;
+
+      const r = target.getBoundingClientRect();
+      const pad = 6;
+      const top = Math.max(8, r.top - pad);
+      const left = Math.max(8, r.left - pad);
+      const width = Math.min(window.innerWidth - left - 8, r.width + pad * 2);
+      const height = Math.max(36, r.height + pad * 2);
+
+      box.style.top = `${top}px`;
+      box.style.left = `${left}px`;
+      box.style.width = `${width}px`;
+      box.style.height = `${height}px`;
+
+      const cardW = Math.min(372, window.innerWidth - 28);
+      const cardH = card.offsetHeight || 220;
+      const spaceBelow = window.innerHeight - (top + height) - 16;
+      const spaceAbove = top - 16;
+
+      let cardTop;
+      if (spaceBelow >= cardH || spaceBelow >= spaceAbove) {
+        cardTop = Math.min(window.innerHeight - cardH - 14, top + height + 12);
+      } else {
+        cardTop = Math.max(14, top - cardH - 12);
+      }
+      cardTop = Math.max(14, Math.min(window.innerHeight - cardH - 14, cardTop));
+
+      const targetCenterX = left + width / 2;
+      const cardLeft = Math.max(14, Math.min(window.innerWidth - cardW - 14, targetCenterX - cardW / 2));
+
+      card.style.top = `${cardTop}px`;
+      card.style.left = `${cardLeft}px`;
     }
 
     // Calendar
