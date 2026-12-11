@@ -1647,6 +1647,9 @@
           <div id="saveStatusCaption" style="font-size:11.5px; font-weight:600; color:var(--label-tertiary); margin-top:2px;">All changes saved locally</div>
         </div>
         <div class="ios-top-actions">
+          <button type="button" id="weatherModeBtn" class="ios-circle-btn" onclick="cycleWeatherMode()" title="Weather: Snow (Tap to change: Snow / Rain / Autumn Wind / Off)" aria-label="Change Background Weather Animation">
+            <span id="weatherIconSlot"></span>
+          </button>
           <button type="button" class="ios-circle-btn" onclick="toggleTheme()" title="Appearance" aria-label="Toggle Theme">
             <span id="themeIconSlot"></span>
           </button>
@@ -3484,6 +3487,7 @@
     let appState = {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       theme: 'dark',
+      weatherMode: 'auto',
       activeView: 'workout',
       activeDayId: 'day-mon',
       lastOpenedDate: '',
@@ -3652,6 +3656,7 @@
       const next = {
         schemaVersion: CURRENT_SCHEMA_VERSION,
         theme: parsed.theme === 'light' ? 'light' : 'dark',
+        weatherMode: ['auto', 'snow', 'rain', 'autumn', 'none'].includes(parsed.weatherMode) ? parsed.weatherMode : 'auto',
         activeView: ['workout', 'calendar', 'sleep', 'diet'].includes(parsed.activeView) ? parsed.activeView : 'workout',
         days: sanitizeDaysArray(parsed.days),
         lastOpenedDate: typeof parsed.lastOpenedDate === 'string' ? parsed.lastOpenedDate : '',
@@ -3857,6 +3862,7 @@
 
     function renderAll() {
       updateMembershipHeaderUI();
+      updateWeatherButtonUI();
       updateTodayCheckInHeaderUI();
       updatePointsCircleUI(false);
       renderSleepBarUI();
@@ -3886,10 +3892,59 @@
     }
 
     function getSeasonWeatherMode(monthIndex = new Date().getMonth()) {
-      // Dec, Jan, Feb -> Snow | Jun–Oct -> Rain | Sunny months (Mar–May, Nov) -> None
+      // Dec, Jan, Feb -> Snow | Jun–Oct -> Rain | Sep/Oct/Nov -> Autumn/Rain | Default
       if ([11, 0, 1].includes(monthIndex)) return 'snow';
-      if ([5, 6, 7, 8, 9].includes(monthIndex)) return 'rain';
+      if ([5, 6, 7, 8].includes(monthIndex)) return 'rain';
+      if ([9, 10].includes(monthIndex)) return 'autumn';
       return 'none';
+    }
+
+    function getEffectiveWeatherMode() {
+      const m = appState.weatherMode || 'auto';
+      if (['snow', 'rain', 'autumn', 'none'].includes(m)) return m;
+      return getSeasonWeatherMode();
+    }
+
+    function updateWeatherButtonUI() {
+      const mode = getEffectiveWeatherMode();
+      window.__ironclanSeasonMode = mode;
+      const btn = document.getElementById('weatherModeBtn');
+      const slot = document.getElementById('weatherIconSlot');
+      const meta = {
+        snow: {
+          label: 'Snow',
+          svg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sys-teal)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="4.93" y1="7.5" x2="19.07" y2="16.5"/><line x1="19.07" y1="7.5" x2="4.93" y2="16.5"/><polyline points="9 4 12 7 15 4"/><polyline points="9 20 12 17 15 20"/></svg>`
+        },
+        rain: {
+          label: 'Rain',
+          svg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sys-blue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>`
+        },
+        autumn: {
+          label: 'Autumn (Wind)',
+          svg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sys-orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>`
+        },
+        none: {
+          label: 'Off',
+          svg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--label-secondary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>`
+        }
+      };
+      const cur = meta[mode] || meta.none;
+      if (slot) slot.innerHTML = cur.svg;
+      if (btn) {
+        btn.title = `Weather: ${cur.label} (Tap to switch: Snow → Rain → Autumn Wind → Off)`;
+        btn.setAttribute('aria-label', `Weather animation: ${cur.label}. Tap to change.`);
+      }
+    }
+
+    function cycleWeatherMode() {
+      const order = ['snow', 'rain', 'autumn', 'none'];
+      const currentEffective = getEffectiveWeatherMode();
+      const idx = order.indexOf(currentEffective);
+      const nextMode = order[(idx + 1) % order.length];
+      appState.weatherMode = nextMode;
+      updateWeatherButtonUI();
+      const labels = { snow: 'Snow', rain: 'Rain', autumn: 'Autumn (Wind)', none: 'Off' };
+      saveState(`Weather: ${labels[nextMode]}`);
     }
 
     function initInteractiveBackground() {
@@ -3918,16 +3973,17 @@
       ];
 
       const pointer = { x: width * 0.5, y: height * 0.4, active: false, pulse: 0 };
-      const seasonMode = getSeasonWeatherMode();
-      window.__ironclanSeasonMode = seasonMode;
-
+      let activeParticlesMode = null;
       const weatherParticles = [];
       const rainSplashes = [];
-      const createParticle = (mode, randomY = true) => {
+      const windStreaks = [];
+      const autumnColors = ['#FF9F0A', '#FF6B35', '#E85D04', '#F48C06', '#DC2626'];
+
+      const createParticle = (mode, randomPos = true) => {
         if (mode === 'snow') {
           return {
             x: Math.random() * width,
-            y: randomY ? Math.random() * height : -12,
+            y: randomPos ? Math.random() * height : -12,
             r: 1.6 + Math.random() * 2.8,
             vy: 0.55 + Math.random() * 0.95,
             vx: (Math.random() - 0.5) * 0.35,
@@ -3936,9 +3992,24 @@
             alpha: 0.42 + Math.random() * 0.46
           };
         }
+        if (mode === 'autumn') {
+          return {
+            x: randomPos ? Math.random() * width : -24,
+            y: randomPos ? Math.random() * height : Math.random() * height * 0.85,
+            rx: 4.5 + Math.random() * 4.5,
+            ry: 2.2 + Math.random() * 2.2,
+            vx: 2.1 + Math.random() * 2.4,
+            vy: 0.6 + Math.random() * 1.1,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.08,
+            phase: Math.random() * Math.PI * 2,
+            color: autumnColors[Math.floor(Math.random() * autumnColors.length)],
+            alpha: 0.55 + Math.random() * 0.35
+          };
+        }
         return {
           x: Math.random() * (width + 80),
-          y: randomY ? Math.random() * height : -30,
+          y: randomPos ? Math.random() * height : -30,
           len: 14 + Math.random() * 14,
           vy: 9 + Math.random() * 5,
           vx: -1.6 - Math.random() * 0.8,
@@ -3946,10 +4017,32 @@
         };
       };
 
-      if (seasonMode === 'snow' || seasonMode === 'rain') {
-        const count = seasonMode === 'snow' ? 48 : 56;
-        for (let i = 0; i < count; i++) weatherParticles.push(createParticle(seasonMode, true));
-      }
+      const seedWeatherParticles = (mode) => {
+        weatherParticles.length = 0;
+        rainSplashes.length = 0;
+        windStreaks.length = 0;
+        activeParticlesMode = mode;
+        window.__ironclanSeasonMode = mode;
+        if (mode === 'snow' || mode === 'rain' || mode === 'autumn') {
+          const count = mode === 'snow' ? 48 : (mode === 'rain' ? 56 : 34);
+          for (let i = 0; i < count; i++) weatherParticles.push(createParticle(mode, true));
+        }
+        if (mode === 'autumn') {
+          for (let i = 0; i < 14; i++) {
+            windStreaks.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              len: 60 + Math.random() * 110,
+              vx: 5.5 + Math.random() * 4.5,
+              vy: 0.4 + Math.random() * 0.6,
+              alpha: 0.08 + Math.random() * 0.14
+            });
+          }
+        }
+      };
+
+      seedWeatherParticles(getEffectiveWeatherMode());
+      updateWeatherButtonUI();
 
       const updatePointer = (x, y, pulseBoost = false) => {
         pointer.x = x;
@@ -4009,7 +4102,12 @@
           ctx.fill();
         }
 
-        if (!isReduced && seasonMode === 'snow') {
+        const curWeatherMode = getEffectiveWeatherMode();
+        if (curWeatherMode !== activeParticlesMode) {
+          seedWeatherParticles(curWeatherMode);
+        }
+
+        if (!isReduced && curWeatherMode === 'snow') {
           const t = (now || 0) * 0.0012;
           for (let i = 0; i < weatherParticles.length; i++) {
             const p = weatherParticles[i];
@@ -4026,7 +4124,7 @@
             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             ctx.fill();
           }
-        } else if (!isReduced && seasonMode === 'rain') {
+        } else if (!isReduced && curWeatherMode === 'rain') {
           ctx.lineWidth = 1.3;
           ctx.lineCap = 'round';
           for (let i = 0; i < weatherParticles.length; i++) {
@@ -4061,6 +4159,43 @@
             ctx.ellipse(s.x, s.y, s.r, s.r * 0.35, 0, 0, Math.PI * 2);
             ctx.stroke();
             if (s.alpha < 0.03 || s.r > s.maxR) rainSplashes.splice(i, 1);
+          }
+        } else if (!isReduced && curWeatherMode === 'autumn') {
+          const t = (now || 0) * 0.002;
+          ctx.lineWidth = 1.4;
+          ctx.lineCap = 'round';
+          for (let i = 0; i < windStreaks.length; i++) {
+            const st = windStreaks[i];
+            st.x += st.vx;
+            st.y += st.vy + Math.sin(t + i) * 0.35;
+            if (st.x > width + 40) { st.x = -st.len - 20; st.y = Math.random() * height; }
+            if (st.y > height + 20) st.y = -10;
+            ctx.strokeStyle = isDark
+              ? `rgba(255, 180, 90, ${st.alpha})`
+              : `rgba(217, 119, 6, ${st.alpha * 0.9})`;
+            ctx.beginPath();
+            ctx.moveTo(st.x, st.y);
+            ctx.quadraticCurveTo(st.x + st.len * 0.5, st.y - 6, st.x + st.len, st.y + st.vy * 4);
+            ctx.stroke();
+          }
+          for (let i = 0; i < weatherParticles.length; i++) {
+            const p = weatherParticles[i];
+            p.x += p.vx + Math.cos(t + p.phase) * 0.55;
+            p.y += p.vy + Math.sin(t * 1.4 + p.phase) * 0.55;
+            p.rot += p.vRot;
+            if (p.x > width + 24 || p.y > height + 24) {
+              if (Math.random() < 0.65) { p.x = -20; p.y = Math.random() * height * 0.85; }
+              else { p.x = Math.random() * width * 0.85; p.y = -18; }
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }
         }
 
