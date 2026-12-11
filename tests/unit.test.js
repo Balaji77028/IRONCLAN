@@ -1,0 +1,145 @@
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'ironclan97'), 'utf8');
+const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+assert(scriptMatches.length >= 2, 'Expected inline scripts in ironclan97');
+
+// Validate JS syntax of both script blocks
+scriptMatches.forEach((m, i) => {
+  new Function(m[1]);
+  console.log(`SCRIPT ${i} SYNTAX OK`);
+});
+
+// Extract pure functions & constants by evaluating script 1 inside a minimal DOM/browser stub
+const makeEl = () => ({
+  classList: { toggle() {}, add() {}, remove() {}, contains: () => true },
+  setAttribute() {},
+  getAttribute() { return ''; },
+  addEventListener() {},
+  querySelectorAll() { return []; },
+  querySelector() { return null; },
+  style: {},
+  value: '',
+  textContent: '',
+  innerHTML: '',
+  dataset: {},
+  options: [],
+  disabled: false,
+  checked: false,
+  offsetParent: null,
+  focus() {},
+  appendChild() {},
+  getContext: () => ({
+    setTransform() {}, clearRect() {}, beginPath() {}, arc() {}, fill() {}, stroke() {}, moveTo() {}, lineTo() {}, ellipse() {},
+    createRadialGradient: () => ({ addColorStop() {} })
+  }),
+  getBoundingClientRect: () => ({ top: 0, left: 0, width: 100, height: 40, bottom: 40 })
+});
+
+const memStore = {};
+const sandbox = {
+  document: {
+    documentElement: makeEl(),
+    body: Object.assign(makeEl(), { setAttribute() {} }),
+    getElementById: () => makeEl(),
+    querySelector: () => makeEl(),
+    querySelectorAll: () => [],
+    addEventListener() {},
+    hidden: false,
+    activeElement: null,
+    createElement: () => makeEl()
+  },
+  window: {
+    addEventListener() {},
+    matchMedia: () => ({ matches: false }),
+    devicePixelRatio: 1,
+    innerWidth: 1024,
+    innerHeight: 768
+  },
+  navigator: {},
+  localStorage: {
+    getItem: k => (k in memStore ? memStore[k] : null),
+    setItem: (k, v) => { memStore[k] = String(v); },
+    removeItem: k => { delete memStore[k]; }
+  },
+  requestAnimationFrame: () => 1,
+  setTimeout: () => 1,
+  clearTimeout() {},
+  setInterval: () => 1,
+  clearInterval() {},
+  location: { protocol: 'http:' }
+};
+sandbox.window.IRONCLAN_CORE = {};
+const vm = require('vm');
+vm.createContext(sandbox);
+vm.runInContext(scriptMatches[1][1], sandbox);
+
+const core = sandbox.window.IRONCLAN_CORE;
+assert(core && typeof core.calculateNutritionTargets === 'function', 'IRONCLAN_CORE must be exported');
+
+// 1. Unified calorie & protein calculation consistency
+const t1 = core.calculateNutritionTargets({ weight: 70, height: 175, goal: 'muscle_gain', proteinPerKg: 1.8 });
+const t2 = core.calculateNutritionTargets({ weight: 70, height: 175, goal: 'muscle_gain', proteinPerKg: 1.8 });
+assert.deepStrictEqual(t1, t2);
+assert.strictEqual(t1.safeProteinG, 126);
+assert(t1.proteinPerKg >= 1.6 && t1.proteinPerKg <= 2.0, 'Protein per kg should clamp to safe range');
+const clampedLow = core.calculateNutritionTargets({ weight: 70, height: 175, goal: 'get_fit', proteinPerKg: 0.8 });
+assert.strictEqual(clampedLow.proteinPerKg, 1.6);
+const clampedHigh = core.calculateNutritionTargets({ weight: 70, height: 175, goal: 'fat_loss', proteinPerKg: 3.5 });
+assert.strictEqual(clampedHigh.proteinPerKg, 2.0);
+console.log('TEST 1 (Nutrition math & safe g/kg clamping) PASSED');
+
+// 2. Cross-midnight sleep math edge cases
+const plain = x => JSON.parse(JSON.stringify(x));
+assert.deepStrictEqual(plain(core.computeSleepDurationFromTimes('10:30 PM', '06:30 AM')), { diffMins: 480, hours: 8, label: '8h 00m' });
+assert.deepStrictEqual(plain(core.computeSleepDurationFromTimes('12:00 AM', '07:30 AM')), { diffMins: 450, hours: 7.5, label: '7h 30m' });
+assert.deepStrictEqual(plain(core.computeSleepDurationFromTimes('11:45 PM', '12:15 AM')), { diffMins: 30, hours: 0.5, label: '0h 30m' });
+console.log('TEST 2 (Cross-midnight sleep duration) PASSED');
+
+// 3. Strict allergy hard filtering (including Indian ingredients)
+const paneerMeal = { name: 'Low-Fat Paneer Bhurji (120g) + Poha', tags: ['dairy', 'milk'], prefs: ['vegetarian', 'omnivore'] };
+const rotiChickenMeal = { name: 'Home-Style Chicken Curry, 2 Phulka Rotis', tags: ['gluten'], prefs: ['omnivore'], ingredients: ['Whole Wheat Atta'] };
+const chanaMeal = { name: 'Roasted Chana + Makhana', tags: [], prefs: ['vegan', 'vegetarian', 'omnivore'] };
+
+assert.strictEqual(core.isMealSafeForUser(paneerMeal, 'vegetarian', ['dairy']), false);
+assert.strictEqual(core.isMealSafeForUser(paneerMeal, 'vegetarian', ['lactose']), false);
+assert.strictEqual(core.isMealSafeForUser(paneerMeal, 'vegan', []), false);
+assert.strictEqual(core.isMealSafeForUser(rotiChickenMeal, 'omnivore', ['wheat']), false);
+assert.strictEqual(core.isMealSafeForUser(chanaMeal, 'vegan', ['dairy', 'gluten', 'soy', 'peanuts']), true);
+console.log('TEST 3 (Strict allergy & Indian food filtering) PASSED');
+
+// 4. Schema validation & v1->v3 migration
+assert.strictEqual(core.validateBackupPayload(null).valid, false);
+assert.strictEqual(core.validateBackupPayload({ days: [] }).valid, false);
+assert.strictEqual(core.validateBackupPayload({ days: [{ shortLabel: 'MON', title: 'Push', exercises: [] }] }).valid, true);
+const migrated = core.migrateAppState({
+  days: [{ id: 'day-mon', shortLabel: 'MON', title: 'Upper', exercises: [{ name: 'Bench', muscle: 'Chest', sets: [{ weight: 50, reps: 8, done: true }] }] }],
+  dietPlan: { preference: 'vegetarian', weight: 72 },
+  attendance: { '2026-12-09': { status: 'attended', setsCompleted: 999, checkOutTime: '08:00 AM' } }
+});
+assert.strictEqual(migrated.schemaVersion, 3);
+assert.strictEqual(migrated.dietPlan.dayPreferences.MON, 'vegetarian');
+assert(Array.isArray(migrated.weightLogs), 'Migrated state includes weightLogs array');
+console.log('TEST 4 (Backup validation & v3 migration) PASSED');
+
+// 5. Anti-cheat XP sanity cap & streak rules
+vm.runInContext(`appState.attendance = {
+  '2026-12-08': { status: 'attended', setsCompleted: 999, checkOutTime: '08:00 AM' },
+  '2026-12-09': { status: 'rest' }
+};`, sandbox);
+const xp = core.computePointsProgress();
+// 1 attended (100) + 1 checkout (50) + capped 30 sets (150) + 1 rest (25) + 1 bestStreak (15) = 340 XP
+assert.strictEqual(xp.loggedSets, 30, 'Sets per day capped at 30 to prevent XP farming');
+assert.strictEqual(xp.totalXp, 340);
+console.log('TEST 5 (XP anti-cheat cap & streak rules) PASSED');
+
+// 6. Accessibility flags check in HTML
+assert(!/user-scalable\s*=\s*no/i.test(html), 'Viewport must NOT disable user pinch-zoom');
+assert(!/maximum-scale\s*=\s*1(\.0)?/i.test(html), 'Viewport must NOT lock maximum-scale=1.0');
+assert(/prefers-reduced-motion:\s*reduce/.test(html), 'CSS must support prefers-reduced-motion');
+assert(/role="dialog"\s+aria-modal="true"/.test(html), 'Modals must set role=dialog aria-modal=true');
+console.log('TEST 6 (Accessibility & viewport assertions) PASSED');
+
+console.log('\nALL UNIT TESTS PASSED.');
