@@ -276,6 +276,15 @@
       pointer-events: none;
     }
 
+    #weatherSurfaceCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 36;
+      pointer-events: none;
+    }
+
     .ios-card {
       background-color: var(--bg-grouped);
       backdrop-filter: blur(26px) saturate(180%);
@@ -1565,6 +1574,7 @@
 
   <!-- INTERACTIVE TOUCH-RESPONSIVE AMBIENT BACKGROUND -->
   <canvas id="interactiveBgCanvas" aria-hidden="true"></canvas>
+  <canvas id="weatherSurfaceCanvas" aria-hidden="true"></canvas>
 
   <!-- APPLE PILL TOAST -->
   <div id="toast" class="ios-toast" role="status" aria-live="polite">
@@ -3954,9 +3964,11 @@
 
     function initInteractiveBackground() {
       const canvas = document.getElementById('interactiveBgCanvas');
+      const surfCanvas = document.getElementById('weatherSurfaceCanvas');
       if (!canvas) return;
       const reduceMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
       const ctx = canvas.getContext('2d');
+      const sCtx = surfCanvas ? surfCanvas.getContext('2d') : null;
       let width = 0, height = 0;
 
       const resize = () => {
@@ -3966,6 +3978,11 @@
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (surfCanvas && sCtx) {
+          surfCanvas.width = width * dpr;
+          surfCanvas.height = height * dpr;
+          sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
       };
       resize();
       window.addEventListener('resize', resize);
@@ -3982,10 +3999,36 @@
       const weatherParticles = [];
       const rainSplashes = [];
       const windStreaks = [];
+      const surfaceStates = new Map();
       const autumnColorsDark = ['#FF9F0A', '#FF6B35', '#E85D04', '#F48C06', '#EF4444'];
       const autumnColorsLight = ['#C2410C', '#DC2626', '#B45309', '#EA580C', '#E11D48'];
       const summerColorsDark = ['255, 214, 10', '255, 159, 10', '251, 191, 36'];
       const summerColorsLight = ['217, 119, 6', '234, 88, 12', '245, 158, 11'];
+
+      const getCardSurfaceState = (key) => {
+        if (!surfaceStates.has(key)) {
+          const seeds = [];
+          for (let i = 0; i < 12; i++) seeds.push(0.68 + Math.random() * 0.52);
+          surfaceStates.set(key, { snowLevel: 0, seeds, droplets: [] });
+        }
+        return surfaceStates.get(key);
+      };
+
+      const collectVisibleCards = () => {
+        const viewKey = appState.activeView || 'workout';
+        const nodes = document.querySelectorAll('.app-shell .ios-card, .app-shell .ios-stat-tile, .ios-dock-bar');
+        const list = [];
+        let visIdx = 0;
+        for (let i = 0; i < nodes.length; i++) {
+          const el = nodes[i];
+          if (el.offsetParent === null) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width < 60 || r.height < 36 || r.bottom < 0 || r.top > height) continue;
+          const key = el.id ? `id:${el.id}` : `${viewKey}:c${visIdx++}`;
+          list.push({ key, rect: r, state: getCardSurfaceState(key) });
+        }
+        return list;
+      };
 
       const createParticle = (mode, randomPos = true) => {
         if (mode === 'snow') {
@@ -4046,10 +4089,16 @@
         weatherParticles.length = 0;
         rainSplashes.length = 0;
         windStreaks.length = 0;
+        if (mode !== 'snow') {
+          surfaceStates.forEach(st => { if (mode === 'none') st.snowLevel = 0; });
+        }
+        if (mode !== 'rain') {
+          surfaceStates.forEach(st => { if (mode === 'none') st.droplets.length = 0; });
+        }
         activeParticlesMode = mode;
         window.__ironclanSeasonMode = mode;
         if (['snow', 'rain', 'autumn', 'summer'].includes(mode)) {
-          const count = mode === 'snow' ? 48 : (mode === 'rain' ? 56 : (mode === 'autumn' ? 34 : 36));
+          const count = mode === 'snow' ? 54 : (mode === 'rain' ? 60 : (mode === 'autumn' ? 34 : 36));
           for (let i = 0; i < count; i++) weatherParticles.push(createParticle(mode, true));
         }
         if (mode === 'autumn') {
@@ -4073,7 +4122,20 @@
         pointer.x = x;
         pointer.y = y;
         pointer.active = true;
-        if (pulseBoost) pointer.pulse = 1;
+        if (pulseBoost) {
+          pointer.pulse = 1;
+          const cards = collectVisibleCards();
+          cards.forEach(c => {
+            if (x >= c.rect.left && x <= c.rect.right && y >= c.rect.top && y <= c.rect.bottom) {
+              c.state.snowLevel *= 0.78;
+              c.state.droplets = c.state.droplets.filter(d => {
+                const dx = (c.rect.left + d.nx * c.rect.width) - x;
+                const dy = (c.rect.top + d.ny * c.rect.height) - y;
+                return Math.hypot(dx, dy) > 65;
+              });
+            }
+          });
+        }
       };
 
       window.addEventListener('pointermove', e => updatePointer(e.clientX, e.clientY, false), { passive: true });
@@ -4132,12 +4194,47 @@
           seedWeatherParticles(curWeatherMode);
         }
 
+        if (sCtx) sCtx.clearRect(0, 0, width, height);
+        const visibleCards = (!isReduced && (curWeatherMode === 'snow' || curWeatherMode === 'rain' || curWeatherMode === 'autumn' || curWeatherMode === 'summer'))
+          ? collectVisibleCards()
+          : [];
+
+        // Smoothly melt/evaporate leftover accumulation when switching away from snow/rain
+        if (curWeatherMode !== 'snow') {
+          surfaceStates.forEach(st => { if (st.snowLevel > 0) st.snowLevel = Math.max(0, st.snowLevel * 0.92 - 0.005); });
+        }
+        if (curWeatherMode !== 'rain') {
+          surfaceStates.forEach(st => {
+            if (st.droplets.length) {
+              for (let i = st.droplets.length - 1; i >= 0; i--) {
+                st.droplets[i].alpha -= 0.03;
+                if (st.droplets[i].alpha <= 0.02) st.droplets.splice(i, 1);
+              }
+            }
+          });
+        }
+
         if (!isReduced && curWeatherMode === 'snow') {
           const t = (now || 0) * 0.0012;
           for (let i = 0; i < weatherParticles.length; i++) {
             const p = weatherParticles[i];
             p.y += p.vy;
             p.x += p.vx + Math.sin(t + p.phase) * p.sway;
+
+            // Land on top edge of visible cards and build soft snow drift
+            for (let c = 0; c < visibleCards.length; c++) {
+              const card = visibleCards[c];
+              if (p.x >= card.rect.left + 12 && p.x <= card.rect.right - 12 &&
+                  p.y >= card.rect.top - 3 && p.y <= card.rect.top + 6) {
+                if (Math.random() < 0.45) {
+                  card.state.snowLevel = Math.min(1, card.state.snowLevel + 0.032);
+                  p.y = -12;
+                  p.x = Math.random() * width;
+                  break;
+                }
+              }
+            }
+
             if (p.y > height + 14) { p.y = -12; p.x = Math.random() * width; }
             if (p.x < -14) p.x = width + 10;
             else if (p.x > width + 14) p.x = -10;
@@ -4159,6 +4256,12 @@
               ctx.fill();
             }
           }
+
+          // Gentle continuous accumulation baseline so every card gets a crisp frost cap cleanly
+          for (let c = 0; c < visibleCards.length; c++) {
+            const card = visibleCards[c];
+            card.state.snowLevel = Math.min(1, card.state.snowLevel + 0.0022);
+          }
         } else if (!isReduced && curWeatherMode === 'rain') {
           ctx.lineWidth = isDark ? 1.3 : 1.65;
           ctx.lineCap = 'round';
@@ -4166,6 +4269,26 @@
             const p = weatherParticles[i];
             p.x += p.vx;
             p.y += p.vy;
+
+            // Raindrop strikes visible card surface -> accumulates tiny glossy water bead on glass
+            for (let c = 0; c < visibleCards.length; c++) {
+              const card = visibleCards[c];
+              if (p.x >= card.rect.left + 8 && p.x <= card.rect.right - 8 &&
+                  p.y >= card.rect.top && p.y <= card.rect.bottom - 10) {
+                if (Math.random() < 0.22 && card.state.droplets.length < 22) {
+                  card.state.droplets.push({
+                    nx: Math.max(0.04, Math.min(0.96, (p.x - card.rect.left) / card.rect.width)),
+                    ny: Math.max(0.04, Math.min(0.92, (p.y - card.rect.top) / card.rect.height)),
+                    r: 1.5 + Math.random() * 1.9,
+                    alpha: 0.62 + Math.random() * 0.32,
+                    sliding: false,
+                    vy: 0
+                  });
+                }
+                break;
+              }
+            }
+
             ctx.strokeStyle = isDark
               ? `rgba(100, 210, 255, ${p.alpha})`
               : `rgba(2, 132, 199, ${Math.min(0.82, p.alpha * 1.15)})`;
@@ -4194,6 +4317,36 @@
             ctx.ellipse(s.x, s.y, s.r, s.r * 0.35, 0, 0, Math.PI * 2);
             ctx.stroke();
             if (s.alpha < 0.03 || s.r > s.maxR) rainSplashes.splice(i, 1);
+          }
+
+          // Steady condensation seed + micro slide down card glass
+          for (let c = 0; c < visibleCards.length; c++) {
+            const card = visibleCards[c];
+            if (card.state.droplets.length < 14 && Math.random() < 0.08) {
+              card.state.droplets.push({
+                nx: 0.04 + Math.random() * 0.92,
+                ny: 0.05 + Math.random() * 0.85,
+                r: 1.5 + Math.random() * 1.8,
+                alpha: 0.65 + Math.random() * 0.3,
+                sliding: false,
+                vy: 0
+              });
+            }
+            const drops = card.state.droplets;
+            for (let d = drops.length - 1; d >= 0; d--) {
+              const drop = drops[d];
+              if (!drop.sliding && drop.r > 2.6 && Math.random() < 0.008) {
+                drop.sliding = true;
+                drop.vy = 0.0014 + Math.random() * 0.002;
+              }
+              if (drop.sliding) {
+                drop.ny += drop.vy;
+                if (drop.ny > 0.92) drop.alpha -= 0.04;
+              } else if (drops.length >= 18 && Math.random() < 0.015) {
+                drop.alpha -= 0.03;
+              }
+              if (drop.alpha <= 0.03 || drop.ny > 0.97) drops.splice(d, 1);
+            }
           }
         } else if (!isReduced && curWeatherMode === 'autumn') {
           const t = (now || 0) * 0.002;
@@ -4298,6 +4451,89 @@
             ctx.beginPath();
             ctx.arc(p.x, p.y, Math.max(1.1, p.r * 0.48), 0, Math.PI * 2);
             ctx.fill();
+          }
+        }
+
+        // Render accumulated snow caps & glossy rain droplets on visible cards
+        if (sCtx && !isReduced && !document.body.classList.contains('modal-open')) {
+          for (let c = 0; c < visibleCards.length; c++) {
+            const { rect, state } = visibleCards[c];
+
+            if (state.snowLevel > 0.02) {
+              const spanStart = rect.left + 14;
+              const spanEnd = rect.right - 14;
+              const spanW = spanEnd - spanStart;
+              if (spanW > 24) {
+                const maxH = 2.0 + state.snowLevel * 5.2;
+                const segs = state.seeds.length - 1;
+                sCtx.save();
+                sCtx.beginPath();
+                sCtx.moveTo(spanStart, rect.top + 1.2);
+                for (let s = 0; s <= segs; s++) {
+                  const u = s / segs;
+                  const taper = Math.sin(u * Math.PI);
+                  const h = maxH * taper * state.seeds[s];
+                  const px = spanStart + u * spanW;
+                  const py = rect.top + 1.2 - h;
+                  if (s === 0) sCtx.lineTo(px, py);
+                  else {
+                    const prevU = (s - 1) / segs;
+                    const prevTaper = Math.sin(prevU * Math.PI);
+                    const prevH = maxH * prevTaper * state.seeds[s - 1];
+                    const prevPx = spanStart + prevU * spanW;
+                    const prevPy = rect.top + 1.2 - prevH;
+                    sCtx.quadraticCurveTo(prevPx, prevPy, (prevPx + px) * 0.5, (prevPy + py) * 0.5);
+                  }
+                }
+                sCtx.lineTo(spanEnd, rect.top + 1.2);
+                sCtx.closePath();
+                sCtx.fillStyle = isDark ? 'rgba(241, 245, 249, 0.90)' : 'rgba(255, 255, 255, 0.98)';
+                sCtx.fill();
+                sCtx.strokeStyle = isDark ? 'rgba(186, 230, 253, 0.35)' : 'rgba(2, 132, 199, 0.28)';
+                sCtx.lineWidth = 1;
+                sCtx.stroke();
+                sCtx.restore();
+              }
+            }
+
+            if (state.droplets.length > 0) {
+              for (let d = 0; d < state.droplets.length; d++) {
+                const drop = state.droplets[d];
+                const dx = rect.left + drop.nx * rect.width;
+                const dy = rect.top + drop.ny * rect.height;
+                if (dy < rect.top + 4 || dy > rect.bottom - 4) continue;
+
+                if (drop.sliding) {
+                  sCtx.strokeStyle = isDark ? `rgba(147, 213, 255, ${drop.alpha * 0.28})` : `rgba(2, 132, 199, ${drop.alpha * 0.26})`;
+                  sCtx.lineWidth = Math.max(0.8, drop.r * 0.45);
+                  sCtx.beginPath();
+                  sCtx.moveTo(dx, Math.max(rect.top + 3, dy - 10));
+                  sCtx.lineTo(dx, dy);
+                  sCtx.stroke();
+                }
+
+                // Water bead body + refractive lower arc + top-left glint
+                sCtx.fillStyle = isDark
+                  ? `rgba(125, 211, 252, ${drop.alpha * 0.34})`
+                  : `rgba(14, 165, 233, ${drop.alpha * 0.26})`;
+                sCtx.beginPath();
+                sCtx.arc(dx, dy, drop.r, 0, Math.PI * 2);
+                sCtx.fill();
+
+                sCtx.strokeStyle = isDark
+                  ? `rgba(56, 189, 248, ${drop.alpha * 0.55})`
+                  : `rgba(2, 132, 199, ${drop.alpha * 0.65})`;
+                sCtx.lineWidth = 0.85;
+                sCtx.beginPath();
+                sCtx.arc(dx, dy, drop.r, 0.15 * Math.PI, 0.88 * Math.PI);
+                sCtx.stroke();
+
+                sCtx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.95, drop.alpha * 0.92)})`;
+                sCtx.beginPath();
+                sCtx.arc(dx - drop.r * 0.32, dy - drop.r * 0.32, Math.max(0.55, drop.r * 0.32), 0, Math.PI * 2);
+                sCtx.fill();
+              }
+            }
           }
         }
 
