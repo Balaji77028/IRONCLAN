@@ -241,15 +241,28 @@
       color: inherit;
     }
 
+    button, a, input, select, .ios-check-circle, .ios-seg-tab, .cal-day-btn, .ios-day-pill, .ios-chip {
+      touch-action: manipulation;
+    }
+
     button {
       cursor: pointer;
       border: none;
       background: none;
       padding: 0;
-      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     button:active { transform: scale(0.96); }
+
+    @keyframes iosViewEnter {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .view-entering {
+      animation: iosViewEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
@@ -303,7 +316,7 @@
       border-radius: 26px;
       box-shadow: var(--shadow-ios), var(--card-specular);
       padding: 22px;
-      transition: border-color 0.2s ease;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.26s ease;
     }
 
     .ios-card.all-done {
@@ -1336,6 +1349,17 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
+      opacity: 0;
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+    }
+
+    .modal-backdrop.is-closing {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .ios-sheet {
@@ -1350,6 +1374,19 @@
       border-radius: 28px;
       padding: 24px;
       box-shadow: var(--shadow-sheet);
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.97);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .modal-backdrop.is-open .ios-sheet {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .modal-backdrop.is-closing .ios-sheet {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) scale(0.97);
     }
 
     .sheet-header {
@@ -1493,7 +1530,7 @@
       top: auto;
       bottom: calc(96px + env(safe-area-inset-bottom));
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 10px, 0) scale(0.96);
       z-index: 10050;
       padding: 11px 18px;
       border-radius: 999px;
@@ -1509,14 +1546,17 @@
       gap: 8px;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       max-width: calc(100vw - 24px);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .ios-toast.show { opacity: 1; }
+    .ios-toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
     .ios-toast.show.has-undo { pointer-events: auto; }
     .toast-undo-btn {
       margin-left: 6px;
@@ -1760,7 +1800,21 @@
       transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1), left 0.28s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
-    /* Snappy Apple-Style Theme Transition Overlay (Non-Blocking & Light) */
+    /* Coordinated Theme Cross-Morph & GPU Radial Veil */
+    html.theme-morphing,
+    html.theme-morphing body,
+    html.theme-morphing .ios-card,
+    html.theme-morphing .ios-subcard,
+    html.theme-morphing .ios-stat-tile,
+    html.theme-morphing .ios-dock-bar,
+    html.theme-morphing .ios-segmented,
+    html.theme-morphing .ios-circle-btn,
+    html.theme-morphing .ios-input,
+    html.theme-morphing .ios-day-pill,
+    html.theme-morphing .cal-day-btn {
+      transition: background-color 0.30s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease, border-color 0.28s ease, box-shadow 0.28s ease !important;
+    }
+
     #themeTransitionOverlay {
       position: fixed;
       inset: 0;
@@ -1770,7 +1824,7 @@
       justify-content: center;
       pointer-events: none;
       opacity: 1;
-      transition: opacity 0.18s ease;
+      transition: opacity 0.20s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #themeTransitionOverlay.is-exiting {
@@ -1778,22 +1832,29 @@
     }
 
     .theme-trans-backdrop {
-      position: absolute;
-      inset: 0;
-      clip-path: circle(0px at var(--tx, 85%) var(--ty, 42px));
-      transition: clip-path 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      position: fixed;
+      left: var(--tx, 85%);
+      top: var(--ty, 42px);
+      width: 260vmax;
+      height: 260vmax;
+      border-radius: 999px;
+      transform: translate3d(-50%, -50%, 0) scale(0.01);
+      opacity: 0.72;
+      will-change: transform, opacity;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
     }
 
     #themeTransitionOverlay.is-active .theme-trans-backdrop {
-      clip-path: circle(165vmax at var(--tx, 85%) var(--ty, 42px));
+      transform: translate3d(-50%, -50%, 0) scale(1);
+      opacity: 0.26;
     }
 
     #themeTransitionOverlay.to-dark .theme-trans-backdrop {
-      background-color: rgba(5, 5, 10, 0.92);
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.52), rgba(5, 5, 10, 0.94) 55%, rgba(5, 5, 10, 0) 75%);
     }
 
     #themeTransitionOverlay.to-light .theme-trans-backdrop {
-      background-color: rgba(238, 242, 249, 0.92);
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.45), rgba(238, 242, 249, 0.94) 55%, rgba(238, 242, 249, 0) 75%);
     }
 
     .theme-trans-core {
@@ -1804,16 +1865,15 @@
       gap: 12px;
       padding: 12px 20px 12px 14px;
       border-radius: 999px;
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
       opacity: 0;
-      transform: scale(0.9);
-      transition: opacity 0.16s ease 0.04s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
+      transform: translate3d(0, 6px, 0) scale(0.92);
+      will-change: transform, opacity;
+      transition: opacity 0.16s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #themeTransitionOverlay.is-active .theme-trans-core {
       opacity: 1;
-      transform: scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
     }
 
     #themeTransitionOverlay.to-dark .theme-trans-core {
@@ -4520,7 +4580,17 @@
       window.addEventListener('touchstart', e => { if (e.touches && e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY, true); }, { passive: true });
       window.addEventListener('touchmove', e => { if (e.touches && e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY, false); }, { passive: true });
 
+      let lastFrameNow = 0;
+      const hasLeftoverSurface = () => {
+        for (const st of surfaceStates.values()) {
+          if (st.snowLevel > 0.02 || st.droplets.length > 0) return true;
+        }
+        return false;
+      };
+
       const renderFrame = (now) => {
+        const dt = (now && lastFrameNow) ? Math.min(2.2, Math.max(0.4, (now - lastFrameNow) / 16.667)) : 1;
+        if (now) lastFrameNow = now;
         ctx.clearRect(0, 0, width, height);
         const isDark = appState.theme === 'dark';
         const isReduced = Boolean(reduceMotionQuery && reduceMotionQuery.matches);
@@ -4534,14 +4604,14 @@
           ctx.beginPath();
           ctx.arc(pointer.x, pointer.y, rippleRadius, 0, Math.PI * 2);
           ctx.fill();
-          pointer.pulse *= 0.93;
+          pointer.pulse *= Math.pow(0.93, dt);
         }
 
         for (let i = 0; i < orbs.length; i++) {
           const orb = orbs[i];
           if (!isReduced) {
-            orb.x += orb.vx;
-            orb.y += orb.vy;
+            orb.x += orb.vx * dt;
+            orb.y += orb.vy * dt;
             if (orb.x < -80 || orb.x > width + 80) orb.vx *= -1;
             if (orb.y < -80 || orb.y > height + 80) orb.vy *= -1;
 
@@ -4550,7 +4620,7 @@
               const dy = pointer.y - orb.y;
               const dist = Math.hypot(dx, dy);
               if (dist > 1 && dist < 420) {
-                const force = (1 - dist / 420) * 0.032;
+                const force = (1 - dist / 420) * 0.032 * dt;
                 orb.x += dx * force;
                 orb.y += dy * force;
               }
@@ -4571,32 +4641,31 @@
           seedWeatherParticles(curWeatherMode);
         }
 
-        if (sCtx) sCtx.clearRect(0, 0, width, height);
-        const visibleCards = (!isReduced && (curWeatherMode === 'snow' || curWeatherMode === 'rain' || curWeatherMode === 'autumn' || curWeatherMode === 'summer'))
-          ? collectVisibleCards()
-          : [];
-
         // Smoothly melt/evaporate leftover accumulation when switching away from snow/rain
         if (curWeatherMode !== 'snow') {
-          surfaceStates.forEach(st => { if (st.snowLevel > 0) st.snowLevel = Math.max(0, st.snowLevel * 0.92 - 0.005); });
+          surfaceStates.forEach(st => { if (st.snowLevel > 0) st.snowLevel = Math.max(0, st.snowLevel * Math.pow(0.92, dt) - 0.005 * dt); });
         }
         if (curWeatherMode !== 'rain') {
           surfaceStates.forEach(st => {
             if (st.droplets.length) {
               for (let i = st.droplets.length - 1; i >= 0; i--) {
-                st.droplets[i].alpha -= 0.03;
+                st.droplets[i].alpha -= 0.03 * dt;
                 if (st.droplets[i].alpha <= 0.02) st.droplets.splice(i, 1);
               }
             }
           });
         }
 
+        const needsSurface = !isReduced && (curWeatherMode === 'snow' || curWeatherMode === 'rain' || hasLeftoverSurface());
+        const visibleCards = needsSurface ? collectVisibleCards() : [];
+        if (sCtx && (needsSurface || curWeatherMode !== activeParticlesMode)) sCtx.clearRect(0, 0, width, height);
+
         if (!isReduced && curWeatherMode === 'snow') {
           const t = (now || 0) * 0.0012;
           for (let i = 0; i < weatherParticles.length; i++) {
             const p = weatherParticles[i];
-            p.y += p.vy;
-            p.x += p.vx + Math.sin(t + p.phase) * p.sway;
+            p.y += p.vy * dt;
+            p.x += (p.vx + Math.sin(t + p.phase) * p.sway) * dt;
 
             // Land on top edge of visible cards and build soft snow drift
             for (let c = 0; c < visibleCards.length; c++) {
@@ -4637,15 +4706,15 @@
           // Gentle continuous accumulation baseline so every card gets a crisp frost cap cleanly
           for (let c = 0; c < visibleCards.length; c++) {
             const card = visibleCards[c];
-            card.state.snowLevel = Math.min(1, card.state.snowLevel + 0.0022);
+            card.state.snowLevel = Math.min(1, card.state.snowLevel + 0.0022 * dt);
           }
         } else if (!isReduced && curWeatherMode === 'rain') {
           ctx.lineWidth = isDark ? 1.3 : 1.65;
           ctx.lineCap = 'round';
           for (let i = 0; i < weatherParticles.length; i++) {
             const p = weatherParticles[i];
-            p.x += p.vx;
-            p.y += p.vy;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
 
             // Raindrop strikes visible card surface -> accumulates tiny glossy water bead on glass
             for (let c = 0; c < visibleCards.length; c++) {
@@ -4685,8 +4754,8 @@
           }
           for (let i = rainSplashes.length - 1; i >= 0; i--) {
             const s = rainSplashes[i];
-            s.r += 0.6;
-            s.alpha *= 0.88;
+            s.r += 0.6 * dt;
+            s.alpha *= Math.pow(0.88, dt);
             ctx.strokeStyle = isDark
               ? `rgba(100, 210, 255, ${s.alpha})`
               : `rgba(0, 122, 255, ${s.alpha})`;
@@ -4717,10 +4786,10 @@
                 drop.vy = 0.0014 + Math.random() * 0.002;
               }
               if (drop.sliding) {
-                drop.ny += drop.vy;
-                if (drop.ny > 0.92) drop.alpha -= 0.04;
+                drop.ny += drop.vy * dt;
+                if (drop.ny > 0.92) drop.alpha -= 0.04 * dt;
               } else if (drops.length >= 18 && Math.random() < 0.015) {
-                drop.alpha -= 0.03;
+                drop.alpha -= 0.03 * dt;
               }
               if (drop.alpha <= 0.03 || drop.ny > 0.97) drops.splice(d, 1);
             }
@@ -4731,8 +4800,8 @@
           ctx.lineCap = 'round';
           for (let i = 0; i < windStreaks.length; i++) {
             const st = windStreaks[i];
-            st.x += st.vx;
-            st.y += st.vy + Math.sin(t + i) * 0.35;
+            st.x += st.vx * dt;
+            st.y += (st.vy + Math.sin(t + i) * 0.35) * dt;
             if (st.x > width + 40) { st.x = -st.len - 20; st.y = Math.random() * height; }
             if (st.y > height + 20) st.y = -10;
             ctx.strokeStyle = isDark
@@ -4745,9 +4814,9 @@
           }
           for (let i = 0; i < weatherParticles.length; i++) {
             const p = weatherParticles[i];
-            p.x += p.vx + Math.cos(t + p.phase) * 0.55;
-            p.y += p.vy + Math.sin(t * 1.4 + p.phase) * 0.55;
-            p.rot += p.vRot;
+            p.x += (p.vx + Math.cos(t + p.phase) * 0.55) * dt;
+            p.y += (p.vy + Math.sin(t * 1.4 + p.phase) * 0.55) * dt;
+            p.rot += p.vRot * dt;
             if (p.x > width + 24 || p.y > height + 24) {
               if (Math.random() < 0.65) { p.x = -20; p.y = Math.random() * height * 0.85; }
               else { p.x = Math.random() * width * 0.85; p.y = -18; }
@@ -4807,8 +4876,8 @@
           // Floating golden sun-motes / warm fireflies
           for (let i = 0; i < weatherParticles.length; i++) {
             const p = weatherParticles[i];
-            p.y += p.vy;
-            p.x += p.vx + Math.sin(t + p.phase) * p.sway;
+            p.y += p.vy * dt;
+            p.x += (p.vx + Math.sin(t + p.phase) * p.sway) * dt;
             if (p.y < -18) { p.y = height + 16; p.x = Math.random() * width; }
             if (p.x < -16) p.x = width + 12;
             else if (p.x > width + 16) p.x = -12;
@@ -4816,12 +4885,14 @@
             const shimmer = 0.45 + 0.55 * Math.sin(t * 2.1 + p.phase);
             const alpha = p.alpha * shimmer;
             const rgb = isDark ? p.darkRgb : p.lightRgb;
-            const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
-            halo.addColorStop(0, `rgba(${rgb}, ${Math.min(0.95, alpha + 0.15)})`);
-            halo.addColorStop(1, `rgba(${rgb}, 0)`);
-            ctx.fillStyle = halo;
+            ctx.fillStyle = `rgba(${rgb}, ${(alpha * 0.24).toFixed(3)})`;
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, p.r * 3.0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(${rgb}, ${Math.min(0.92, alpha * 0.72).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 1.35, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = isDark ? `rgba(255, 248, 220, ${alpha})` : `rgba(255, 255, 255, ${Math.min(0.95, alpha + 0.1)})`;
@@ -4832,7 +4903,7 @@
         }
 
         // Render accumulated snow caps & glossy rain droplets strictly inside non-overlapping card bounds & above dock
-        if (sCtx && !isReduced && !document.body.classList.contains('modal-open')) {
+        if (sCtx && needsSurface && visibleCards.length > 0 && !document.body.classList.contains('modal-open')) {
           const dockTop = getDockTop();
           const toastEl = document.getElementById('toast');
           const toastRect = (toastEl && toastEl.classList.contains('show')) ? toastEl.getBoundingClientRect() : null;
@@ -4982,6 +5053,7 @@
       }
 
       const isToDark = targetTheme === 'dark';
+      document.documentElement.classList.add('theme-morphing');
       overlay.classList.remove('hidden', 'is-active', 'is-exiting', 'to-dark', 'to-light');
       overlay.classList.add(isToDark ? 'to-dark' : 'to-light');
 
@@ -5003,26 +5075,42 @@
 
       themeTransTimers.push(setTimeout(() => {
         applyTheme(targetTheme, true);
-      }, 170));
+      }, 110));
 
       themeTransTimers.push(setTimeout(() => {
         overlay.classList.add('is-exiting');
-      }, 360));
+      }, 310));
 
       themeTransTimers.push(setTimeout(() => {
         overlay.classList.add('hidden');
         overlay.classList.remove('is-active', 'is-exiting', 'to-dark', 'to-light');
+        document.documentElement.classList.remove('theme-morphing');
         isThemeTransitioning = false;
-      }, 540));
+      }, 500));
     }
 
     function switchMainView(view, persist = true) {
-      appState.activeView = ['workout', 'calendar', 'sleep', 'diet'].includes(view) ? view : 'workout';
+      const nextView = ['workout', 'calendar', 'sleep', 'diet'].includes(view) ? view : 'workout';
+      const didChange = appState.activeView !== nextView;
+      appState.activeView = nextView;
       document.body.setAttribute('data-active-tab', appState.activeView);
-      document.getElementById('workoutViewContainer').classList.toggle('hidden', appState.activeView !== 'workout');
-      document.getElementById('calendarViewContainer').classList.toggle('hidden', appState.activeView !== 'calendar');
-      document.getElementById('sleepViewContainer').classList.toggle('hidden', appState.activeView !== 'sleep');
-      document.getElementById('dietViewContainer').classList.toggle('hidden', appState.activeView !== 'diet');
+      const mapIds = {
+        workout: 'workoutViewContainer',
+        calendar: 'calendarViewContainer',
+        sleep: 'sleepViewContainer',
+        diet: 'dietViewContainer'
+      };
+      Object.keys(mapIds).forEach(k => {
+        const el = document.getElementById(mapIds[k]);
+        if (!el) return;
+        const hidden = appState.activeView !== k;
+        el.classList.toggle('hidden', hidden);
+        if (!hidden && didChange) {
+          el.classList.remove('view-entering');
+          void el.offsetWidth;
+          el.classList.add('view-entering');
+        }
+      });
 
       document.getElementById('navWorkoutTab').classList.toggle('active', appState.activeView === 'workout');
       document.getElementById('navCalendarTab').classList.toggle('active', appState.activeView === 'calendar');
@@ -5053,16 +5141,21 @@
       openModal('iosHelpModal');
     }
 
+    const modalCloseTimers = new WeakMap();
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      const pendingClose = modalCloseTimers.get(el);
+      if (pendingClose) { clearTimeout(pendingClose); modalCloseTimers.delete(el); }
       const opener = document.activeElement;
       activeModalStack.push({ id, opener });
       if (id === 'manageDaysModal') renderManageDaysList();
       if (id === 'backupModal') renderBackupStatsSummary();
       if (id === 'pointsModal') renderPointsModal();
-      el.classList.remove('hidden');
+      el.classList.remove('hidden', 'is-closing');
       document.body.classList.add('modal-open');
+      requestAnimationFrame(() => el.classList.add('is-open'));
       setTimeout(() => {
         const focusTarget = el.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), button:not([disabled])');
         if (focusTarget) focusTarget.focus();
@@ -5071,7 +5164,17 @@
 
     function closeModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
+      if (el) {
+        el.classList.remove('is-open');
+        el.classList.add('is-closing');
+        const pending = modalCloseTimers.get(el);
+        if (pending) clearTimeout(pending);
+        modalCloseTimers.set(el, setTimeout(() => {
+          el.classList.add('hidden');
+          el.classList.remove('is-closing');
+          modalCloseTimers.delete(el);
+        }, 200));
+      }
       let restoredOpener = null;
       for (let i = activeModalStack.length - 1; i >= 0; i--) {
         if (activeModalStack[i].id === id) {
@@ -5080,7 +5183,7 @@
           break;
         }
       }
-      if (!document.querySelector('.modal-backdrop:not(.hidden)')) {
+      if (!document.querySelector('.modal-backdrop:not(.hidden):not(.is-closing)')) {
         document.body.classList.remove('modal-open');
       }
       if (restoredOpener && typeof restoredOpener.focus === 'function' && restoredOpener.offsetParent !== null) {
