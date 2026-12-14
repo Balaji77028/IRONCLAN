@@ -3187,19 +3187,21 @@
 
   <!-- SHEET 4: CUSTOMIZE SPLIT DAYS -->
   <div id="manageDaysModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manageDaysModalTitle" onclick="handleBackdropClick(event, 'manageDaysModal')">
-    <div class="ios-sheet" style="max-width:520px;" onclick="event.stopPropagation()">
+    <div class="ios-sheet" style="max-width:540px;" onclick="event.stopPropagation()">
       <div class="sheet-header">
-        <h3 id="manageDaysModalTitle" class="sheet-title">Edit Split Days</h3>
+        <div>
+          <h3 id="manageDaysModalTitle" class="sheet-title">Edit Split Days</h3>
+          <div style="font-size:12px; font-weight:700; color:var(--brand); margin-top:2px;">Fixed 7-day week (MON–SUN) · ↑ / ↓ swaps workouts between days</div>
+        </div>
         <button type="button" class="ios-circle-btn" aria-label="Close Edit Split Days" onclick="closeModal('manageDaysModal')">✕</button>
       </div>
 
       <div id="manageDaysList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;"></div>
 
-      <form onsubmit="addNewDay(event)" style="display:flex; gap:8px; padding-top:14px; border-top:1px solid var(--separator);">
-        <input type="text" id="newDayShortInput" aria-label="Day Short Code" required maxlength="8" placeholder="DAY 8" class="ios-input" style="width:94px;" />
-        <input type="text" id="newDayTitleInput" aria-label="Day Workout Focus" required placeholder="Focus (e.g. Arms)" class="ios-input" style="flex:1;" />
-        <button type="submit" class="btn-ios-primary">Add</button>
-      </form>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-top:14px; border-top:1px solid var(--separator);">
+        <span style="font-size:12px; color:var(--label-secondary); font-weight:600;">Only 7 weekdays (MON–SUN) exist. Rename titles or move workouts across days.</span>
+        <button type="button" class="btn-ios-primary" style="min-height:40px; padding:8px 18px; font-size:14px;" onclick="closeModal('manageDaysModal')">Done</button>
+      </div>
     </div>
   </div>
 
@@ -4341,10 +4343,42 @@
       if (typeof fn === 'function') fn();
     }
 
+    const CANONICAL_WEEK_SLOTS = [
+      { id: 'day-mon', shortLabel: 'MON', fullLabel: 'Monday' },
+      { id: 'day-tue', shortLabel: 'TUE', fullLabel: 'Tuesday' },
+      { id: 'day-wed', shortLabel: 'WED', fullLabel: 'Wednesday' },
+      { id: 'day-thu', shortLabel: 'THU', fullLabel: 'Thursday' },
+      { id: 'day-fri', shortLabel: 'FRI', fullLabel: 'Friday' },
+      { id: 'day-sat', shortLabel: 'SAT', fullLabel: 'Saturday' },
+      { id: 'day-sun', shortLabel: 'SUN', fullLabel: 'Sunday' }
+    ];
+
+    function ensureCanonicalSevenWeekDays(daysList) {
+      const src = Array.isArray(daysList) ? daysList : [];
+      const used = new Set();
+      return CANONICAL_WEEK_SLOTS.map((slot, idx) => {
+        let matchIdx = src.findIndex((d, i) => !used.has(i) && d && (d.id === slot.id || String(d.shortLabel || '').trim().toUpperCase() === slot.shortLabel));
+        if (matchIdx < 0 && idx < src.length && !used.has(idx)) {
+          const cand = src[idx];
+          const candShort = String((cand && cand.shortLabel) || '').trim().toUpperCase();
+          if (!CANONICAL_WEEK_SLOTS.some(s => s.shortLabel === candShort)) {
+            matchIdx = idx;
+          }
+        }
+        const matched = matchIdx >= 0 ? (used.add(matchIdx), src[matchIdx]) : null;
+        return {
+          id: slot.id,
+          shortLabel: slot.shortLabel,
+          title: (matched && matched.title) ? String(matched.title) : 'Rest & Recovery Day',
+          exercises: matched && Array.isArray(matched.exercises) ? matched.exercises : []
+        };
+      });
+    }
+
     function sanitizeDaysArray(rawDays) {
       if (!Array.isArray(rawDays) || rawDays.length === 0) return getDefaultDays();
       const weekShorts = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-      return rawDays.map((day, idx) => {
+      const mapped = rawDays.map((day, idx) => {
         const idStr = String(day.id || `day-${idx + 1}-${Date.now()}`);
         const idMatch = idStr.match(/^day-(mon|tue|wed|thu|fri|sat|sun)$/i);
         const rawShort = String(day.shortLabel || day.label || day.short || '').trim().toUpperCase();
@@ -4374,6 +4408,7 @@
           })) : []
         };
       });
+      return ensureCanonicalSevenWeekDays(mapped);
     }
 
     function migrateAppState(parsed) {
@@ -6565,94 +6600,85 @@
     function renderManageDaysList() {
       const list = document.getElementById('manageDaysList');
       if (!list) return;
-      list.innerHTML = appState.days.map((day, idx) => `
-        <div class="ios-subcard" style="display:flex; align-items:center; gap:6px; padding:10px; flex-wrap:wrap; ${day.id === appState.activeDayId ? 'border-color:var(--sys-red);' : ''}">
-          <input type="text" value="${escapeHtml(day.shortLabel)}" maxlength="8" aria-label="Short label for Day ${idx + 1}" class="ios-input" style="width:74px; padding:10px;" onchange="renameDayField('${day.id}', 'shortLabel', this)" />
-          <input type="text" value="${escapeHtml(day.title)}" aria-label="Title for Day ${idx + 1}" class="ios-input" style="flex:1; min-width:130px; padding:10px;" onchange="renameDayField('${day.id}', 'title', this)" />
-          <button type="button" class="btn-ios-fill" style="min-height:44px; min-width:44px; padding:6px 10px; font-size:12px;" title="Duplicate Day" aria-label="Duplicate ${escapeHtml(day.shortLabel)}" onclick="duplicateSplitDay('${day.id}')">Copy</button>
-          <button type="button" class="btn-ios-fill" style="min-height:44px; min-width:44px; padding:8px 10px; ${idx === 0 ? 'opacity:0.3; cursor:not-allowed;' : ''}" aria-label="Move ${escapeHtml(day.shortLabel)} up" onclick="moveDayOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
-          <button type="button" class="btn-ios-fill" style="min-height:44px; min-width:44px; padding:8px 10px; ${idx === appState.days.length - 1 ? 'opacity:0.3; cursor:not-allowed;' : ''}" aria-label="Move ${escapeHtml(day.shortLabel)} down" onclick="moveDayOrder(${idx}, 1)" ${idx === appState.days.length - 1 ? 'disabled' : ''}>↓</button>
-          ${appState.days.length > 1 ? `<button type="button" class="btn-ios-fill" style="min-height:44px; min-width:44px; padding:8px 10px; color:var(--sys-red);" aria-label="Delete ${escapeHtml(day.shortLabel)}" onclick="deleteSplitDay('${day.id}')">✕</button>` : ''}
-        </div>
-      `).join('');
-    }
-
-    function duplicateSplitDay(dayId) {
-      const idx = appState.days.findIndex(d => d.id === dayId);
-      if (idx < 0) return;
-      const src = appState.days[idx];
-      const copy = clonePlain(src);
-      copy.id = `day-copy-${Date.now()}`;
-      copy.shortLabel = `${src.shortLabel.slice(0, 5)}+`;
-      copy.title = `${src.title} (Copy)`;
-      copy.exercises = copy.exercises.map((e, i) => Object.assign(e, { id: `ex-cp-${Date.now()}-${i}`, sets: e.sets.map(s => Object.assign(s, { done: false })) }));
-      appState.days.splice(idx + 1, 0, copy);
-      saveState(`Duplicated ${src.shortLabel}`);
-      renderManageDaysList();
-      renderDayTabs();
-      renderActiveDayWorkout();
+      appState.days = ensureCanonicalSevenWeekDays(appState.days);
+      list.innerHTML = appState.days.map((day, idx) => {
+        const isActive = day.id === appState.activeDayId;
+        const exCount = Array.isArray(day.exercises) ? day.exercises.length : 0;
+        const isRest = exCount === 0 && /REST/i.test(day.title || '');
+        const subMeta = isRest ? 'Rest Day' : `${exCount} exercise${exCount === 1 ? '' : 's'}`;
+        return `
+          <div class="ios-subcard" style="display:flex; align-items:center; gap:8px; padding:10px 12px; flex-wrap:wrap; ${isActive ? 'border-color:var(--brand); box-shadow:0 0 0 1px var(--brand-soft);' : ''}">
+            <div style="min-width:56px; text-align:center; padding:8px 6px; border-radius:12px; background:${isActive ? 'var(--brand)' : 'var(--brand-soft)'}; color:${isActive ? 'var(--brand-ink)' : 'var(--brand)'}; font-size:13px; font-weight:800; letter-spacing:0.04em; flex-shrink:0;">
+              ${escapeHtml(day.shortLabel)}
+            </div>
+            <div style="flex:1; min-width:150px; display:flex; flex-direction:column; gap:3px;">
+              <input type="text" value="${escapeHtml(day.title)}" aria-label="Workout focus for ${escapeHtml(day.shortLabel)}" class="ios-input" style="width:100%; padding:9px 11px; font-size:14.5px;" onchange="renameDayField('${day.id}', 'title', this)" />
+              <div style="font-size:11px; font-weight:700; color:var(--label-secondary); padding-left:2px;">${subMeta}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+              <button type="button" class="btn-ios-fill" style="min-height:42px; min-width:42px; padding:6px 10px; ${idx === 0 ? 'opacity:0.3; cursor:not-allowed;' : ''}" title="Move ${escapeHtml(day.shortLabel)} workout up" aria-label="Move ${escapeHtml(day.shortLabel)} workout up" onclick="moveDayOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn-ios-fill" style="min-height:42px; min-width:42px; padding:6px 10px; ${idx === appState.days.length - 1 ? 'opacity:0.3; cursor:not-allowed;' : ''}" title="Move ${escapeHtml(day.shortLabel)} workout down" aria-label="Move ${escapeHtml(day.shortLabel)} workout down" onclick="moveDayOrder(${idx}, 1)" ${idx === appState.days.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn-ios-fill" style="min-height:42px; padding:6px 10px; font-size:12px; color:var(--brand); ${isRest ? 'opacity:0.35; cursor:not-allowed;' : ''}" title="Set ${escapeHtml(day.shortLabel)} as Rest Day" aria-label="Set ${escapeHtml(day.shortLabel)} as Rest Day" onclick="clearDayToRest('${day.id}')" ${isRest ? 'disabled' : ''}>Rest</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renameDayField(dayId, field, inputEl) {
       const day = appState.days.find(d => d.id === dayId);
       if (!day || !inputEl) return;
+      if (field !== 'title') { inputEl.value = day.shortLabel; return; }
       const trimmed = String(inputEl.value || '').trim();
-      if (!trimmed) { inputEl.value = day[field]; return; }
-      day[field] = field === 'shortLabel' ? trimmed.toUpperCase() : trimmed;
-      inputEl.value = day[field];
-      saveState('Day Updated');
+      if (!trimmed) { inputEl.value = day.title; return; }
+      day.title = trimmed;
+      inputEl.value = day.title;
+      saveState(`${day.shortLabel} Updated`);
       renderDayTabs();
       renderActiveDayWorkout();
     }
 
     function moveDayOrder(index, delta) {
+      appState.days = ensureCanonicalSevenWeekDays(appState.days);
       const target = index + delta;
-      if (target < 0 || target >= appState.days.length) return;
-      const temp = appState.days[index];
-      appState.days[index] = appState.days[target];
-      appState.days[target] = temp;
-      saveState('Order Updated');
+      if (index < 0 || target < 0 || index >= appState.days.length || target >= appState.days.length) return;
+      const dayA = appState.days[index];
+      const dayB = appState.days[target];
+      // Keep weekdays (MON–SUN) fixed in place; swap only the workout title & exercises
+      const prevTitleA = dayA.title;
+      const prevExA = dayA.exercises;
+      dayA.title = dayB.title;
+      dayA.exercises = dayB.exercises;
+      dayB.title = prevTitleA;
+      dayB.exercises = prevExA;
+      saveState(`Swapped ${dayA.shortLabel} ↔ ${dayB.shortLabel} Workout`);
       renderManageDaysList();
       renderDayTabs();
       renderActiveDayWorkout();
     }
 
-    function addNewDay(event) {
-      event.preventDefault();
-      const shortLabel = document.getElementById('newDayShortInput').value.trim().toUpperCase();
-      const title = document.getElementById('newDayTitleInput').value.trim();
-      if (!shortLabel || !title) return;
-      const newId = `day-${Date.now()}`;
-      appState.days.push({ id: newId, shortLabel, title, exercises: [] });
-      appState.activeDayId = newId;
-      document.getElementById('newDayShortInput').value = '';
-      document.getElementById('newDayTitleInput').value = '';
-      saveState('Day Added');
-      renderManageDaysList();
-      renderDayTabs();
-      renderActiveDayWorkout();
-    }
-
-    function deleteSplitDay(dayId) {
-      if (appState.days.length <= 1) return;
+    function clearDayToRest(dayId) {
       const idx = appState.days.findIndex(d => d.id === dayId);
       if (idx < 0) return;
-      const backupDay = clonePlain(appState.days[idx]);
-      openConfirmDialog('Delete Split Day?', `Remove "${backupDay.shortLabel} — ${backupDay.title}" (${backupDay.exercises.length} exercises)?`, () => {
-        appState.days.splice(idx, 1);
-        if (appState.activeDayId === dayId) appState.activeDayId = appState.days[0].id;
-        saveState(`${backupDay.shortLabel} Removed`, () => {
-          appState.days.splice(idx, 0, backupDay);
-          appState.activeDayId = backupDay.id;
-          saveState(`${backupDay.shortLabel} Restored`);
-          renderManageDaysList();
-          renderDayTabs();
-          renderActiveDayWorkout();
-        });
+      const day = appState.days[idx];
+      const prevTitle = day.title;
+      const prevExercises = clonePlain(day.exercises || []);
+      day.title = 'Rest & Recovery Day';
+      day.exercises = [];
+      saveState(`${day.shortLabel} Set to Rest`, () => {
+        const restoreDay = appState.days.find(d => d.id === dayId);
+        if (restoreDay) {
+          restoreDay.title = prevTitle;
+          restoreDay.exercises = prevExercises;
+        }
+        saveState(`${day.shortLabel} Restored`);
         renderManageDaysList();
         renderDayTabs();
         renderActiveDayWorkout();
       });
+      renderManageDaysList();
+      renderDayTabs();
+      renderActiveDayWorkout();
     }
 
     // Animated Illustrations (All 21 SVG Diagrams)
