@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IRON CLAN" />
-  <meta name="theme-color" content="#05050A" />
+  <meta name="theme-color" content="#000000" />
   <script>
     (function () {
       try {
@@ -27,7 +27,7 @@
         document.documentElement.classList.toggle('dark', !isLight);
         document.documentElement.classList.add('app-hydrating');
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', isLight ? '#EEF2F9' : '#05050A');
+        if (m) m.setAttribute('content', isLight ? '#EEF2F9' : '#000000');
       } catch (e) {}
     })();
   </script>
@@ -56,23 +56,24 @@
       --label-secondary: rgba(15, 23, 42, 0.78);
       --label-tertiary: rgba(15, 23, 42, 0.64);
 
-      /* Unified Single-Brand Palette — Electric Blue */
-      --brand: #007AFF;
-      --brand-soft: rgba(0, 122, 255, 0.12);
-      --brand-alt: #0284C7;
-      --brand-alt-soft: rgba(2, 132, 199, 0.12);
+      /* Unified Single-Brand Palette — Pantone 2027 Aqua Splash (PANTONE 14-4812 #85CED1) */
+      --brand: #0E8186;
+      --brand-soft: rgba(133, 206, 209, 0.30);
+      --brand-alt: #4DB8BD;
+      --brand-alt-soft: rgba(133, 206, 209, 0.24);
+      --brand-ink: #FFFFFF;
       --sys-red: #FF3B30;
       --sys-red-soft: rgba(255, 59, 48, 0.12);
-      --sys-blue: #007AFF;
-      --sys-blue-soft: rgba(0, 122, 255, 0.12);
-      --sys-green: #007AFF;
-      --sys-green-soft: rgba(0, 122, 255, 0.12);
+      --sys-blue: #0E8186;
+      --sys-blue-soft: rgba(133, 206, 209, 0.30);
+      --sys-green: #0E8186;
+      --sys-green-soft: rgba(133, 206, 209, 0.30);
       --sys-orange: #D97706;
       --sys-orange-soft: rgba(217, 119, 6, 0.12);
-      --sys-indigo: #007AFF;
-      --sys-indigo-soft: rgba(0, 122, 255, 0.11);
-      --sys-teal: #0284C7;
-      --sys-teal-soft: rgba(2, 132, 199, 0.12);
+      --sys-indigo: #0E8186;
+      --sys-indigo-soft: rgba(133, 206, 209, 0.26);
+      --sys-teal: #4DB8BD;
+      --sys-teal-soft: rgba(133, 206, 209, 0.24);
 
       --shadow-ios: 0 10px 30px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
       --shadow-sheet: 0 24px 64px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
@@ -82,40 +83,41 @@
     }
 
     html.dark {
-      --bg-base: #05050A;
-      --bg-elevated: rgba(28, 28, 34, 0.78);
-      --bg-grouped: rgba(26, 26, 32, 0.66);
-      --bg-fill: rgba(120, 120, 128, 0.24);
-      --bg-fill-strong: rgba(120, 120, 128, 0.36);
-      --glass-border: rgba(255, 255, 255, 0.13);
+      --bg-base: #000000;
+      --bg-elevated: rgba(16, 18, 20, 0.90);
+      --bg-grouped: rgba(11, 13, 14, 0.86);
+      --bg-fill: rgba(255, 255, 255, 0.06);
+      --bg-fill-strong: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(133, 206, 209, 0.16);
       --subcard-border: rgba(255, 255, 255, 0.08);
-      --check-border: rgba(235, 235, 245, 0.34);
-      --card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      --backdrop-scrim: rgba(0, 0, 0, 0.60);
-      --separator: rgba(84, 84, 88, 0.45);
+      --check-border: rgba(133, 206, 209, 0.42);
+      --card-specular: inset 0 1px 0 rgba(133, 206, 209, 0.10);
+      --backdrop-scrim: rgba(0, 0, 0, 0.72);
+      --separator: rgba(133, 206, 209, 0.14);
       --label-primary: #FFFFFF;
-      --label-secondary: rgba(235, 235, 245, 0.84);
-      --label-tertiary: rgba(235, 235, 245, 0.68);
+      --label-secondary: rgba(240, 248, 249, 0.80);
+      --label-tertiary: rgba(210, 232, 234, 0.58);
 
-      --brand: #0A84FF;
-      --brand-soft: rgba(10, 132, 255, 0.20);
-      --brand-alt: #5AC8FA;
-      --brand-alt-soft: rgba(90, 200, 250, 0.18);
+      --brand: #85CED1;
+      --brand-soft: rgba(133, 206, 209, 0.16);
+      --brand-alt: #6BBEC2;
+      --brand-alt-soft: rgba(107, 190, 194, 0.14);
+      --brand-ink: #000000;
       --sys-red: #FF453A;
       --sys-red-soft: rgba(255, 69, 58, 0.18);
-      --sys-blue: #0A84FF;
-      --sys-blue-soft: rgba(10, 132, 255, 0.20);
-      --sys-green: #0A84FF;
-      --sys-green-soft: rgba(10, 132, 255, 0.20);
+      --sys-blue: #85CED1;
+      --sys-blue-soft: rgba(133, 206, 209, 0.16);
+      --sys-green: #85CED1;
+      --sys-green-soft: rgba(133, 206, 209, 0.16);
       --sys-orange: #F59E0B;
       --sys-orange-soft: rgba(245, 158, 11, 0.18);
-      --sys-indigo: #0A84FF;
-      --sys-indigo-soft: rgba(10, 132, 255, 0.18);
-      --sys-teal: #5AC8FA;
-      --sys-teal-soft: rgba(90, 200, 250, 0.18);
+      --sys-indigo: #85CED1;
+      --sys-indigo-soft: rgba(133, 206, 209, 0.15);
+      --sys-teal: #6BBEC2;
+      --sys-teal-soft: rgba(107, 190, 194, 0.15);
 
-      --shadow-ios: 0 12px 32px rgba(0, 0, 0, 0.45);
-      --shadow-sheet: 0 28px 70px rgba(0, 0, 0, 0.72);
+      --shadow-ios: 0 12px 32px rgba(0, 0, 0, 0.72);
+      --shadow-sheet: 0 28px 70px rgba(0, 0, 0, 0.85);
     }
 
     *, *::before, *::after {
@@ -176,9 +178,9 @@
 
     html:not(.dark) body {
       background-image:
-        radial-gradient(circle at 14% 8%, rgba(0, 122, 255, 0.12), transparent 44%),
-        radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.11), transparent 46%),
-        radial-gradient(circle at 50% 92%, rgba(0, 122, 255, 0.06), transparent 50%);
+        radial-gradient(circle at 14% 8%, rgba(133, 206, 209, 0.26), transparent 46%),
+        radial-gradient(circle at 86% 14%, rgba(77, 184, 189, 0.16), transparent 48%),
+        radial-gradient(circle at 50% 92%, rgba(133, 206, 209, 0.14), transparent 52%);
       background-attachment: fixed;
     }
 
@@ -441,12 +443,12 @@
       padding: 12px 20px;
       border-radius: 15px;
       background: linear-gradient(135deg, var(--brand), var(--brand-alt));
-      color: #FFFFFF;
+      color: var(--brand-ink);
       font-size: 15px;
       font-weight: 700;
       letter-spacing: -0.01em;
       text-decoration: none;
-      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.24);
+      box-shadow: 0 6px 18px rgba(133, 206, 209, 0.22);
     }
     .btn-ios-primary:hover,
     .btn-ios-blue:hover,
@@ -480,7 +482,7 @@
     .btn-ios-orange-soft {
       background-color: var(--brand-soft);
       color: var(--brand);
-      border: 1px solid rgba(10, 132, 255, 0.20);
+      border: 1px solid rgba(133, 206, 209, 0.28);
     }
 
     .btn-ios-fill {
@@ -814,7 +816,7 @@
       padding: 1px 5px;
       border-radius: 999px;
       background-color: var(--brand);
-      color: #FFFFFF;
+      color: var(--brand-ink);
       font-size: 9.5px;
       font-weight: 800;
       line-height: 1.25;
@@ -931,8 +933,8 @@
     #dietViewContainer .ios-day-pill.active {
       background-color: var(--brand);
       border-color: transparent;
-      color: #FFFFFF;
-      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.28);
+      color: var(--brand-ink);
+      box-shadow: 0 6px 18px rgba(133, 206, 209, 0.26);
     }
 
     .today-dot {
@@ -1012,7 +1014,7 @@
 
     .ios-check-circle:checked::after {
       content: "✓";
-      color: #FFFFFF;
+      color: var(--brand-ink);
       font-size: 16px;
       font-weight: 900;
     }
@@ -1063,7 +1065,7 @@
 
     .ios-set-row.completed {
       background-color: var(--brand-soft);
-      border-color: rgba(10, 132, 255, 0.26);
+      border-color: rgba(133, 206, 209, 0.30);
     }
 
     .ios-stepper-group {
@@ -1328,17 +1330,17 @@
 
     .ios-chip.active {
       background-color: var(--sys-blue);
-      color: #FFFFFF;
+      color: var(--brand-ink);
     }
 
     .ios-chip.active-attended {
       background-color: var(--sys-green);
-      color: #FFFFFF;
+      color: var(--brand-ink);
     }
 
     .ios-chip.active-rest {
       background-color: var(--sys-teal);
-      color: #FFFFFF;
+      color: var(--brand-ink);
     }
 
     .ios-chip.active-missed {
@@ -1377,7 +1379,7 @@
     .rest-preset-btn.active {
       background-color: var(--brand-soft);
       color: var(--brand);
-      border-color: rgba(10, 132, 255, 0.24);
+      border-color: rgba(133, 206, 209, 0.30);
     }
 
     /* =========================================================================
@@ -1543,7 +1545,7 @@
 
     .clock-seg-btn.active {
       background-color: var(--clock-accent);
-      color: #FFFFFF;
+      color: var(--brand-ink);
     }
 
     .ampm-btn {
@@ -1559,14 +1561,14 @@
 
     .ampm-btn.active {
       background-color: var(--clock-accent);
-      color: #FFFFFF;
+      color: var(--brand-ink);
     }
 
     .wallet-pass-card {
       border-radius: 22px;
       padding: 20px;
       background: linear-gradient(135deg, var(--brand), var(--brand-alt));
-      color: #FFFFFF;
+      color: var(--brand-ink);
       margin-bottom: 18px;
     }
 
@@ -1895,7 +1897,7 @@
     }
 
     #themeTransitionOverlay.to-dark .theme-trans-backdrop {
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.52), rgba(5, 5, 10, 0.94) 55%, rgba(5, 5, 10, 0) 75%);
+      background: radial-gradient(circle, rgba(133, 206, 209, 0.34), rgba(0, 0, 0, 0.96) 55%, rgba(0, 0, 0, 0) 75%);
     }
 
     #themeTransitionOverlay.to-light .theme-trans-backdrop {
@@ -1922,9 +1924,9 @@
     }
 
     #themeTransitionOverlay.to-dark .theme-trans-core {
-      background: rgba(26, 26, 34, 0.90);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      background: rgba(11, 13, 14, 0.94);
+      border: 1px solid rgba(133, 206, 209, 0.24);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
       color: #FFFFFF;
     }
 
@@ -2137,7 +2139,7 @@
               <circle id="pointsCircleRing" cx="22" cy="22" r="19" fill="none" stroke="var(--brand)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" style="transition:stroke-dashoffset 0.35s ease, stroke 0.25s ease;"></circle>
             </svg>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="pointsCircleIcon" style="position:relative; z-index:1;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-            <span id="pointsLevelDotBadge" class="num-rounded" style="position:absolute; bottom:-3px; right:-3px; min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:var(--brand); color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid var(--bg-base); z-index:2;">1</span>
+            <span id="pointsLevelDotBadge" class="num-rounded" style="position:absolute; bottom:-3px; right:-3px; min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:var(--brand); color:var(--brand-ink); font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid var(--bg-base); z-index:2;">1</span>
           </button>
 
           <button type="button" class="ios-wallet-pill" onclick="openMembershipModal()">
@@ -4401,7 +4403,7 @@
 
       if (appState.theme === 'dark') {
         htmlEl.classList.add('dark');
-        if (metaTheme) metaTheme.setAttribute('content', '#05050A');
+        if (metaTheme) metaTheme.setAttribute('content', '#000000');
         if (iconSlot) iconSlot.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sys-orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
       } else {
         htmlEl.classList.remove('dark');
@@ -4498,10 +4500,10 @@
       window.addEventListener('resize', resize);
 
       const orbs = [
-        { x: width * 0.22, y: height * 0.25, vx: 0.42, vy: 0.31, r: 230, dark: 'rgba(255, 69, 58, 0.34)', light: 'rgba(255, 59, 48, 0.16)' },
-        { x: width * 0.78, y: height * 0.32, vx: -0.35, vy: 0.38, r: 250, dark: 'rgba(10, 132, 255, 0.32)', light: 'rgba(0, 122, 255, 0.16)' },
-        { x: width * 0.50, y: height * 0.76, vx: 0.30, vy: -0.34, r: 240, dark: 'rgba(48, 209, 88, 0.26)', light: 'rgba(22, 163, 74, 0.13)' },
-        { x: width * 0.28, y: height * 0.68, vx: -0.28, vy: -0.26, r: 210, dark: 'rgba(94, 92, 230, 0.30)', light: 'rgba(79, 70, 229, 0.14)' }
+        { x: width * 0.22, y: height * 0.25, vx: 0.42, vy: 0.31, r: 240, dark: 'rgba(133, 206, 209, 0.14)', light: 'rgba(133, 206, 209, 0.22)' },
+        { x: width * 0.78, y: height * 0.32, vx: -0.35, vy: 0.38, r: 260, dark: 'rgba(107, 190, 194, 0.11)', light: 'rgba(77, 184, 189, 0.16)' },
+        { x: width * 0.50, y: height * 0.76, vx: 0.30, vy: -0.34, r: 240, dark: 'rgba(133, 206, 209, 0.09)', light: 'rgba(133, 206, 209, 0.14)' },
+        { x: width * 0.28, y: height * 0.68, vx: -0.28, vy: -0.26, r: 210, dark: 'rgba(133, 206, 209, 0.07)', light: 'rgba(14, 129, 134, 0.10)' }
       ];
 
       const pointer = { x: width * 0.5, y: height * 0.4, active: false, pulse: 0 };
@@ -5140,12 +5142,12 @@
       overlay.classList.add(isToDark ? 'to-dark' : 'to-light');
 
       const ringArc = document.getElementById('themeTransRingArc');
-      if (ringArc) ringArc.setAttribute('stroke', isToDark ? '#64D2FF' : '#F59E0B');
+      if (ringArc) ringArc.setAttribute('stroke', isToDark ? '#85CED1' : '#F59E0B');
 
       const iconEl = document.getElementById('themeTransIconSlot');
       if (iconEl) {
         iconEl.innerHTML = isToDark
-          ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
+          ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#85CED1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
           : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
       }
 
@@ -6048,7 +6050,7 @@
         inBtn.style.color = '';
         inBtn.textContent = `In: ${rec.checkInTime || 'Now'}`;
         outBtn.className = 'btn-ios-primary';
-        outBtn.style.color = '#FFFFFF';
+        outBtn.style.color = '';
         outBtn.textContent = 'Check Out';
       } else if (rec && rec.status === 'attended' && rec.checkOutTime) {
         const dur = computeDurationLabel(rec.checkInTime, rec.checkOutTime);
@@ -6073,7 +6075,7 @@
         text.style.color = meta[1];
         text.textContent = meta[2];
         inBtn.className = 'btn-ios-green';
-        inBtn.style.color = '#FFFFFF';
+        inBtn.style.color = '';
         inBtn.textContent = 'Check In';
         outBtn.className = 'btn-ios-orange-soft';
         outBtn.style.color = '';
@@ -6868,7 +6870,7 @@
         if (inLabel) inLabel.textContent = `In: ${todayRec.checkInTime || 'Now'}`;
         if (inBtn) { inBtn.className = 'btn-ios-green-soft'; inBtn.style.color = ''; }
         if (outLabel) outLabel.textContent = 'Check Out';
-        if (outBtn) { outBtn.className = 'btn-ios-primary'; outBtn.style.color = '#FFFFFF'; }
+        if (outBtn) { outBtn.className = 'btn-ios-primary'; outBtn.style.color = ''; }
         if (calTodayBtn) { calTodayBtn.className = 'btn-ios-primary'; calTodayBtn.textContent = 'Check Out Today'; }
       } else if (todayRec && todayRec.status === 'attended' && todayRec.checkOutTime) {
         const dur = computeDurationLabel(todayRec.checkInTime, todayRec.checkOutTime);
@@ -6883,7 +6885,7 @@
         badge.classList.remove('hidden');
         badge.textContent = 'Rest Day';
         if (inLabel) inLabel.textContent = 'Check In';
-        if (inBtn) { inBtn.className = 'btn-ios-green'; inBtn.style.color = '#FFFFFF'; }
+        if (inBtn) { inBtn.className = 'btn-ios-green'; inBtn.style.color = ''; }
         if (outLabel) outLabel.textContent = 'Check Out';
         if (outBtn) { outBtn.className = 'btn-ios-orange-soft'; outBtn.style.color = ''; }
         if (calTodayBtn) { calTodayBtn.className = 'btn-ios-green'; calTodayBtn.textContent = 'Check In Today'; }
@@ -6891,14 +6893,14 @@
         badge.classList.remove('hidden');
         badge.textContent = 'Missed';
         if (inLabel) inLabel.textContent = 'Check In';
-        if (inBtn) { inBtn.className = 'btn-ios-green'; inBtn.style.color = '#FFFFFF'; }
+        if (inBtn) { inBtn.className = 'btn-ios-green'; inBtn.style.color = ''; }
         if (outLabel) outLabel.textContent = 'Check Out';
         if (outBtn) { outBtn.className = 'btn-ios-orange-soft'; outBtn.style.color = ''; }
         if (calTodayBtn) { calTodayBtn.className = 'btn-ios-green'; calTodayBtn.textContent = 'Check In Today'; }
       } else {
         badge.classList.add('hidden');
         if (inLabel) inLabel.textContent = 'Check In';
-        if (inBtn) { inBtn.className = 'btn-ios-green'; inBtn.style.color = '#FFFFFF'; }
+        if (inBtn) { inBtn.className = 'btn-ios-green'; inBtn.style.color = ''; }
         if (outLabel) outLabel.textContent = 'Check Out';
         if (outBtn) { outBtn.className = 'btn-ios-orange-soft'; outBtn.style.color = ''; }
         if (calTodayBtn) { calTodayBtn.className = 'btn-ios-green'; calTodayBtn.textContent = 'Check In Today'; }
