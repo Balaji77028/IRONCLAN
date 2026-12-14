@@ -297,12 +297,12 @@
     button:active { transform: scale(0.96); }
 
     @keyframes iosViewEnter {
-      from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.992); }
-      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     .view-entering {
-      animation: iosViewEnter 0.40s var(--ease-spring) both;
+      animation: iosViewEnter 0.26s var(--ease-spring) both;
       will-change: opacity, transform;
     }
 
@@ -429,13 +429,13 @@
 
     .ios-card {
       background-color: var(--bg-grouped);
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      backdrop-filter: blur(10px) saturate(160%);
+      -webkit-backdrop-filter: blur(10px) saturate(160%);
       border: 1px solid var(--glass-border);
       border-radius: 26px;
       box-shadow: var(--shadow-ios), var(--card-specular);
       padding: 22px;
-      transition: transform 0.36s var(--ease-spring), border-color 0.32s var(--ease-smooth), box-shadow 0.36s var(--ease-spring), background-color 0.32s ease;
+      transition: transform 0.26s var(--ease-spring), border-color 0.24s ease, box-shadow 0.26s ease, background-color 0.24s ease;
     }
 
     @media (hover: hover) {
@@ -451,12 +451,10 @@
 
     .ios-subcard {
       background-color: var(--bg-fill);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--subcard-border);
       border-radius: 18px;
       padding: 16px;
-      transition: background-color 0.28s var(--ease-smooth), border-color 0.28s var(--ease-smooth);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
     }
 
     .ios-input {
@@ -711,8 +709,6 @@
       padding: 10px 16px;
       border-radius: 999px;
       background-color: var(--bg-grouped);
-      backdrop-filter: blur(20px) saturate(170%);
-      -webkit-backdrop-filter: blur(20px) saturate(170%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--shadow-ios);
       font-size: 14px;
@@ -738,13 +734,13 @@
       margin: 0 auto;
       border-radius: 28px;
       background-color: var(--bg-elevated);
-      backdrop-filter: blur(32px) saturate(190%);
-      -webkit-backdrop-filter: blur(32px) saturate(190%);
+      backdrop-filter: blur(16px) saturate(170%);
+      -webkit-backdrop-filter: blur(16px) saturate(170%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--shadow-sheet), var(--card-specular);
       overflow: hidden;
       pointer-events: auto;
-      transition: background-color 0.34s var(--ease-smooth), border-color 0.34s var(--ease-smooth), box-shadow 0.38s var(--ease-spring);
+      transition: background-color 0.26s ease, border-color 0.26s ease, box-shadow 0.26s ease;
     }
 
     @media (min-width: 1024px) {
@@ -989,8 +985,6 @@
       padding: 9px 15px;
       border-radius: 999px;
       background-color: var(--bg-grouped);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--shadow-ios);
       font-size: 14px;
@@ -1001,7 +995,7 @@
       gap: 6px;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: transform 0.28s var(--ease-spring), background-color 0.28s var(--ease-spring), border-color 0.26s ease, color 0.24s ease, box-shadow 0.30s var(--ease-spring);
+      transition: transform 0.22s var(--ease-spring), background-color 0.22s ease, border-color 0.22s ease, color 0.20s ease, box-shadow 0.22s ease;
     }
 
     .ios-day-pill.is-today:not(.active) {
@@ -1207,8 +1201,6 @@
 
     .ios-stat-tile {
       background-color: var(--bg-grouped);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 1px solid var(--glass-border);
       border-radius: 22px;
       padding: 18px 20px;
@@ -1474,14 +1466,14 @@
       inset: 0;
       z-index: 9999;
       background-color: var(--backdrop-scrim);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       opacity: 0;
-      transition: opacity 0.34s var(--ease-spring);
+      transition: opacity 0.24s var(--ease-smooth);
     }
 
     .modal-backdrop.is-open {
@@ -1491,7 +1483,7 @@
     .modal-backdrop.is-closing {
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.24s var(--ease-smooth);
+      transition: opacity 0.20s ease;
     }
 
     .ios-sheet {
@@ -1500,16 +1492,14 @@
       max-height: 90vh;
       overflow-y: auto;
       background-color: var(--bg-elevated);
-      backdrop-filter: blur(32px) saturate(190%);
-      -webkit-backdrop-filter: blur(32px) saturate(190%);
       border: 1px solid var(--glass-border);
       border-radius: 28px;
       padding: 24px;
       box-shadow: var(--shadow-sheet), var(--card-specular);
       opacity: 0;
-      transform: translate3d(0, 22px, 0) scale(0.96);
+      transform: translate3d(0, 14px, 0) scale(0.97);
       will-change: transform, opacity;
-      transition: transform 0.42s var(--ease-spring), opacity 0.28s var(--ease-smooth);
+      transition: transform 0.28s var(--ease-spring), opacity 0.22s ease;
     }
 
     .modal-backdrop.is-open .ios-sheet {
@@ -4662,6 +4652,7 @@
         if (metaTheme) metaTheme.setAttribute('content', '#EBF5F6');
         if (iconSlot) iconSlot.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
       }
+      if (typeof window.__ironclanRedrawBg === 'function') window.__ironclanRedrawBg();
       if (persist) saveState(`${appState.theme === 'dark' ? 'Dark' : 'Light'} Mode`);
     }
 
@@ -4736,7 +4727,7 @@
       let width = 0, height = 0;
 
       const resize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
         width = window.innerWidth;
         height = window.innerHeight;
         canvas.width = width * dpr;
@@ -4917,6 +4908,7 @@
       window.addEventListener('touchmove', e => { if (e.touches && e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY, false); }, { passive: true });
 
       let lastFrameNow = 0;
+      let lastIdleOrbDraw = 0;
       const hasLeftoverSurface = () => {
         for (const st of surfaceStates.values()) {
           if (st.snowLevel > 0.02 || st.droplets.length > 0) return true;
@@ -4924,17 +4916,45 @@
         return false;
       };
 
+      const drawOrbsOnly = () => {
+        ctx.clearRect(0, 0, width, height);
+        const isDark = appState.theme === 'dark';
+        for (let i = 0; i < orbs.length; i++) {
+          const orb = orbs[i];
+          const grad = ctx.createRadialGradient(orb.x, orb.y, 10, orb.x, orb.y, orb.r);
+          grad.addColorStop(0, isDark ? orb.dark : orb.light);
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      };
+      window.__ironclanRedrawBg = drawOrbsOnly;
+
       const renderFrame = (now) => {
+        const isReduced = Boolean(reduceMotionQuery && reduceMotionQuery.matches);
+        if (document.hidden || isThemeTransitioning) {
+          if (!isReduced) requestAnimationFrame(renderFrame);
+          return;
+        }
+        const curWeatherMode = getEffectiveWeatherMode();
+        const isIdleMode = curWeatherMode === 'none' && pointer.pulse <= 0.01 && !hasLeftoverSurface();
+        if (isIdleMode && lastIdleOrbDraw && now && (now - lastIdleOrbDraw) < 55) {
+          if (!isReduced) requestAnimationFrame(renderFrame);
+          return;
+        }
+        if (now) lastIdleOrbDraw = now;
+
         const dt = (now && lastFrameNow) ? Math.min(2.2, Math.max(0.4, (now - lastFrameNow) / 16.667)) : 1;
         if (now) lastFrameNow = now;
         ctx.clearRect(0, 0, width, height);
         const isDark = appState.theme === 'dark';
-        const isReduced = Boolean(reduceMotionQuery && reduceMotionQuery.matches);
 
         if (!isReduced && pointer.pulse > 0.01) {
           const rippleRadius = (1 - pointer.pulse) * 260 + 40;
           const rippleGrad = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, rippleRadius);
-          rippleGrad.addColorStop(0, isDark ? `rgba(255, 255, 255, ${0.14 * pointer.pulse})` : `rgba(0, 122, 255, ${0.14 * pointer.pulse})`);
+          rippleGrad.addColorStop(0, isDark ? `rgba(182, 228, 230, ${0.14 * pointer.pulse})` : `rgba(14, 129, 134, ${0.14 * pointer.pulse})`);
           rippleGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = rippleGrad;
           ctx.beginPath();
@@ -4946,12 +4966,13 @@
         for (let i = 0; i < orbs.length; i++) {
           const orb = orbs[i];
           if (!isReduced) {
-            orb.x += orb.vx * dt;
-            orb.y += orb.vy * dt;
+            const stepDt = isIdleMode ? dt * 0.45 : dt;
+            orb.x += orb.vx * stepDt;
+            orb.y += orb.vy * stepDt;
             if (orb.x < -80 || orb.x > width + 80) orb.vx *= -1;
             if (orb.y < -80 || orb.y > height + 80) orb.vy *= -1;
 
-            if (pointer.active) {
+            if (pointer.active && !isIdleMode) {
               const dx = pointer.x - orb.x;
               const dy = pointer.y - orb.y;
               const dist = Math.hypot(dx, dy);
@@ -4972,7 +4993,6 @@
           ctx.fill();
         }
 
-        const curWeatherMode = getEffectiveWeatherMode();
         if (curWeatherMode !== activeParticlesMode) {
           seedWeatherParticles(curWeatherMode);
         }
@@ -5392,7 +5412,7 @@
       const cx = rect ? Math.round(rect.left + rect.width / 2) : Math.round(window.innerWidth * 0.85);
       const cy = rect ? Math.round(rect.top + rect.height / 2) : 42;
 
-      // Primary fluid GPU reveal via View Transitions API
+      // Primary compositor-only GPU View Transition (opacity + micro-scale, zero clip-path raster stall)
       if (typeof document.startViewTransition === 'function') {
         if (activeThemeViewTrans && typeof activeThemeViewTrans.skipTransition === 'function') {
           try { activeThemeViewTrans.skipTransition(); } catch (e) {}
@@ -5405,14 +5425,9 @@
           overlay.classList.remove('is-active', 'is-exiting', 'to-dark', 'to-light');
         }
 
-        const endRadius = Math.ceil(Math.hypot(
-          Math.max(cx, window.innerWidth - cx),
-          Math.max(cy, window.innerHeight - cy)
-        ));
-
         isThemeTransitioning = true;
         const vt = document.startViewTransition(() => {
-          applyTheme(targetTheme, true);
+          applyTheme(targetTheme, false);
         });
         activeThemeViewTrans = vt;
 
@@ -5420,13 +5435,11 @@
           try {
             document.documentElement.animate(
               {
-                clipPath: [
-                  `circle(0px at ${cx}px ${cy}px)`,
-                  `circle(${endRadius}px at ${cx}px ${cy}px)`
-                ]
+                opacity: [0, 1],
+                transform: ['scale(0.996)', 'scale(1)']
               },
               {
-                duration: 620,
+                duration: 320,
                 easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 pseudoElement: '::view-transition-new(root)'
               }
@@ -5438,6 +5451,7 @@
           if (activeThemeViewTrans === vt) {
             activeThemeViewTrans = null;
             isThemeTransitioning = false;
+            saveState(`${targetTheme === 'dark' ? 'Dark' : 'Light'} Mode`);
           }
         });
         return;
@@ -5528,7 +5542,7 @@
       if (appState.activeView === 'sleep') renderSleepBarUI();
       if (appState.activeView === 'diet') renderDietView();
       renderRestTimerDisplay();
-      if (persist) saveState();
+      if (persist) setTimeout(() => saveState(), 60);
     }
 
     function syncPhoneGuideFirstTimeGlow(isFirstTimeUser = false) {
