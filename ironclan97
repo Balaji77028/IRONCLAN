@@ -56,19 +56,23 @@
       --label-secondary: rgba(15, 23, 42, 0.78);
       --label-tertiary: rgba(15, 23, 42, 0.64);
 
-      /* Apple System Colors — Vivid Studio Light Palette */
+      /* Unified Single-Brand Palette — Electric Blue */
+      --brand: #007AFF;
+      --brand-soft: rgba(0, 122, 255, 0.12);
+      --brand-alt: #0284C7;
+      --brand-alt-soft: rgba(2, 132, 199, 0.12);
       --sys-red: #FF3B30;
-      --sys-red-soft: rgba(255, 59, 48, 0.13);
+      --sys-red-soft: rgba(255, 59, 48, 0.12);
       --sys-blue: #007AFF;
       --sys-blue-soft: rgba(0, 122, 255, 0.12);
-      --sys-green: #16A34A;
-      --sys-green-soft: rgba(22, 163, 74, 0.13);
-      --sys-orange: #EA7A00;
-      --sys-orange-soft: rgba(234, 122, 0, 0.13);
-      --sys-indigo: #4F46E5;
-      --sys-indigo-soft: rgba(79, 70, 229, 0.12);
+      --sys-green: #007AFF;
+      --sys-green-soft: rgba(0, 122, 255, 0.12);
+      --sys-orange: #D97706;
+      --sys-orange-soft: rgba(217, 119, 6, 0.12);
+      --sys-indigo: #007AFF;
+      --sys-indigo-soft: rgba(0, 122, 255, 0.11);
       --sys-teal: #0284C7;
-      --sys-teal-soft: rgba(2, 132, 199, 0.13);
+      --sys-teal-soft: rgba(2, 132, 199, 0.12);
 
       --shadow-ios: 0 10px 30px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
       --shadow-sheet: 0 24px 64px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
@@ -93,18 +97,22 @@
       --label-secondary: rgba(235, 235, 245, 0.84);
       --label-tertiary: rgba(235, 235, 245, 0.68);
 
+      --brand: #0A84FF;
+      --brand-soft: rgba(10, 132, 255, 0.20);
+      --brand-alt: #5AC8FA;
+      --brand-alt-soft: rgba(90, 200, 250, 0.18);
       --sys-red: #FF453A;
-      --sys-red-soft: rgba(255, 69, 58, 0.20);
+      --sys-red-soft: rgba(255, 69, 58, 0.18);
       --sys-blue: #0A84FF;
       --sys-blue-soft: rgba(10, 132, 255, 0.20);
-      --sys-green: #30D158;
-      --sys-green-soft: rgba(48, 209, 88, 0.20);
-      --sys-orange: #FF9F0A;
-      --sys-orange-soft: rgba(255, 159, 10, 0.20);
-      --sys-indigo: #5E5CE6;
-      --sys-indigo-soft: rgba(94, 92, 230, 0.22);
-      --sys-teal: #64D2FF;
-      --sys-teal-soft: rgba(100, 210, 255, 0.20);
+      --sys-green: #0A84FF;
+      --sys-green-soft: rgba(10, 132, 255, 0.20);
+      --sys-orange: #F59E0B;
+      --sys-orange-soft: rgba(245, 158, 11, 0.18);
+      --sys-indigo: #0A84FF;
+      --sys-indigo-soft: rgba(10, 132, 255, 0.18);
+      --sys-teal: #5AC8FA;
+      --sys-teal-soft: rgba(90, 200, 250, 0.18);
 
       --shadow-ios: 0 12px 32px rgba(0, 0, 0, 0.45);
       --shadow-sheet: 0 28px 70px rgba(0, 0, 0, 0.72);
@@ -137,11 +145,11 @@
 
     body {
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(114px + env(safe-area-inset-bottom));
+      padding-bottom: calc(148px + env(safe-area-inset-bottom));
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
-      --clock-accent: var(--sys-red);
-      --clock-accent-soft: var(--sys-red-soft);
+      --clock-accent: var(--brand);
+      --clock-accent-soft: var(--brand-soft);
     }
 
     button:focus-visible,
@@ -149,35 +157,28 @@
     input:focus-visible,
     select:focus-visible,
     [tabindex]:focus-visible {
-      outline: 2.5px solid var(--sys-blue);
+      outline: 2.5px solid var(--brand);
       outline-offset: 2px;
     }
 
     body[data-active-tab="workout"] {
-      --clock-accent: var(--sys-red);
-      --clock-accent-soft: var(--sys-red-soft);
+      padding-bottom: calc(148px + env(safe-area-inset-bottom));
     }
 
-    body[data-active-tab="calendar"] {
-      --clock-accent: var(--sys-blue);
-      --clock-accent-soft: var(--sys-blue-soft);
+    body:not([data-active-tab="workout"]) {
+      padding-bottom: calc(90px + env(safe-area-inset-bottom));
     }
 
-    body[data-active-tab="sleep"] {
-      --clock-accent: var(--sys-indigo);
-      --clock-accent-soft: var(--sys-indigo-soft);
-    }
-
-    body[data-active-tab="diet"] {
-      --clock-accent: var(--sys-green);
-      --clock-accent-soft: var(--sys-green-soft);
+    @media (min-width: 1024px) {
+      body[data-active-tab="workout"] { padding-bottom: 168px; }
+      body:not([data-active-tab="workout"]) { padding-bottom: 106px; }
     }
 
     html:not(.dark) body {
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(255, 59, 48, 0.11), transparent 42%),
-        radial-gradient(circle at 75% 86%, rgba(22, 163, 74, 0.12), transparent 46%);
+        radial-gradient(circle at 14% 8%, rgba(0, 122, 255, 0.12), transparent 44%),
+        radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.11), transparent 46%),
+        radial-gradient(circle at 50% 92%, rgba(0, 122, 255, 0.06), transparent 50%);
       background-attachment: fixed;
     }
 
@@ -191,7 +192,7 @@
     }
 
     html.app-hydrating .app-shell,
-    html.app-hydrating .ios-dock-wrap {
+    html.app-hydrating .bottom-chrome-dock {
       opacity: 0;
       visibility: hidden;
     }
@@ -287,7 +288,84 @@
       z-index: 2;
       max-width: 860px;
       margin: 0 auto;
-      padding: 20px 18px 40px;
+      padding: 18px 16px 28px;
+    }
+
+    @media (min-width: 1024px) {
+      .app-shell {
+        max-width: 1120px;
+        padding: 24px 28px 32px;
+      }
+      .skel-inner {
+        max-width: 1120px;
+        padding: 24px 28px 32px;
+      }
+    }
+
+    /* Form-Factor Adaptive Multi-Column Grids */
+    .workout-form-grid,
+    .calendar-form-grid,
+    .sleep-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 1024px) {
+      .workout-form-grid {
+        grid-template-columns: 390px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .workout-left-col {
+        position: sticky;
+        top: 18px;
+      }
+      .workout-left-col .fitness-ring-hero {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .workout-left-col .dual-ring-box,
+      .workout-left-col .dual-ring-svg {
+        width: 124px;
+        height: 124px;
+      }
+      .workout-left-col .ios-day-scroller {
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .workout-left-col .ios-day-pill {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+      .calendar-form-grid {
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .sleep-form-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 20px;
+        align-items: start;
+      }
+    }
+
+    @media (min-width: 900px) {
+      #dietMealsContainer {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .app-shell { padding: 14px 12px 24px; }
+      .ios-card { padding: 16px; border-radius: 22px; }
+      .ios-large-title { font-size: 28px !important; }
+      .ios-circle-btn { min-width: 38px; min-height: 38px; width: 38px; height: 38px; }
+      .ios-metric-pill input { width: 40px; font-size: 14.5px; }
+      .step-mini-btn { min-width: 38px; min-height: 38px; width: 38px; height: 38px; font-size: 16px; }
     }
 
     #interactiveBgCanvas {
@@ -352,74 +430,29 @@
     /* =========================================================================
        LARGE APPLE BUTTONS & PILLS (TOUCH-FRIENDLY)
        ========================================================================= */
-    .btn-ios-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 50px;
-      padding: 13px 22px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--sys-red), #FF6B5B);
-      color: #FFFFFF;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      text-decoration: none;
-      box-shadow: 0 6px 18px rgba(255, 69, 58, 0.28);
-    }
-    .btn-ios-primary:hover { opacity: 0.94; }
-
-    .btn-ios-blue {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 50px;
-      padding: 13px 22px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--sys-blue), #38BDF8);
-      color: #FFFFFF;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      text-decoration: none;
-      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.26);
-    }
-
+    .btn-ios-primary,
+    .btn-ios-blue,
     .btn-ios-green {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 50px;
-      padding: 13px 22px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--sys-green), #10B981);
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-alt));
       color: #FFFFFF;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       letter-spacing: -0.01em;
       text-decoration: none;
-      box-shadow: 0 6px 18px rgba(48, 209, 88, 0.26);
+      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.24);
     }
+    .btn-ios-primary:hover,
+    .btn-ios-blue:hover,
+    .btn-ios-green:hover { opacity: 0.94; }
 
-    .btn-ios-tinted {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 48px;
-      padding: 11px 18px;
-      border-radius: 15px;
-      background-color: var(--sys-red-soft);
-      color: var(--sys-red);
-      border: 1px solid rgba(255, 69, 58, 0.22);
-      font-size: 15px;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
+    .btn-ios-tinted,
     .btn-ios-fill,
     .btn-ios-blue-soft,
     .btn-ios-green-soft,
@@ -431,50 +464,37 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 48px;
-      padding: 11px 18px;
-      border-radius: 15px;
-      font-size: 15px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 14.5px;
       font-weight: 700;
       text-decoration: none;
+    }
+
+    .btn-ios-tinted,
+    .btn-ios-blue-soft,
+    .btn-ios-green-soft,
+    .btn-ios-indigo-soft,
+    .btn-ios-teal-soft,
+    .btn-ios-orange-soft {
+      background-color: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid rgba(10, 132, 255, 0.20);
     }
 
     .btn-ios-fill {
       background-color: var(--bg-fill);
       color: var(--label-primary);
       font-weight: 600;
+      border: 1px solid var(--subcard-border);
     }
     .btn-ios-fill:hover { background-color: var(--bg-fill-strong); }
 
-    .btn-ios-blue-soft {
-      background-color: var(--sys-blue-soft);
-      color: var(--sys-blue);
-      border: 1px solid rgba(10, 132, 255, 0.24);
-    }
-    .btn-ios-green-soft {
-      background-color: var(--sys-green-soft);
-      color: var(--sys-green);
-      border: 1px solid rgba(48, 209, 88, 0.25);
-    }
-    .btn-ios-indigo-soft {
-      background-color: var(--sys-indigo-soft);
-      color: var(--sys-indigo);
-      border: 1px solid rgba(94, 92, 230, 0.26);
-    }
-    .btn-ios-teal-soft {
-      background-color: var(--sys-teal-soft);
-      color: var(--sys-teal);
-      border: 1px solid rgba(56, 189, 248, 0.26);
-    }
-    .btn-ios-orange-soft {
-      background-color: var(--sys-orange-soft);
-      color: var(--sys-orange);
-      border: 1px solid rgba(255, 159, 10, 0.26);
-    }
     .btn-ios-red-soft {
       background-color: var(--sys-red-soft);
       color: var(--sys-red);
-      border: 1px solid rgba(255, 69, 58, 0.24);
+      border: 1px solid rgba(255, 69, 58, 0.22);
     }
 
     /* =========================================================================
@@ -651,88 +671,154 @@
     }
 
     /* =========================================================================
-       IOS SEGMENTED CONTROL
+       BOTTOM NAVIGATION BAR + STATIONARY REST TIMER STRIP ABOVE TABS
        ========================================================================= */
-    .ios-segmented {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      padding: 6px;
-      border-radius: 20px;
-      background-color: var(--bg-grouped);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid var(--glass-border);
-      margin-bottom: 20px;
+    .bottom-chrome-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      pointer-events: none;
     }
 
-    .ios-seg-tab {
-      min-height: 48px;
-      padding: 0 6px;
-      border-radius: 15px;
+    .bottom-chrome-inner {
+      background-color: var(--bg-elevated);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-top: 1px solid var(--glass-border);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.14);
+      padding-bottom: env(safe-area-inset-bottom);
+      pointer-events: auto;
+    }
+
+    @media (min-width: 1024px) {
+      .bottom-chrome-dock {
+        padding: 0 24px 14px;
+      }
+      .bottom-chrome-inner {
+        max-width: 660px;
+        margin: 0 auto;
+        border-radius: 22px;
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-sheet);
+        padding-bottom: 0;
+        overflow: hidden;
+      }
+    }
+
+    .rest-dock-strip {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--separator);
+    }
+
+    body:not([data-active-tab="workout"]) .rest-dock-strip {
+      display: none !important;
+    }
+
+    .rest-dock-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rest-dock-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--brand-soft);
+      color: var(--brand);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--label-secondary);
-      white-space: nowrap;
-      transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .rest-dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .rest-dock-actions .rest-preset-btn,
+    .rest-dock-actions .rest-toggle-btn,
+    .rest-dock-actions .rest-reset-btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 13px;
+      border-radius: 11px;
+    }
+
+    .rest-dock-actions .rest-reset-btn {
+      min-width: 36px;
+      padding: 6px 9px;
     }
 
     @media (max-width: 440px) {
-      .ios-segmented { gap: 4px; padding: 5px; }
-      .ios-seg-tab { font-size: 12.5px; padding: 0 4px; gap: 4px; min-height: 44px; }
-      .ios-streak-badge { font-size: 10.5px; padding: 2px 6px; }
+      .rest-dock-strip { padding: 7px 12px; gap: 6px; }
+      .rest-dock-icon { display: none; }
+      .rest-dock-actions { gap: 4px; }
+      .rest-dock-actions .rest-preset-btn { padding: 5px 8px; font-size: 12px; min-height: 34px; }
+      .rest-dock-actions .rest-toggle-btn { padding: 5px 11px; font-size: 12.5px; min-height: 34px; }
+      .rest-dock-actions .rest-reset-btn { min-width: 34px; min-height: 34px; padding: 5px 7px; }
     }
 
-    .ios-seg-tab.active {
-      background-color: var(--bg-elevated);
-      color: var(--label-primary);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    .bottom-tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 6px 12px;
+      max-width: 660px;
+      margin: 0 auto;
     }
 
-    html.dark #navWorkoutTab.active,
-    #navWorkoutTab.active {
-      background-color: var(--sys-red);
-      color: #FFFFFF;
-      box-shadow: 0 6px 20px rgba(255, 69, 58, 0.36);
+    .bottom-tab-btn {
+      min-height: 50px;
+      padding: 5px 4px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--label-secondary);
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
     }
 
-    html.dark #navCalendarTab.active,
-    #navCalendarTab.active {
-      background-color: var(--sys-blue);
-      color: #FFFFFF;
-      box-shadow: 0 6px 20px rgba(10, 132, 255, 0.36);
+    .bottom-tab-btn.active {
+      background-color: var(--brand-soft);
+      color: var(--brand);
     }
 
-    html.dark #navDietTab.active,
-    #navDietTab.active {
-      background-color: var(--sys-green);
-      color: #FFFFFF;
-      box-shadow: 0 6px 20px rgba(48, 209, 88, 0.34);
+    .bottom-tab-icon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    html.dark #navSleepTab.active,
-    #navSleepTab.active {
-      background-color: var(--sys-indigo);
-      color: #FFFFFF;
-      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.36);
-    }
-
-    .ios-seg-tab.active .ios-streak-badge {
-      background-color: rgba(255, 255, 255, 0.24);
-      color: #FFFFFF;
-    }
-
-    .ios-streak-badge {
-      padding: 3px 8px;
+    .tab-streak-badge {
+      position: absolute;
+      top: -5px;
+      right: -16px;
+      padding: 1px 5px;
       border-radius: 999px;
-      background-color: var(--sys-orange-soft);
-      color: var(--sys-orange);
-      font-size: 12px;
+      background-color: var(--brand);
+      color: #FFFFFF;
+      font-size: 9.5px;
       font-weight: 800;
+      line-height: 1.25;
+      border: 1.5px solid var(--bg-elevated);
     }
 
     /* =========================================================================
@@ -837,27 +923,23 @@
     }
 
     .ios-day-pill.is-today:not(.active) {
-      border-color: rgba(255, 69, 58, 0.55);
+      border-color: var(--brand);
       color: var(--label-primary);
     }
 
-    .ios-day-pill.active {
-      background-color: var(--sys-red);
+    .ios-day-pill.active,
+    #dietViewContainer .ios-day-pill.active {
+      background-color: var(--brand);
       border-color: transparent;
       color: #FFFFFF;
-      box-shadow: 0 6px 18px rgba(255, 69, 58, 0.36);
-    }
-
-    #dietViewContainer .ios-day-pill.active {
-      background-color: var(--sys-green);
-      box-shadow: 0 6px 18px rgba(48, 209, 88, 0.34);
+      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.28);
     }
 
     .today-dot {
       width: 6px;
       height: 6px;
       border-radius: 999px;
-      background-color: var(--sys-red);
+      background-color: var(--brand);
       display: inline-block;
     }
 
@@ -954,8 +1036,8 @@
       align-items: center;
       padding: 5px 12px;
       border-radius: 999px;
-      background-color: var(--sys-red-soft);
-      color: var(--sys-red);
+      background-color: var(--brand-soft);
+      color: var(--brand);
       font-size: 13px;
       font-weight: 700;
     }
@@ -980,8 +1062,8 @@
     }
 
     .ios-set-row.completed {
-      background-color: var(--sys-green-soft);
-      border-color: rgba(22, 163, 74, 0.24);
+      background-color: var(--brand-soft);
+      border-color: rgba(10, 132, 255, 0.26);
     }
 
     .ios-stepper-group {
@@ -1093,12 +1175,12 @@
     }
 
     .cal-day-btn.empty { background: transparent; border-color: transparent; pointer-events: none; }
-    .cal-day-btn.today { outline: 2px solid var(--sys-red); }
-    .cal-day-btn.selected { box-shadow: 0 0 0 2.5px var(--sys-blue); }
+    .cal-day-btn.today { outline: 2px solid var(--brand); }
+    .cal-day-btn.selected { box-shadow: 0 0 0 2.5px var(--brand); }
 
-    .cal-day-btn.attended { background-color: var(--sys-green-soft); color: var(--sys-green); }
-    .cal-day-btn.rest { background-color: var(--sys-teal-soft); color: var(--sys-teal); }
-    .cal-day-btn.busy { background-color: var(--sys-indigo-soft); color: var(--sys-indigo); }
+    .cal-day-btn.attended { background-color: var(--brand-soft); color: var(--brand); }
+    .cal-day-btn.rest { background-color: var(--brand-alt-soft); color: var(--brand-alt); }
+    .cal-day-btn.busy { background-color: var(--bg-fill-strong); color: var(--label-primary); }
     .cal-day-btn.missed { background-color: var(--sys-orange-soft); color: var(--sys-orange); }
 
     .sleep-bar-track {
@@ -1265,7 +1347,7 @@
     }
 
     .ios-chip.active-busy {
-      background-color: var(--sys-indigo);
+      background-color: #64748B;
       color: #FFFFFF;
     }
 
@@ -1276,63 +1358,26 @@
       pointer-events: auto;
     }
 
-    /* =========================================================================
-       FLOATING APPLE DYNAMIC-ISLAND REST TIMER DOCK
-       ========================================================================= */
-    .ios-dock-wrap {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 35;
-      padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
-      pointer-events: none;
-    }
-
-    .ios-dock-bar {
-      position: relative;
-      overflow: hidden;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 12px 18px;
-      border-radius: 26px;
-      background-color: var(--bg-elevated);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      box-shadow: var(--shadow-sheet);
-      border: 1px solid var(--glass-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      pointer-events: auto;
-      flex-wrap: wrap;
-      transition: border-color 0.2s ease;
-    }
-
-    .ios-dock-bar.running {
-      border-color: rgba(10, 132, 255, 0.55);
-    }
-
     .rest-progress-track {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 3px;
+      height: 2.5px;
       background: transparent;
     }
 
     .rest-progress-fill {
       height: 100%;
       width: 0%;
-      background-color: var(--sys-blue);
+      background-color: var(--brand);
       transition: width 0.25s linear;
     }
 
     .rest-preset-btn.active {
-      background-color: var(--sys-blue-soft);
-      color: var(--sys-blue);
+      background-color: var(--brand-soft);
+      color: var(--brand);
+      border-color: rgba(10, 132, 255, 0.24);
     }
 
     /* =========================================================================
@@ -1520,7 +1565,7 @@
     .wallet-pass-card {
       border-radius: 22px;
       padding: 20px;
-      background-color: var(--sys-indigo);
+      background: linear-gradient(135deg, var(--brand), var(--brand-alt));
       color: #FFFFFF;
       margin-bottom: 18px;
     }
@@ -1528,7 +1573,7 @@
     .ios-toast {
       position: fixed;
       top: auto;
-      bottom: calc(96px + env(safe-area-inset-bottom));
+      bottom: calc(92px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translate3d(-50%, 10px, 0) scale(0.96);
       z-index: 10050;
@@ -1654,14 +1699,14 @@
     }
 
     .heatmap-cell.rest {
-      background-color: var(--sys-teal);
-      opacity: 0.78;
+      background-color: var(--brand-alt);
+      opacity: 0.60;
       border-color: transparent;
     }
 
     .heatmap-cell.busy {
-      background-color: var(--sys-indigo);
-      opacity: 0.78;
+      background-color: #64748B;
+      opacity: 0.72;
       border-color: transparent;
     }
 
@@ -1806,8 +1851,8 @@
     html.theme-morphing .ios-card,
     html.theme-morphing .ios-subcard,
     html.theme-morphing .ios-stat-tile,
-    html.theme-morphing .ios-dock-bar,
-    html.theme-morphing .ios-segmented,
+    html.theme-morphing .bottom-chrome-inner,
+    html.theme-morphing .bottom-tab-btn,
     html.theme-morphing .ios-circle-btn,
     html.theme-morphing .ios-input,
     html.theme-morphing .ios-day-pill,
@@ -1927,10 +1972,19 @@
       to { transform: rotate(360deg); }
     }
 
-    @media (max-width: 600px) {
-      .ios-toast,
-      .ios-banner {
-        bottom: calc(134px + env(safe-area-inset-bottom));
+    body[data-active-tab="workout"] .ios-toast,
+    body[data-active-tab="workout"] .ios-banner {
+      bottom: calc(146px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 1024px) {
+      body[data-active-tab="workout"] .ios-toast,
+      body[data-active-tab="workout"] .ios-banner {
+        bottom: 158px;
+      }
+      body:not([data-active-tab="workout"]) .ios-toast,
+      body:not([data-active-tab="workout"]) .ios-banner {
+        bottom: 102px;
       }
     }
 
@@ -2005,7 +2059,6 @@
         <div class="skel-bar" style="width:112px; height:44px; border-radius:999px;"></div>
       </div>
     </div>
-    <div class="skel-bar" style="width:100%; height:58px; border-radius:20px; margin-bottom:20px;"></div>
     <div class="skel-card" style="display:flex; justify-content:space-between; align-items:center;">
       <div style="display:flex; align-items:center; gap:14px;">
         <div class="skel-bar" style="width:54px; height:54px; border-radius:999px;"></div>
@@ -2077,39 +2130,23 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" id="headerTimerJumpBtn" class="ios-badge hidden num-rounded" onclick="switchMainView('workout')" style="cursor:pointer; border:1px solid rgba(10,132,255,0.28); padding:6px 11px;">⏱ 01:30</button>
           <button type="button" id="pointsCircleBtn" onclick="openModal('pointsModal')" aria-label="Points &amp; Rank" title="Points &amp; Rank" style="position:relative; width:44px; height:44px; border-radius:999px; background-color:var(--bg-grouped); backdrop-filter:blur(20px) saturate(170%); -webkit-backdrop-filter:blur(20px) saturate(170%); border:1px solid var(--glass-border); box-shadow:var(--shadow-ios); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
             <svg width="44" height="44" viewBox="0 0 44 44" style="position:absolute; inset:0; transform:rotate(-90deg); pointer-events:none;">
               <circle cx="22" cy="22" r="19" fill="none" stroke="var(--bg-fill-strong)" stroke-width="2.6"></circle>
-              <circle id="pointsCircleRing" cx="22" cy="22" r="19" fill="none" stroke="var(--sys-orange)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" style="transition:stroke-dashoffset 0.35s ease, stroke 0.25s ease;"></circle>
+              <circle id="pointsCircleRing" cx="22" cy="22" r="19" fill="none" stroke="var(--brand)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" style="transition:stroke-dashoffset 0.35s ease, stroke 0.25s ease;"></circle>
             </svg>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--sys-orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="pointsCircleIcon" style="position:relative; z-index:1;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-            <span id="pointsLevelDotBadge" class="num-rounded" style="position:absolute; bottom:-3px; right:-3px; min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:var(--sys-orange); color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid var(--bg-base); z-index:2;">1</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="pointsCircleIcon" style="position:relative; z-index:1;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span id="pointsLevelDotBadge" class="num-rounded" style="position:absolute; bottom:-3px; right:-3px; min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:var(--brand); color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid var(--bg-base); z-index:2;">1</span>
           </button>
 
           <button type="button" class="ios-wallet-pill" onclick="openMembershipModal()">
-            <span style="width:10px; height:10px; border-radius:999px; background:var(--sys-indigo);"></span>
+            <span style="width:9px; height:9px; border-radius:999px; background:var(--brand);"></span>
             <span id="headerGymPillText">Gym Pass</span>
           </button>
         </div>
       </div>
     </header>
-
-    <!-- IOS LARGE SEGMENTED NAVIGATION -->
-    <nav class="ios-segmented" aria-label="Main Navigation">
-      <button type="button" id="navWorkoutTab" class="ios-seg-tab active" onclick="switchMainView('workout')">
-        <span>Summary</span>
-      </button>
-      <button type="button" id="navCalendarTab" class="ios-seg-tab" onclick="switchMainView('calendar')">
-        <span>Calendar</span>
-        <span id="headerStreakPill" class="ios-streak-badge num-rounded">0d</span>
-      </button>
-      <button type="button" id="navSleepTab" class="ios-seg-tab" onclick="switchMainView('sleep')">
-        <span>Sleep</span>
-      </button>
-      <button type="button" id="navDietTab" class="ios-seg-tab" onclick="switchMainView('diet')">
-        <span>Nutrition</span>
-      </button>
-    </nav>
 
     <!-- LIVE CLOCK & CHECK-IN CARD -->
     <section class="ios-card ios-time-widget">
@@ -2143,84 +2180,90 @@
          VIEW 1: WORKOUT SUMMARY & LARGE SET TRACKER
          =================================================================== -->
     <div id="workoutViewContainer">
-      <div class="ios-section-header">
-        <h2 class="ios-section-title">Weekly Split</h2>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <button type="button" class="btn-ios-indigo-soft" onclick="openPersonalPlannerModal()">Smart Planner</button>
-          <button type="button" class="btn-ios-blue-soft" onclick="openModal('manageDaysModal')">Edit Days</button>
-        </div>
-      </div>
-
-      <div id="recoveryDeloadBanner" class="ios-card hidden" style="padding:14px 18px; margin-bottom:16px; border-color:rgba(255, 159, 10, 0.45); background:var(--sys-orange-soft);">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <div style="font-size:13.5px; font-weight:700; color:var(--sys-orange);" id="recoveryDeloadText">Recovery Note: Consider lighter weights today.</div>
-          <button type="button" class="btn-ios-fill" style="min-height:36px; padding:4px 12px; font-size:12px;" onclick="dismissDeloadBanner()">Dismiss</button>
-        </div>
-      </div>
-
-      <div id="dayTabsContainer" class="ios-day-scroller"></div>
-
-      <!-- Apple Fitness Dual Activity Rings Card -->
-      <section class="ios-card fitness-ring-hero">
-        <div class="dual-ring-box">
-          <svg class="dual-ring-svg" viewBox="0 0 140 140">
-            <circle cx="70" cy="70" r="56" fill="none" stroke="var(--sys-red-soft)" stroke-width="14"></circle>
-            <circle id="outerSetsRing" cx="70" cy="70" r="56" fill="none" stroke="var(--sys-red)" stroke-width="14" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86" style="transition:stroke-dashoffset 0.35s ease;"></circle>
-            <circle cx="70" cy="70" r="38" fill="none" stroke="var(--sys-green-soft)" stroke-width="14"></circle>
-            <circle id="innerExRing" cx="70" cy="70" r="38" fill="none" stroke="var(--sys-green)" stroke-width="14" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" style="transition:stroke-dashoffset 0.35s ease;"></circle>
-          </svg>
-        </div>
-
-        <div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span id="activeDayBadge" class="ios-badge">Day 01</span>
-              <span id="activeDayDate" style="font-size:13px; font-weight:700; color:var(--label-secondary);">Today</span>
-            </div>
+      <div class="workout-form-grid">
+        <div class="workout-left-col">
+          <div class="ios-section-header">
+            <h2 class="ios-section-title">Weekly Split</h2>
             <div style="display:flex; align-items:center; gap:6px;">
-              <button type="button" id="jumpTodayWorkoutBtn" class="btn-ios-tinted hidden" style="min-height:38px; padding:6px 12px; font-size:13px;" onclick="jumpToTodayWorkoutDay()">Today</button>
-              <button type="button" class="btn-ios-orange-soft" style="min-height:38px; padding:6px 14px; font-size:13px;" onclick="confirmResetDay()">Reset Day</button>
-            </div>
-          </div>
-          <h3 id="activeDayTitle" style="margin:10px 0 14px; font-size:21px; font-weight:800; letter-spacing:-0.02em;">
-            Upper A — Push &amp; Lats
-          </h3>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-            <div class="ios-subcard">
-              <div style="font-size:13px; font-weight:700; color:var(--sys-red);">Sets Completed</div>
-              <div class="num-rounded" style="font-size:26px; font-weight:800; margin-top:2px;">
-                <span id="setsDoneCount">0</span><span style="font-size:17px; color:var(--label-secondary);"> / <span id="setsTotalCount">0</span></span>
-              </div>
-            </div>
-            <div class="ios-subcard">
-              <div style="font-size:13px; font-weight:700; color:var(--sys-green);">Exercises Done</div>
-              <div class="num-rounded" style="font-size:26px; font-weight:800; margin-top:2px;">
-                <span id="exDoneCount">0</span><span style="font-size:17px; color:var(--label-secondary);"> / <span id="exTotalCount">0</span></span>
-              </div>
+              <button type="button" class="btn-ios-blue-soft" style="min-height:36px; padding:6px 11px; font-size:13px;" onclick="openPersonalPlannerModal()">Smart Planner</button>
+              <button type="button" class="btn-ios-fill" style="min-height:36px; padding:6px 11px; font-size:13px;" onclick="openModal('manageDaysModal')">Edit Days</button>
             </div>
           </div>
 
-          <div id="workoutCalendarSyncBar" style="margin-top:12px; padding:10px 14px; border-radius:16px; background:var(--bg-fill); border:1px solid var(--separator); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-            <button type="button" id="workoutCalendarLinkBtn" onclick="openCalendarForActiveWorkoutDay()" style="display:flex; align-items:center; gap:8px; text-align:left; min-width:145px; flex:1 1 auto;" title="View linked date in Calendar">
-              <span id="workoutCalendarDot" style="width:9px; height:9px; border-radius:999px; background:var(--label-tertiary); flex-shrink:0;"></span>
-              <span id="workoutCalendarStatusText" style="font-size:13px; font-weight:700; color:var(--label-secondary); overflow:hidden; text-overflow:ellipsis;">Calendar: Not Checked In • View ↗</span>
-            </button>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex-shrink:0;">
-              <button type="button" id="workoutCheckInBtn" class="btn-ios-green" style="min-height:36px; padding:6px 12px; font-size:13px;" onclick="handleWorkoutDayCheckInClick()">Check In</button>
-              <button type="button" id="workoutCheckOutBtn" class="btn-ios-orange-soft" style="min-height:36px; padding:6px 12px; font-size:13px;" onclick="handleWorkoutDayCheckOutClick()">Check Out</button>
-              <button type="button" id="workoutScheduleBusyBtn" class="btn-ios-indigo-soft hidden" style="min-height:36px; padding:6px 12px; font-size:13px;" onclick="toggleWorkoutDayBusy()">Mark Busy</button>
+          <div id="recoveryDeloadBanner" class="ios-card hidden" style="padding:14px 18px; margin-bottom:16px; border-color:rgba(245, 158, 11, 0.35); background:var(--sys-orange-soft);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <div style="font-size:13.5px; font-weight:700; color:var(--sys-orange);" id="recoveryDeloadText">Recovery Note: Consider lighter weights today.</div>
+              <button type="button" class="btn-ios-fill" style="min-height:36px; padding:4px 12px; font-size:12px;" onclick="dismissDeloadBanner()">Dismiss</button>
             </div>
           </div>
+
+          <div id="dayTabsContainer" class="ios-day-scroller"></div>
+
+          <!-- Apple Fitness Dual Activity Rings Card -->
+          <section class="ios-card fitness-ring-hero">
+            <div class="dual-ring-box">
+              <svg class="dual-ring-svg" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="56" fill="none" stroke="var(--brand-soft)" stroke-width="14"></circle>
+                <circle id="outerSetsRing" cx="70" cy="70" r="56" fill="none" stroke="var(--brand)" stroke-width="14" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86" style="transition:stroke-dashoffset 0.35s ease;"></circle>
+                <circle cx="70" cy="70" r="38" fill="none" stroke="var(--brand-alt-soft)" stroke-width="14"></circle>
+                <circle id="innerExRing" cx="70" cy="70" r="38" fill="none" stroke="var(--brand-alt)" stroke-width="14" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" style="transition:stroke-dashoffset 0.35s ease;"></circle>
+              </svg>
+            </div>
+
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span id="activeDayBadge" class="ios-badge">Day 01</span>
+                  <span id="activeDayDate" style="font-size:13px; font-weight:700; color:var(--label-secondary);">Today</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <button type="button" id="jumpTodayWorkoutBtn" class="btn-ios-tinted hidden" style="min-height:38px; padding:6px 12px; font-size:13px;" onclick="jumpToTodayWorkoutDay()">Today</button>
+                  <button type="button" class="btn-ios-fill" style="min-height:38px; padding:6px 14px; font-size:13px;" onclick="confirmResetDay()">Reset Day</button>
+                </div>
+              </div>
+              <h3 id="activeDayTitle" style="margin:10px 0 14px; font-size:21px; font-weight:800; letter-spacing:-0.02em;">
+                Upper A — Push &amp; Lats
+              </h3>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="ios-subcard">
+                  <div style="font-size:12.5px; font-weight:700; color:var(--brand);">Sets Completed</div>
+                  <div class="num-rounded" style="font-size:26px; font-weight:800; margin-top:2px;">
+                    <span id="setsDoneCount">0</span><span style="font-size:17px; color:var(--label-secondary);"> / <span id="setsTotalCount">0</span></span>
+                  </div>
+                </div>
+                <div class="ios-subcard">
+                  <div style="font-size:12.5px; font-weight:700; color:var(--brand-alt);">Exercises Done</div>
+                  <div class="num-rounded" style="font-size:26px; font-weight:800; margin-top:2px;">
+                    <span id="exDoneCount">0</span><span style="font-size:17px; color:var(--label-secondary);"> / <span id="exTotalCount">0</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="workoutCalendarSyncBar" style="margin-top:12px; padding:10px 14px; border-radius:16px; background:var(--bg-fill); border:1px solid var(--separator); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <button type="button" id="workoutCalendarLinkBtn" onclick="openCalendarForActiveWorkoutDay()" style="display:flex; align-items:center; gap:8px; text-align:left; min-width:145px; flex:1 1 auto;" title="View linked date in Calendar">
+                  <span id="workoutCalendarDot" style="width:9px; height:9px; border-radius:999px; background:var(--label-tertiary); flex-shrink:0;"></span>
+                  <span id="workoutCalendarStatusText" style="font-size:13px; font-weight:700; color:var(--label-secondary); overflow:hidden; text-overflow:ellipsis;">Calendar: Not Checked In • View ↗</span>
+                </button>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex-shrink:0;">
+                  <button type="button" id="workoutCheckInBtn" class="btn-ios-primary" style="min-height:36px; padding:6px 12px; font-size:13px;" onclick="handleWorkoutDayCheckInClick()">Check In</button>
+                  <button type="button" id="workoutCheckOutBtn" class="btn-ios-blue-soft" style="min-height:36px; padding:6px 12px; font-size:13px;" onclick="handleWorkoutDayCheckOutClick()">Check Out</button>
+                  <button type="button" id="workoutScheduleBusyBtn" class="btn-ios-fill hidden" style="min-height:36px; padding:6px 12px; font-size:13px;" onclick="toggleWorkoutDayBusy()">Mark Busy</button>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
 
-      <div class="ios-section-header" style="margin-bottom:14px;">
-        <h2 class="ios-section-title">Exercises</h2>
-        <button type="button" class="btn-ios-primary" onclick="openExerciseModal()">+ Add Exercise</button>
+        <div class="workout-right-col">
+          <div class="ios-section-header" style="margin-bottom:14px;">
+            <h2 class="ios-section-title">Exercises</h2>
+            <button type="button" class="btn-ios-primary" onclick="openExerciseModal()">+ Add Exercise</button>
+          </div>
+
+          <main id="exercisesContainer" class="ios-stack"></main>
+        </div>
       </div>
-
-      <main id="exercisesContainer" class="ios-stack"></main>
     </div>
 
     <!-- ===================================================================
@@ -2229,24 +2272,25 @@
     <div id="calendarViewContainer" class="hidden">
       <section class="ios-stats-2x2">
         <div class="ios-stat-tile">
-          <div style="font-size:14px; font-weight:700; color:var(--sys-orange);">Current Streak</div>
+          <div style="font-size:14px; font-weight:700; color:var(--brand);">Current Streak</div>
           <div class="ios-stat-big"><span id="statCurrentStreak">0</span> <span style="font-size:16px; color:var(--label-secondary); font-weight:600;">days</span></div>
         </div>
         <div class="ios-stat-tile">
-          <div style="font-size:14px; font-weight:700; color:var(--sys-indigo);">Best Streak</div>
+          <div style="font-size:14px; font-weight:700; color:var(--brand-alt);">Best Streak</div>
           <div class="ios-stat-big"><span id="statBestStreak">0</span> <span style="font-size:16px; color:var(--label-secondary); font-weight:600;">days</span></div>
         </div>
         <div class="ios-stat-tile">
-          <div id="statMonthLabel" style="font-size:14px; font-weight:700; color:var(--sys-green);">This Month</div>
+          <div id="statMonthLabel" style="font-size:14px; font-weight:700; color:var(--brand);">This Month</div>
           <div class="ios-stat-big"><span id="statMonthCount">0</span> <span style="font-size:16px; color:var(--label-secondary); font-weight:600;">workouts</span></div>
         </div>
         <div class="ios-stat-tile">
-          <div style="font-size:14px; font-weight:700; color:var(--sys-teal);">Rest Days</div>
+          <div style="font-size:14px; font-weight:700; color:var(--label-secondary);">Rest Days</div>
           <div class="ios-stat-big"><span id="statRestCount">0</span> <span style="font-size:16px; color:var(--label-secondary); font-weight:600;">logged</span></div>
         </div>
       </section>
 
-      <section class="ios-card" style="margin-bottom:20px;">
+      <div class="calendar-form-grid">
+      <section class="ios-card" style="margin-bottom:0;">
         <div class="ios-section-header" style="margin-bottom:16px;">
           <div>
             <div id="calendarEyebrowGym" style="font-size:12px; font-weight:700; color:var(--sys-blue); text-transform:uppercase;">Attendance Calendar</div>
@@ -2268,9 +2312,9 @@
 
         <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--separator); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
           <div style="display:flex; align-items:center; gap:14px; font-size:13px; font-weight:600; color:var(--label-secondary); flex-wrap:wrap;" aria-label="Calendar Status Legend">
-            <span style="display:inline-flex; align-items:center; gap:6px;"><span aria-hidden="true" style="width:18px; height:18px; border-radius:999px; background:var(--sys-green-soft); color:var(--sys-green); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:900;">✓</span> Worked Out</span>
-            <span style="display:inline-flex; align-items:center; gap:6px;"><span aria-hidden="true" style="width:18px; height:18px; border-radius:999px; background:var(--sys-teal-soft); color:var(--sys-teal); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:900;">◐</span> Rest Day</span>
-            <span style="display:inline-flex; align-items:center; gap:6px;"><span aria-hidden="true" style="width:18px; height:18px; border-radius:999px; background:var(--sys-indigo-soft); color:var(--sys-indigo); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:900;">▪</span> Busy / Work</span>
+            <span style="display:inline-flex; align-items:center; gap:6px;"><span aria-hidden="true" style="width:18px; height:18px; border-radius:999px; background:var(--brand-soft); color:var(--brand); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:900;">✓</span> Worked Out</span>
+            <span style="display:inline-flex; align-items:center; gap:6px;"><span aria-hidden="true" style="width:18px; height:18px; border-radius:999px; background:var(--brand-alt-soft); color:var(--brand-alt); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:900;">◐</span> Rest Day</span>
+            <span style="display:inline-flex; align-items:center; gap:6px;"><span aria-hidden="true" style="width:18px; height:18px; border-radius:999px; background:var(--bg-fill-strong); color:var(--label-primary); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:900;">▪</span> Busy / Work</span>
             <span style="display:inline-flex; align-items:center; gap:6px;"><span aria-hidden="true" style="width:18px; height:18px; border-radius:999px; background:var(--sys-orange-soft); color:var(--sys-orange); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:900;">!</span> Missed</span>
           </div>
 
@@ -2387,6 +2431,7 @@
           No activity logged on this date yet. Tap a status above to record it.
         </div>
       </section>
+      </div>
 
       <!-- Calendar Insights: Consistency Heatmap & Analytics (Matches App Cards) -->
       <section class="ios-card" style="margin-top:20px;">
@@ -2409,9 +2454,9 @@
             </div>
             <div id="calendarHeatmapGrid" class="heatmap-grid" aria-label="91-day consistency heatmap"></div>
             <div class="heatmap-legend-row">
-              <span style="display:inline-flex; align-items:center; gap:5px;"><span class="heatmap-legend-swatch" style="background:var(--sys-green);"></span>Worked Out</span>
-              <span style="display:inline-flex; align-items:center; gap:5px;"><span class="heatmap-legend-swatch" style="background:var(--sys-teal);"></span>Rest</span>
-              <span style="display:inline-flex; align-items:center; gap:5px;"><span class="heatmap-legend-swatch" style="background:var(--sys-indigo);"></span>Busy</span>
+              <span style="display:inline-flex; align-items:center; gap:5px;"><span class="heatmap-legend-swatch" style="background:var(--brand);"></span>Worked Out</span>
+              <span style="display:inline-flex; align-items:center; gap:5px;"><span class="heatmap-legend-swatch" style="background:var(--brand-alt); opacity:0.65;"></span>Rest</span>
+              <span style="display:inline-flex; align-items:center; gap:5px;"><span class="heatmap-legend-swatch" style="background:#64748B;"></span>Busy</span>
               <span style="display:inline-flex; align-items:center; gap:5px;"><span class="heatmap-legend-swatch" style="background:var(--sys-orange);"></span>Missed</span>
             </div>
           </div>
@@ -2428,6 +2473,8 @@
          VIEW 2B: DEDICATED APPLE HEALTH SLEEP TRACKER (SLEPT & WAKE TIME)
          =================================================================== -->
     <div id="sleepViewContainer" class="hidden">
+      <div class="sleep-form-grid">
+      <div>
       <div class="ios-section-header">
         <h2 class="ios-section-title">Sleep &amp; Recovery</h2>
         <button type="button" class="btn-ios-red-soft" style="min-height:38px; padding:6px 14px; font-size:13px;" onclick="clearTodaySleepLog()">Clear Night</button>
@@ -2495,16 +2542,20 @@
           <span id="sleepNightLabel" style="font-size:12px; font-weight:600; color:var(--label-tertiary);">Today's Log</span>
         </div>
       </section>
+      </div>
 
+      <div>
       <div class="ios-section-header" style="margin-bottom:12px;">
         <h3 class="ios-section-title" style="font-size:19px;">Recent Sleep History</h3>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span id="sleepConsistencyBadge" class="ios-badge num-rounded" style="background:var(--sys-indigo-soft); color:var(--sys-indigo); font-size:12px;">Consistency: —</span>
-          <span id="sleepAvgLabel" class="num-rounded" style="font-size:13px; font-weight:700; color:var(--sys-indigo);"></span>
+          <span id="sleepConsistencyBadge" class="ios-badge num-rounded" style="font-size:12px;">Consistency: —</span>
+          <span id="sleepAvgLabel" class="num-rounded" style="font-size:13px; font-weight:700; color:var(--brand);"></span>
         </div>
       </div>
       <div id="sleepRecoveryAdviceCard" class="ios-subcard hidden" style="margin-bottom:14px; font-size:13.5px; font-weight:700; color:var(--sys-orange);"></div>
       <div id="sleepHistoryList" class="ios-stack" style="gap:10px;"></div>
+      </div>
+      </div>
     </div>
 
     <!-- ===================================================================
@@ -2731,29 +2782,55 @@
     </div>
   </div>
 
-  <!-- FLOATING APPLE REST TIMER DOCK -->
-  <div class="ios-dock-wrap">
-    <div id="restTimerBar" class="ios-dock-bar">
-      <div class="rest-progress-track">
-        <div id="restProgressFill" class="rest-progress-fill"></div>
-      </div>
-      <div style="display:flex; align-items:center; gap:12px;">
-        <div style="width:42px; height:42px; border-radius:14px; background:var(--sys-blue-soft); color:var(--sys-blue); display:flex; align-items:center; justify-content:center;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+  <!-- UNIFIED BOTTOM CHROME: STATIONARY REST TIMER + BOTTOM MAIN TABS BAR -->
+  <div id="bottomChromeDock" class="bottom-chrome-dock">
+    <div class="bottom-chrome-inner">
+      <!-- Stationary Rest Timer Bar (Flush Above Tabs Bar, Workout Tab Only) -->
+      <div id="restTimerBar" class="rest-dock-strip">
+        <div class="rest-progress-track">
+          <div id="restProgressFill" class="rest-progress-fill"></div>
         </div>
-        <div>
-          <div style="font-size:12px; font-weight:700; color:var(--label-secondary);">Rest Timer</div>
-          <div id="restTimerDisplay" class="num-rounded" style="font-size:22px; font-weight:800;">01:30</div>
+        <div class="rest-dock-left">
+          <div class="rest-dock-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+          </div>
+          <div>
+            <div style="font-size:10.5px; font-weight:700; color:var(--label-tertiary); text-transform:uppercase; letter-spacing:0.04em;">Rest Timer</div>
+            <div id="restTimerDisplay" class="num-rounded" style="font-size:18px; font-weight:800; line-height:1.1;">01:30</div>
+          </div>
+        </div>
+
+        <div class="rest-dock-actions">
+          <button type="button" class="btn-ios-fill rest-preset-btn" data-sec="60" onclick="startRestTimer(60)">60s</button>
+          <button type="button" class="btn-ios-fill rest-preset-btn active" data-sec="90" onclick="startRestTimer(90)">90s</button>
+          <button type="button" class="btn-ios-fill rest-preset-btn" data-sec="120" onclick="startRestTimer(120)">120s</button>
+          <button type="button" id="restToggleBtn" class="btn-ios-blue rest-toggle-btn" onclick="toggleRestTimer()">Start</button>
+          <button type="button" class="btn-ios-fill rest-reset-btn" onclick="resetRestTimer()" title="Reset Rest Timer" aria-label="Reset Rest Timer">↺</button>
         </div>
       </div>
 
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-ios-fill rest-preset-btn" data-sec="60" style="min-height:42px; padding:8px 13px;" onclick="startRestTimer(60)">60s</button>
-        <button type="button" class="btn-ios-fill rest-preset-btn active" data-sec="90" style="min-height:42px; padding:8px 13px;" onclick="startRestTimer(90)">90s</button>
-        <button type="button" class="btn-ios-fill rest-preset-btn" data-sec="120" style="min-height:42px; padding:8px 13px;" onclick="startRestTimer(120)">120s</button>
-        <button type="button" id="restToggleBtn" class="btn-ios-blue" style="min-height:42px; padding:8px 16px;" onclick="toggleRestTimer()">Start</button>
-        <button type="button" class="btn-ios-fill" style="min-height:44px; min-width:44px; padding:8px 12px;" onclick="resetRestTimer()" title="Reset Rest Timer" aria-label="Reset Rest Timer">↺</button>
-      </div>
+      <!-- Bottom Main Navigation Bar -->
+      <nav id="bottomTabBar" class="bottom-tab-bar" aria-label="Main Navigation">
+        <button type="button" id="navWorkoutTab" class="bottom-tab-btn active" onclick="switchMainView('workout')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+          <span>Summary</span>
+        </button>
+        <button type="button" id="navCalendarTab" class="bottom-tab-btn" onclick="switchMainView('calendar')">
+          <span class="bottom-tab-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span id="headerStreakPill" class="tab-streak-badge num-rounded">0d</span>
+          </span>
+          <span>Calendar</span>
+        </button>
+        <button type="button" id="navSleepTab" class="bottom-tab-btn" onclick="switchMainView('sleep')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span>Sleep</span>
+        </button>
+        <button type="button" id="navDietTab" class="bottom-tab-btn" onclick="switchMainView('diet')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          <span>Nutrition</span>
+        </button>
+      </nav>
     </div>
   </div>
 
@@ -3922,7 +3999,7 @@
     let appState = {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       theme: 'dark',
-      weatherMode: 'auto',
+      weatherMode: 'none',
       activeView: 'workout',
       activeDayId: 'day-mon',
       lastOpenedDate: '',
@@ -4091,7 +4168,7 @@
       const next = {
         schemaVersion: CURRENT_SCHEMA_VERSION,
         theme: parsed.theme === 'light' ? 'light' : 'dark',
-        weatherMode: ['auto', 'snow', 'rain', 'autumn', 'summer', 'none'].includes(parsed.weatherMode) ? parsed.weatherMode : 'auto',
+        weatherMode: ['snow', 'rain', 'autumn', 'summer', 'none'].includes(parsed.weatherMode) ? parsed.weatherMode : 'none',
         activeView: ['workout', 'calendar', 'sleep', 'diet'].includes(parsed.activeView) ? parsed.activeView : 'workout',
         days: sanitizeDaysArray(parsed.days),
         lastOpenedDate: typeof parsed.lastOpenedDate === 'string' ? parsed.lastOpenedDate : '',
@@ -4150,6 +4227,10 @@
         const parsed = JSON.parse(raw);
         const migrated = migrateAppState(parsed);
         if (migrated) appState = migrated;
+        if (!safeStorageGet('ironclan_weather_off_default_v1')) {
+          appState.weatherMode = 'none';
+          safeStorageSet('ironclan_weather_off_default_v1', '1');
+        }
       } catch (e) {
         showToast('Saved storage corrupted — using defaults');
       }
@@ -4340,9 +4421,9 @@
     }
 
     function getEffectiveWeatherMode() {
-      const m = appState.weatherMode || 'auto';
+      const m = appState.weatherMode || 'none';
       if (['snow', 'rain', 'autumn', 'summer', 'none'].includes(m)) return m;
-      return getSeasonWeatherMode();
+      return 'none';
     }
 
     function updateWeatherButtonUI() {
@@ -4381,7 +4462,7 @@
     }
 
     function cycleWeatherMode() {
-      const order = ['snow', 'rain', 'autumn', 'summer', 'none'];
+      const order = ['none', 'snow', 'rain', 'autumn', 'summer'];
       const currentEffective = getEffectiveWeatherMode();
       const idx = order.indexOf(currentEffective);
       const nextMode = order[(idx + 1) % order.length];
@@ -4444,9 +4525,10 @@
       };
 
       const getDockTop = () => {
-        const dockEl = document.getElementById('restTimerBar');
-        if (!dockEl || dockEl.offsetParent === null) return height;
-        return Math.max(0, dockEl.getBoundingClientRect().top - 2);
+        const dockEl = document.querySelector('.bottom-chrome-inner') || document.getElementById('bottomChromeDock');
+        if (!dockEl) return height;
+        const r = dockEl.getBoundingClientRect();
+        return r.height > 0 ? Math.max(0, r.top - 2) : height;
       };
 
       const collectVisibleCards = () => {
@@ -5121,6 +5203,7 @@
       if (appState.activeView === 'calendar') renderCalendarView();
       if (appState.activeView === 'sleep') renderSleepBarUI();
       if (appState.activeView === 'diet') renderDietView();
+      renderRestTimerDisplay();
       if (persist) saveState();
     }
 
@@ -6869,9 +6952,16 @@
       const btn = document.getElementById('restToggleBtn');
       const bar = document.getElementById('restTimerBar');
       const fill = document.getElementById('restProgressFill');
-      if (disp) disp.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const jumpBtn = document.getElementById('headerTimerJumpBtn');
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (disp) disp.textContent = formatted;
       if (btn) btn.textContent = restTimerState.running ? 'Pause' : 'Start';
       if (bar) bar.classList.toggle('running', restTimerState.running);
+      if (jumpBtn) {
+        const showJump = restTimerState.running && appState.activeView !== 'workout';
+        jumpBtn.classList.toggle('hidden', !showJump);
+        if (showJump) jumpBtn.textContent = `⏱ ${formatted}`;
+      }
       if (fill) {
         const total = restTimerState.defaultSeconds || 90;
         const pct = restTimerState.running || restTimerState.secondsLeft < total
@@ -7007,12 +7097,12 @@
 
       if (ring) {
         ring.style.strokeDashoffset = (119.38 * (1 - prog.pct / 100)).toFixed(2);
-        ring.style.stroke = tier.color;
+        ring.style.stroke = 'var(--brand)';
       }
-      if (icon) icon.style.stroke = tier.color;
+      if (icon) icon.style.stroke = 'var(--brand)';
       if (badge) {
         badge.textContent = String(tier.level);
-        badge.style.background = tier.color;
+        badge.style.background = 'var(--brand)';
       }
       if (btn) btn.title = `Lv ${tier.level} ${tier.name} • ${prog.totalXp.toLocaleString()} XP`;
 
@@ -7105,10 +7195,10 @@
       },
       {
         view: 'workout',
-        selector: '.ios-segmented',
+        selector: '#bottomTabBar',
         title: 'Switch Between Sections',
         body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li><strong>Summary:</strong> Daily exercises, sets &amp; weights.</li><li><strong>Calendar:</strong> Gym check-ins, streaks &amp; busy workdays.</li><li><strong>Sleep:</strong> Track slept time, wake time &amp; sleep bar.</li><li><strong>Nutrition:</strong> Daily meal plans, calories &amp; swaps.</li></ul>',
-        hint: 'Tap any tab above or press Next →'
+        hint: 'Tap any tab below or press Next →'
       },
       {
         view: 'workout',
@@ -7201,7 +7291,7 @@
       document.getElementById('tourNextBtn').textContent = tourState.index === TOUR_STEPS.length - 1 ? 'Finish' : 'Next';
 
       const target = document.querySelector(step.selector);
-      if (target) {
+      if (target && !target.closest('#bottomChromeDock')) {
         const rect = target.getBoundingClientRect();
         if (rect.top < 8 || rect.bottom > window.innerHeight - 170) {
           target.scrollIntoView({ behavior: 'auto', block: 'center' });
