@@ -27,7 +27,7 @@
         document.documentElement.classList.toggle('dark', !isLight);
         document.documentElement.classList.add('app-hydrating');
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', isLight ? '#EEF2F9' : '#000000');
+        if (m) m.setAttribute('content', isLight ? '#EBF5F6' : '#000000');
       } catch (e) {}
     })();
   </script>
@@ -41,7 +41,7 @@
        APPLE HUMAN INTERFACE GUIDELINES (HIG) — LARGE & BOLD FITNESS DESIGN SYSTEM
        ========================================================================= */
     :root {
-      --bg-base: #EEF2F9;
+      --bg-base: #EBF5F6;
       --bg-elevated: rgba(255, 255, 255, 0.94);
       --bg-grouped: rgba(255, 255, 255, 0.88);
       --bg-fill: rgba(100, 116, 139, 0.10);
@@ -56,68 +56,90 @@
       --label-secondary: rgba(15, 23, 42, 0.78);
       --label-tertiary: rgba(15, 23, 42, 0.64);
 
-      /* Unified Single-Brand Palette — Pantone 2027 Aqua Splash (PANTONE 14-4812 #85CED1) */
+      /* Unified Pantone 2027 Aqua Splash Tonal Scale (#85CED1) */
+      --aqua-50: #F0FBFB;
+      --aqua-100: #D2F0F1;
+      --aqua-200: #A5DCE0;
+      --aqua-300: #85CED1;
+      --aqua-400: #4DB8BD;
+      --aqua-500: #1D999E;
+      --aqua-600: #0E8186;
+      --aqua-700: #0A5E63;
+
       --brand: #0E8186;
       --brand-soft: rgba(133, 206, 209, 0.30);
       --brand-alt: #4DB8BD;
-      --brand-alt-soft: rgba(133, 206, 209, 0.24);
+      --brand-alt-soft: rgba(77, 184, 189, 0.22);
       --brand-ink: #FFFFFF;
       --sys-red: #FF3B30;
       --sys-red-soft: rgba(255, 59, 48, 0.12);
-      --sys-blue: #0E8186;
-      --sys-blue-soft: rgba(133, 206, 209, 0.30);
+      --sys-blue: #1D999E;
+      --sys-blue-soft: rgba(29, 153, 158, 0.16);
       --sys-green: #0E8186;
-      --sys-green-soft: rgba(133, 206, 209, 0.30);
+      --sys-green-soft: rgba(14, 129, 134, 0.16);
       --sys-orange: #D97706;
       --sys-orange-soft: rgba(217, 119, 6, 0.12);
-      --sys-indigo: #0E8186;
-      --sys-indigo-soft: rgba(133, 206, 209, 0.26);
+      --sys-indigo: #0A5E63;
+      --sys-indigo-soft: rgba(10, 94, 99, 0.14);
       --sys-teal: #4DB8BD;
-      --sys-teal-soft: rgba(133, 206, 209, 0.24);
+      --sys-teal-soft: rgba(77, 184, 189, 0.22);
 
-      --shadow-ios: 0 10px 30px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
-      --shadow-sheet: 0 24px 64px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.38, 0.64, 1);
+
+      --shadow-ios: 0 10px 30px rgba(10, 94, 99, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-sheet: 0 24px 64px rgba(10, 94, 99, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
 
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
       --font-rounded: "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
     }
 
     html.dark {
+      --aqua-50: #ECFAFA;
+      --aqua-100: #CFEFF0;
+      --aqua-200: #B6E4E6;
+      --aqua-300: #85CED1;
+      --aqua-400: #5BB8BC;
+      --aqua-500: #39969B;
+      --aqua-600: #1D686D;
+      --aqua-700: #103F43;
+
       --bg-base: #000000;
-      --bg-elevated: rgba(16, 18, 20, 0.90);
-      --bg-grouped: rgba(11, 13, 14, 0.86);
-      --bg-fill: rgba(255, 255, 255, 0.06);
-      --bg-fill-strong: rgba(255, 255, 255, 0.11);
-      --glass-border: rgba(133, 206, 209, 0.16);
-      --subcard-border: rgba(255, 255, 255, 0.08);
-      --check-border: rgba(133, 206, 209, 0.42);
-      --card-specular: inset 0 1px 0 rgba(133, 206, 209, 0.10);
-      --backdrop-scrim: rgba(0, 0, 0, 0.72);
-      --separator: rgba(133, 206, 209, 0.14);
-      --label-primary: #FFFFFF;
-      --label-secondary: rgba(240, 248, 249, 0.80);
-      --label-tertiary: rgba(210, 232, 234, 0.58);
+      --bg-elevated: rgba(10, 19, 21, 0.90);
+      --bg-grouped: rgba(7, 13, 15, 0.86);
+      --bg-fill: rgba(133, 206, 209, 0.065);
+      --bg-fill-strong: rgba(133, 206, 209, 0.13);
+      --glass-border: rgba(133, 206, 209, 0.20);
+      --subcard-border: rgba(133, 206, 209, 0.12);
+      --check-border: rgba(182, 228, 230, 0.44);
+      --card-specular: inset 0 1px 0 rgba(182, 228, 230, 0.14);
+      --backdrop-scrim: rgba(0, 8, 9, 0.76);
+      --separator: rgba(133, 206, 209, 0.16);
+      --label-primary: #F2FBFB;
+      --label-secondary: rgba(210, 240, 241, 0.82);
+      --label-tertiary: rgba(182, 228, 230, 0.58);
 
       --brand: #85CED1;
-      --brand-soft: rgba(133, 206, 209, 0.16);
-      --brand-alt: #6BBEC2;
-      --brand-alt-soft: rgba(107, 190, 194, 0.14);
+      --brand-soft: rgba(133, 206, 209, 0.17);
+      --brand-alt: #5BB8BC;
+      --brand-alt-soft: rgba(91, 184, 188, 0.15);
       --brand-ink: #000000;
       --sys-red: #FF453A;
       --sys-red-soft: rgba(255, 69, 58, 0.18);
-      --sys-blue: #85CED1;
-      --sys-blue-soft: rgba(133, 206, 209, 0.16);
+      --sys-blue: #B6E4E6;
+      --sys-blue-soft: rgba(182, 228, 230, 0.16);
       --sys-green: #85CED1;
-      --sys-green-soft: rgba(133, 206, 209, 0.16);
+      --sys-green-soft: rgba(133, 206, 209, 0.17);
       --sys-orange: #F59E0B;
       --sys-orange-soft: rgba(245, 158, 11, 0.18);
-      --sys-indigo: #85CED1;
-      --sys-indigo-soft: rgba(133, 206, 209, 0.15);
-      --sys-teal: #6BBEC2;
-      --sys-teal-soft: rgba(107, 190, 194, 0.15);
+      --sys-indigo: #39969B;
+      --sys-indigo-soft: rgba(57, 150, 155, 0.18);
+      --sys-teal: #5BB8BC;
+      --sys-teal-soft: rgba(91, 184, 188, 0.16);
 
-      --shadow-ios: 0 12px 32px rgba(0, 0, 0, 0.72);
-      --shadow-sheet: 0 28px 70px rgba(0, 0, 0, 0.85);
+      --shadow-ios: 0 14px 36px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(133, 206, 209, 0.04);
+      --shadow-sheet: 0 28px 72px rgba(0, 0, 0, 0.88), 0 0 36px rgba(133, 206, 209, 0.08);
     }
 
     *, *::before, *::after {
@@ -178,9 +200,17 @@
 
     html:not(.dark) body {
       background-image:
-        radial-gradient(circle at 14% 8%, rgba(133, 206, 209, 0.26), transparent 46%),
-        radial-gradient(circle at 86% 14%, rgba(77, 184, 189, 0.16), transparent 48%),
-        radial-gradient(circle at 50% 92%, rgba(133, 206, 209, 0.14), transparent 52%);
+        radial-gradient(circle at 14% 8%, rgba(133, 206, 209, 0.34), transparent 48%),
+        radial-gradient(circle at 86% 14%, rgba(77, 184, 189, 0.22), transparent 50%),
+        radial-gradient(circle at 50% 92%, rgba(14, 129, 134, 0.14), transparent 54%);
+      background-attachment: fixed;
+    }
+
+    html.dark body {
+      background-image:
+        radial-gradient(circle at 16% 6%, rgba(133, 206, 209, 0.11), transparent 44%),
+        radial-gradient(circle at 84% 16%, rgba(57, 150, 155, 0.09), transparent 46%),
+        radial-gradient(circle at 50% 94%, rgba(29, 104, 109, 0.10), transparent 52%);
       background-attachment: fixed;
     }
 
@@ -253,18 +283,19 @@
       border: none;
       background: none;
       padding: 0;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.28s var(--ease-spring), background-color 0.28s var(--ease-smooth), color 0.24s ease, opacity 0.24s ease, border-color 0.28s ease, box-shadow 0.30s var(--ease-spring);
     }
 
     button:active { transform: scale(0.96); }
 
     @keyframes iosViewEnter {
-      from { opacity: 0; transform: translate3d(0, 8px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
+      from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.992); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     .view-entering {
-      animation: iosViewEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: iosViewEnter 0.40s var(--ease-spring) both;
+      will-change: opacity, transform;
     }
 
     input[type="number"]::-webkit-inner-spin-button,
@@ -390,17 +421,24 @@
 
     .ios-card {
       background-color: var(--bg-grouped);
-      backdrop-filter: blur(26px) saturate(180%);
-      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
       border: 1px solid var(--glass-border);
       border-radius: 26px;
       box-shadow: var(--shadow-ios), var(--card-specular);
       padding: 22px;
-      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.26s ease;
+      transition: transform 0.36s var(--ease-spring), border-color 0.32s var(--ease-smooth), box-shadow 0.36s var(--ease-spring), background-color 0.32s ease;
+    }
+
+    @media (hover: hover) {
+      .ios-card:hover {
+        border-color: rgba(133, 206, 209, 0.32);
+      }
     }
 
     .ios-card.all-done {
-      border-color: rgba(52, 199, 89, 0.55);
+      border-color: rgba(133, 206, 209, 0.62);
+      box-shadow: 0 12px 32px rgba(133, 206, 209, 0.14), var(--card-specular);
     }
 
     .ios-subcard {
@@ -410,6 +448,7 @@
       border: 1px solid var(--subcard-border);
       border-radius: 18px;
       padding: 16px;
+      transition: background-color 0.28s var(--ease-smooth), border-color 0.28s var(--ease-smooth);
     }
 
     .ios-input {
@@ -420,13 +459,14 @@
       font-size: 16px;
       font-weight: 500;
       padding: 14px 16px;
-      transition: border-color 0.16s ease, background-color 0.16s ease;
+      transition: border-color 0.24s var(--ease-spring), background-color 0.24s ease, box-shadow 0.24s var(--ease-spring);
     }
 
     .ios-input:focus {
       outline: none;
-      border-color: var(--sys-blue);
+      border-color: var(--brand);
       background-color: var(--bg-elevated);
+      box-shadow: 0 0 0 3px var(--brand-soft);
     }
 
     /* =========================================================================
@@ -569,14 +609,14 @@
 
     #phoneGuideBtn.first-time-glow {
       position: relative;
-      background: linear-gradient(135deg, #0A84FF, #5E5CE6);
-      color: #FFFFFF;
-      box-shadow: 0 0 14px rgba(10, 132, 255, 0.85), 0 0 28px rgba(94, 92, 230, 0.45);
-      animation: phoneGlowPulse 1.8s ease-in-out infinite;
+      background: linear-gradient(135deg, var(--aqua-200), var(--brand), var(--brand-alt));
+      color: var(--brand-ink);
+      box-shadow: 0 0 14px rgba(133, 206, 209, 0.72), 0 0 28px rgba(77, 184, 189, 0.42);
+      animation: phoneGlowPulse 2.2s var(--ease-smooth) infinite;
     }
 
     #phoneGuideBtn.first-time-glow svg {
-      stroke: #FFFFFF;
+      stroke: var(--brand-ink);
     }
 
     #phoneGuideBtn.first-time-glow::after {
@@ -584,9 +624,9 @@
       position: absolute;
       inset: -4px;
       border-radius: 999px;
-      border: 2px solid rgba(10, 132, 255, 0.8);
+      border: 2px solid rgba(133, 206, 209, 0.78);
       pointer-events: none;
-      animation: phoneHaloRing 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation: phoneHaloRing 2.2s var(--ease-spring) infinite;
     }
 
     .phone-guide-dot {
@@ -596,9 +636,9 @@
       width: 10px;
       height: 10px;
       border-radius: 999px;
-      background-color: var(--sys-green);
+      background-color: var(--brand);
       border: 2px solid var(--bg-base);
-      box-shadow: 0 0 8px var(--sys-green);
+      box-shadow: 0 0 8px var(--brand);
     }
 
     .phone-guide-hint {
@@ -608,24 +648,24 @@
       z-index: 25;
       padding: 4px 9px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #0A84FF, #5E5CE6);
-      color: #FFFFFF;
+      background: linear-gradient(135deg, var(--brand), var(--brand-alt));
+      color: var(--brand-ink);
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.01em;
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.45);
-      animation: phoneHintFloat 2s ease-in-out infinite;
+      box-shadow: 0 6px 18px rgba(133, 206, 209, 0.42);
+      animation: phoneHintFloat 2.4s ease-in-out infinite;
     }
 
     @keyframes phoneGlowPulse {
       0%, 100% {
         transform: scale(1);
-        box-shadow: 0 0 12px rgba(10, 132, 255, 0.80), 0 0 24px rgba(94, 92, 230, 0.40);
+        box-shadow: 0 0 12px rgba(133, 206, 209, 0.65), 0 0 24px rgba(77, 184, 189, 0.35);
       }
       50% {
-        transform: scale(1.08);
-        box-shadow: 0 0 18px rgba(10, 132, 255, 0.95), 0 0 36px rgba(94, 92, 230, 0.65);
+        transform: scale(1.07);
+        box-shadow: 0 0 18px rgba(133, 206, 209, 0.90), 0 0 36px rgba(77, 184, 189, 0.58);
       }
     }
 
@@ -696,6 +736,7 @@
       box-shadow: var(--shadow-sheet), var(--card-specular);
       overflow: hidden;
       pointer-events: auto;
+      transition: background-color 0.34s var(--ease-smooth), border-color 0.34s var(--ease-smooth), box-shadow 0.38s var(--ease-spring);
     }
 
     @media (min-width: 1024px) {
@@ -797,31 +838,39 @@
       font-weight: 700;
       color: var(--label-secondary);
       white-space: nowrap;
-      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: background-color 0.30s var(--ease-spring), color 0.26s ease, transform 0.30s var(--ease-spring), box-shadow 0.30s var(--ease-spring);
     }
 
     @media (hover: hover) {
       .bottom-tab-btn:hover {
         transform: translateY(-2px) scale(1.04);
-        color: var(--label-primary);
+        color: var(--aqua-200);
       }
     }
 
     .bottom-tab-btn.active {
       background-color: var(--brand-soft);
       color: var(--brand);
+      box-shadow: inset 0 1px 0 rgba(182, 228, 230, 0.16);
     }
 
-    .bottom-tab-btn.active::after {
+    .bottom-tab-btn::after {
       content: "";
       position: absolute;
       bottom: 3px;
       left: 50%;
-      width: 14px;
+      width: 16px;
       height: 3px;
       border-radius: 999px;
-      transform: translateX(-50%);
+      transform: translateX(-50%) scaleX(0.25);
+      opacity: 0;
       background-color: var(--brand);
+      transition: transform 0.32s var(--ease-spring), opacity 0.24s ease;
+    }
+
+    .bottom-tab-btn.active::after {
+      transform: translateX(-50%) scaleX(1);
+      opacity: 1;
     }
 
     .bottom-tab-icon-wrap {
@@ -944,6 +993,7 @@
       gap: 6px;
       white-space: nowrap;
       flex-shrink: 0;
+      transition: transform 0.28s var(--ease-spring), background-color 0.28s var(--ease-spring), border-color 0.26s ease, color 0.24s ease, box-shadow 0.30s var(--ease-spring);
     }
 
     .ios-day-pill.is-today:not(.active) {
@@ -1026,12 +1076,14 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: all 0.16s ease;
+      transition: background-color 0.26s var(--ease-spring), border-color 0.26s var(--ease-spring), transform 0.32s var(--ease-bounce), box-shadow 0.28s var(--ease-spring);
     }
 
     .ios-check-circle:checked {
-      background-color: var(--sys-green);
-      border-color: var(--sys-green);
+      background-color: var(--brand);
+      border-color: var(--brand);
+      box-shadow: 0 0 14px rgba(133, 206, 209, 0.36);
+      transform: scale(1.03);
     }
 
     .ios-check-circle:checked::after {
@@ -1083,11 +1135,12 @@
       background-color: var(--bg-fill);
       border: 1px solid var(--subcard-border);
       flex-wrap: wrap;
+      transition: background-color 0.28s var(--ease-spring), border-color 0.28s var(--ease-spring);
     }
 
     .ios-set-row.completed {
       background-color: var(--brand-soft);
-      border-color: rgba(133, 206, 209, 0.30);
+      border-color: rgba(133, 206, 209, 0.34);
     }
 
     .ios-stepper-group {
@@ -1220,12 +1273,12 @@
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--sys-indigo), var(--sys-teal));
-      transition: width 0.28s cubic-bezier(0.25, 1, 0.5, 1), background 0.25s ease;
+      background: linear-gradient(90deg, var(--aqua-600), var(--brand), var(--aqua-200));
+      transition: width 0.56s var(--ease-spring), background 0.32s ease;
     }
 
     .sleep-bar-fill.optimal {
-      background: linear-gradient(90deg, var(--sys-teal), var(--sys-green));
+      background: linear-gradient(90deg, var(--brand-alt), var(--brand), var(--aqua-200));
     }
 
     .sleep-slider {
@@ -1250,10 +1303,11 @@
       width: 18px;
       height: 18px;
       border-radius: 999px;
-      background: var(--sys-indigo);
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+      background: var(--brand);
+      border: 2.5px solid var(--aqua-50);
+      box-shadow: 0 2px 10px rgba(133, 206, 209, 0.48);
       margin-top: -6.5px;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease;
     }
 
     .cal-day-sub {
@@ -1328,9 +1382,9 @@
 
     .ios-prog-fill {
       height: 100%;
-      background-color: var(--sys-green);
+      background: linear-gradient(90deg, var(--brand-alt), var(--brand));
       border-radius: 999px;
-      transition: width 0.25s ease;
+      transition: width 0.55s var(--ease-spring);
     }
 
     .reason-chips {
@@ -1412,14 +1466,14 @@
       inset: 0;
       z-index: 9999;
       background-color: var(--backdrop-scrim);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       opacity: 0;
-      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.34s var(--ease-spring);
     }
 
     .modal-backdrop.is-open {
@@ -1429,6 +1483,7 @@
     .modal-backdrop.is-closing {
       opacity: 0;
       pointer-events: none;
+      transition: opacity 0.24s var(--ease-smooth);
     }
 
     .ios-sheet {
@@ -1437,15 +1492,16 @@
       max-height: 90vh;
       overflow-y: auto;
       background-color: var(--bg-elevated);
-      backdrop-filter: blur(30px) saturate(190%);
-      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
       border: 1px solid var(--glass-border);
       border-radius: 28px;
       padding: 24px;
-      box-shadow: var(--shadow-sheet);
+      box-shadow: var(--shadow-sheet), var(--card-specular);
       opacity: 0;
-      transform: translate3d(0, 14px, 0) scale(0.97);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transform: translate3d(0, 22px, 0) scale(0.96);
+      will-change: transform, opacity;
+      transition: transform 0.42s var(--ease-spring), opacity 0.28s var(--ease-smooth);
     }
 
     .modal-backdrop.is-open .ios-sheet {
@@ -1455,7 +1511,8 @@
 
     .modal-backdrop.is-closing .ios-sheet {
       opacity: 0;
-      transform: translate3d(0, 10px, 0) scale(0.97);
+      transform: translate3d(0, 14px, 0) scale(0.965);
+      transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1), opacity 0.20s ease;
     }
 
     .sheet-header {
@@ -1552,7 +1609,7 @@
 
     .dial-num-btn.selected {
       background-color: var(--clock-accent);
-      color: #FFFFFF;
+      color: var(--brand-ink);
     }
 
     .clock-seg-btn {
@@ -1599,7 +1656,7 @@
       top: auto;
       bottom: calc(92px + env(safe-area-inset-bottom));
       left: 50%;
-      transform: translate3d(-50%, 10px, 0) scale(0.96);
+      transform: translate3d(-50%, 14px, 0) scale(0.94);
       z-index: 10050;
       padding: 11px 18px;
       border-radius: 999px;
@@ -1607,7 +1664,7 @@
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       box-shadow: var(--shadow-sheet);
-      border: 1px solid var(--separator);
+      border: 1px solid var(--glass-border);
       font-size: 13.5px;
       font-weight: 700;
       display: flex;
@@ -1615,7 +1672,8 @@
       gap: 8px;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+      transition: opacity 0.30s var(--ease-spring), transform 0.34s var(--ease-spring);
       max-width: calc(100vw - 24px);
       white-space: nowrap;
       overflow: hidden;
@@ -1632,8 +1690,8 @@
       padding: 5px 11px;
       min-height: 32px;
       border-radius: 999px;
-      background-color: var(--sys-blue);
-      color: #FFFFFF;
+      background-color: var(--brand);
+      color: var(--brand-ink);
       font-size: 12px;
       font-weight: 800;
     }
@@ -1704,27 +1762,28 @@
       border-radius: 4px;
       background-color: var(--bg-fill);
       border: 1px solid var(--subcard-border);
-      transition: transform 0.14s ease, opacity 0.14s ease;
+      transition: transform 0.24s var(--ease-spring), opacity 0.22s ease, background-color 0.26s ease;
     }
 
     .heatmap-cell:hover {
-      transform: scale(1.18);
+      transform: scale(1.20);
       z-index: 2;
     }
 
     .heatmap-cell.attended {
-      background-color: var(--sys-green);
+      background-color: var(--brand);
       border-color: transparent;
     }
 
     .heatmap-cell.attended.high-vol {
-      background: linear-gradient(135deg, var(--sys-green), var(--sys-teal));
+      background: linear-gradient(135deg, var(--aqua-200), var(--brand));
+      box-shadow: 0 0 8px rgba(133, 206, 209, 0.35);
       border-color: transparent;
     }
 
     .heatmap-cell.rest {
-      background-color: var(--brand-alt);
-      opacity: 0.60;
+      background-color: var(--aqua-500);
+      opacity: 0.72;
       border-color: transparent;
     }
 
@@ -1802,8 +1861,8 @@
     .analytics-cadence-bar-fill {
       width: 100%;
       border-radius: 5px;
-      background: linear-gradient(180deg, var(--sys-teal), var(--sys-blue));
-      transition: height 0.25s ease;
+      background: linear-gradient(180deg, var(--aqua-200), var(--brand), var(--aqua-500));
+      transition: height 0.56s var(--ease-spring);
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -1847,10 +1906,10 @@
     #tourSpotlightBox {
       position: fixed;
       border-radius: 20px;
-      border: 2.5px solid var(--sys-blue);
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.56), 0 0 0 6px rgba(10, 132, 255, 0.25);
+      border: 2.5px solid var(--brand);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.58), 0 0 0 6px rgba(133, 206, 209, 0.28);
       pointer-events: none;
-      transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1), left 0.28s cubic-bezier(0.25, 1, 0.5, 1), width 0.28s cubic-bezier(0.25, 1, 0.5, 1), height 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: top 0.38s var(--ease-spring), left 0.38s var(--ease-spring), width 0.38s var(--ease-spring), height 0.38s var(--ease-spring);
     }
 
     #tourPopoverCard {
@@ -1866,7 +1925,7 @@
       box-shadow: var(--shadow-sheet);
       pointer-events: auto;
       z-index: 10065;
-      transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1), left 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: top 0.38s var(--ease-spring), left 0.38s var(--ease-spring);
     }
 
     /* Coordinated Theme Cross-Morph & GPU Radial Veil */
@@ -1881,7 +1940,7 @@
     html.theme-morphing .ios-input,
     html.theme-morphing .ios-day-pill,
     html.theme-morphing .cal-day-btn {
-      transition: background-color 0.30s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease, border-color 0.28s ease, box-shadow 0.28s ease !important;
+      transition: background-color 0.40s var(--ease-spring), color 0.30s ease, border-color 0.36s ease, box-shadow 0.36s ease !important;
     }
 
     #themeTransitionOverlay {
@@ -1893,7 +1952,7 @@
       justify-content: center;
       pointer-events: none;
       opacity: 1;
-      transition: opacity 0.20s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.26s var(--ease-smooth);
     }
 
     #themeTransitionOverlay.is-exiting {
@@ -1908,22 +1967,22 @@
       height: 260vmax;
       border-radius: 999px;
       transform: translate3d(-50%, -50%, 0) scale(0.01);
-      opacity: 0.72;
+      opacity: 0.78;
       will-change: transform, opacity;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+      transition: transform 0.44s var(--ease-spring), opacity 0.34s ease;
     }
 
     #themeTransitionOverlay.is-active .theme-trans-backdrop {
       transform: translate3d(-50%, -50%, 0) scale(1);
-      opacity: 0.26;
+      opacity: 0.24;
     }
 
     #themeTransitionOverlay.to-dark .theme-trans-backdrop {
-      background: radial-gradient(circle, rgba(133, 206, 209, 0.34), rgba(0, 0, 0, 0.96) 55%, rgba(0, 0, 0, 0) 75%);
+      background: radial-gradient(circle, rgba(133, 206, 209, 0.36), rgba(0, 0, 0, 0.96) 55%, rgba(0, 0, 0, 0) 75%);
     }
 
     #themeTransitionOverlay.to-light .theme-trans-backdrop {
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.45), rgba(238, 242, 249, 0.94) 55%, rgba(238, 242, 249, 0) 75%);
+      background: radial-gradient(circle, rgba(133, 206, 209, 0.45), rgba(235, 245, 246, 0.95) 55%, rgba(235, 245, 246, 0) 75%);
     }
 
     .theme-trans-core {
@@ -1935,9 +1994,9 @@
       padding: 12px 20px 12px 14px;
       border-radius: 999px;
       opacity: 0;
-      transform: translate3d(0, 6px, 0) scale(0.92);
+      transform: translate3d(0, 8px, 0) scale(0.92);
       will-change: transform, opacity;
-      transition: opacity 0.16s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.22s ease, transform 0.34s var(--ease-spring);
     }
 
     #themeTransitionOverlay.is-active .theme-trans-core {
@@ -2232,9 +2291,9 @@
             <div class="dual-ring-box">
               <svg class="dual-ring-svg" viewBox="0 0 140 140">
                 <circle cx="70" cy="70" r="56" fill="none" stroke="var(--brand-soft)" stroke-width="14"></circle>
-                <circle id="outerSetsRing" cx="70" cy="70" r="56" fill="none" stroke="var(--brand)" stroke-width="14" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86" style="transition:stroke-dashoffset 0.35s ease;"></circle>
+                <circle id="outerSetsRing" cx="70" cy="70" r="56" fill="none" stroke="var(--brand)" stroke-width="14" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86" style="transition:stroke-dashoffset 0.78s var(--ease-spring);"></circle>
                 <circle cx="70" cy="70" r="38" fill="none" stroke="var(--brand-alt-soft)" stroke-width="14"></circle>
-                <circle id="innerExRing" cx="70" cy="70" r="38" fill="none" stroke="var(--brand-alt)" stroke-width="14" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" style="transition:stroke-dashoffset 0.35s ease;"></circle>
+                <circle id="innerExRing" cx="70" cy="70" r="38" fill="none" stroke="var(--brand-alt)" stroke-width="14" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" style="transition:stroke-dashoffset 0.78s var(--ease-spring);"></circle>
               </svg>
             </div>
 
@@ -2604,7 +2663,7 @@
         <div class="kcal-ring-large">
           <svg viewBox="0 0 150 150">
             <circle cx="75" cy="75" r="62" fill="none" stroke="var(--sys-green-soft)" stroke-width="14"></circle>
-            <circle id="dietKcalRingCircle" cx="75" cy="75" r="62" fill="none" stroke="var(--sys-green)" stroke-width="14" stroke-linecap="round" stroke-dasharray="389.56" stroke-dashoffset="389.56" style="transition:stroke-dashoffset 0.35s ease;"></circle>
+            <circle id="dietKcalRingCircle" cx="75" cy="75" r="62" fill="none" stroke="var(--sys-green)" stroke-width="14" stroke-linecap="round" stroke-dasharray="389.56" stroke-dashoffset="389.56" style="transition:stroke-dashoffset 0.78s var(--ease-spring);"></circle>
           </svg>
           <div class="kcal-ring-overlay">
             <span style="font-size:12px; font-weight:700; color:var(--label-secondary);">Daily Goal</span>
@@ -4538,7 +4597,7 @@
         if (iconSlot) iconSlot.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sys-orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
       } else {
         htmlEl.classList.remove('dark');
-        if (metaTheme) metaTheme.setAttribute('content', '#EEF2F9');
+        if (metaTheme) metaTheme.setAttribute('content', '#EBF5F6');
         if (iconSlot) iconSlot.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
       }
       if (persist) saveState(`${appState.theme === 'dark' ? 'Dark' : 'Light'} Mode`);
@@ -4631,10 +4690,10 @@
       window.addEventListener('resize', resize);
 
       const orbs = [
-        { x: width * 0.22, y: height * 0.25, vx: 0.42, vy: 0.31, r: 240, dark: 'rgba(133, 206, 209, 0.14)', light: 'rgba(133, 206, 209, 0.22)' },
-        { x: width * 0.78, y: height * 0.32, vx: -0.35, vy: 0.38, r: 260, dark: 'rgba(107, 190, 194, 0.11)', light: 'rgba(77, 184, 189, 0.16)' },
-        { x: width * 0.50, y: height * 0.76, vx: 0.30, vy: -0.34, r: 240, dark: 'rgba(133, 206, 209, 0.09)', light: 'rgba(133, 206, 209, 0.14)' },
-        { x: width * 0.28, y: height * 0.68, vx: -0.28, vy: -0.26, r: 210, dark: 'rgba(133, 206, 209, 0.07)', light: 'rgba(14, 129, 134, 0.10)' }
+        { x: width * 0.22, y: height * 0.24, vx: 0.36, vy: 0.28, r: 250, dark: 'rgba(133, 206, 209, 0.14)', light: 'rgba(133, 206, 209, 0.24)' },
+        { x: width * 0.78, y: height * 0.30, vx: -0.32, vy: 0.34, r: 270, dark: 'rgba(91, 184, 188, 0.11)', light: 'rgba(77, 184, 189, 0.18)' },
+        { x: width * 0.52, y: height * 0.76, vx: 0.26, vy: -0.30, r: 250, dark: 'rgba(182, 228, 230, 0.08)', light: 'rgba(133, 206, 209, 0.16)' },
+        { x: width * 0.26, y: height * 0.68, vx: -0.24, vy: -0.22, r: 220, dark: 'rgba(57, 150, 155, 0.09)', light: 'rgba(14, 129, 134, 0.11)' }
       ];
 
       const pointer = { x: width * 0.5, y: height * 0.4, active: false, pulse: 0 };
@@ -5273,13 +5332,13 @@
       overlay.classList.add(isToDark ? 'to-dark' : 'to-light');
 
       const ringArc = document.getElementById('themeTransRingArc');
-      if (ringArc) ringArc.setAttribute('stroke', isToDark ? '#85CED1' : '#F59E0B');
+      if (ringArc) ringArc.setAttribute('stroke', isToDark ? '#85CED1' : '#0E8186');
 
       const iconEl = document.getElementById('themeTransIconSlot');
       if (iconEl) {
         iconEl.innerHTML = isToDark
           ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#85CED1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
-          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E8186" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
       }
 
       const title = document.getElementById('themeTransTitle');
@@ -5290,18 +5349,18 @@
 
       themeTransTimers.push(setTimeout(() => {
         applyTheme(targetTheme, true);
-      }, 110));
+      }, 125));
 
       themeTransTimers.push(setTimeout(() => {
         overlay.classList.add('is-exiting');
-      }, 310));
+      }, 340));
 
       themeTransTimers.push(setTimeout(() => {
         overlay.classList.add('hidden');
         overlay.classList.remove('is-active', 'is-exiting', 'to-dark', 'to-light');
         document.documentElement.classList.remove('theme-morphing');
         isThemeTransitioning = false;
-      }, 500));
+      }, 550));
     }
 
     function switchMainView(view, persist = true) {
@@ -5390,7 +5449,7 @@
           el.classList.add('hidden');
           el.classList.remove('is-closing');
           modalCloseTimers.delete(el);
-        }, 200));
+        }, 250));
       }
       let restoredOpener = null;
       for (let i = activeModalStack.length - 1; i >= 0; i--) {
@@ -7156,14 +7215,14 @@
 
     // Circular Header Points & Rank System
     const POINT_RANKS = [
-      { level: 1, name: 'Iron Recruit', minXp: 0, color: '#8E8E93', soft: 'rgba(142, 142, 147, 0.16)' },
-      { level: 2, name: 'Copper Lifter', minXp: 250, color: '#FF9500', soft: 'rgba(255, 149, 0, 0.16)' },
-      { level: 3, name: 'Steel Contender', minXp: 650, color: '#5AC8FA', soft: 'rgba(90, 200, 250, 0.16)' },
-      { level: 4, name: 'Titanium Grinder', minXp: 1300, color: '#0A84FF', soft: 'rgba(10, 132, 255, 0.16)' },
-      { level: 5, name: 'Obsidian Knight', minXp: 2400, color: '#BF5AF2', soft: 'rgba(191, 90, 242, 0.16)' },
-      { level: 6, name: 'Apex Spartan', minXp: 4000, color: '#30D158', soft: 'rgba(48, 209, 88, 0.16)' },
-      { level: 7, name: 'Sovereign Champion', minXp: 6500, color: '#FF453A', soft: 'rgba(255, 69, 58, 0.16)' },
-      { level: 8, name: 'Eternal Titan', minXp: 10000, color: '#FFD60A', soft: 'rgba(255, 214, 10, 0.18)' }
+      { level: 1, name: 'Iron Recruit', minXp: 0, color: '#94A3B8', soft: 'rgba(148, 163, 184, 0.16)' },
+      { level: 2, name: 'Copper Lifter', minXp: 250, color: '#39969B', soft: 'rgba(57, 150, 155, 0.18)' },
+      { level: 3, name: 'Steel Contender', minXp: 650, color: '#4DB8BD', soft: 'rgba(77, 184, 189, 0.18)' },
+      { level: 4, name: 'Titanium Grinder', minXp: 1300, color: '#5BB8BC', soft: 'rgba(91, 184, 188, 0.18)' },
+      { level: 5, name: 'Obsidian Knight', minXp: 2400, color: '#85CED1', soft: 'rgba(133, 206, 209, 0.18)' },
+      { level: 6, name: 'Apex Spartan', minXp: 4000, color: '#A5DCE0', soft: 'rgba(165, 220, 224, 0.18)' },
+      { level: 7, name: 'Sovereign Champion', minXp: 6500, color: '#B6E4E6', soft: 'rgba(182, 228, 230, 0.20)' },
+      { level: 8, name: 'Eternal Titan', minXp: 10000, color: '#D2F0F1', soft: 'rgba(210, 240, 241, 0.22)' }
     ];
 
     let lastKnownPointsLevel = 1;
