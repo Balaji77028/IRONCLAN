@@ -2206,9 +2206,13 @@
     <div id="workoutViewContainer">
       <div class="workout-form-grid">
         <div class="workout-left-col">
-          <div class="ios-section-header">
-            <h2 class="ios-section-title">Weekly Split</h2>
-            <div style="display:flex; align-items:center; gap:6px;">
+          <div class="ios-section-header" style="flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h2 class="ios-section-title" style="margin:0;">Weekly Split</h2>
+              <button type="button" id="weeklyRepeatStatusPill" class="hidden" onclick="openModal('customWeekPlanModal')" style="border:1px solid rgba(133, 206, 209, 0.45); background:var(--brand-soft); color:var(--brand); font-size:11px; font-weight:800; letter-spacing:0.04em; padding:4px 9px; border-radius:999px; cursor:pointer;">↻ Repeats Weekly</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-ios-blue-soft" style="min-height:36px; padding:6px 11px; font-size:13px;" onclick="openModal('customWeekPlanModal')">Custom Plan</button>
               <button type="button" class="btn-ios-blue-soft" style="min-height:36px; padding:6px 11px; font-size:13px;" onclick="openPersonalPlannerModal()">Smart Planner</button>
               <button type="button" class="btn-ios-fill" style="min-height:36px; padding:6px 11px; font-size:13px;" onclick="openModal('manageDaysModal')">Edit Days</button>
             </div>
@@ -3207,6 +3211,105 @@
     </div>
   </div>
 
+  <!-- SHEET 5B: CUSTOM WEEKLY PLAN & REPEAT -->
+  <div id="customWeekPlanModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customWeekPlanModalTitle" onclick="handleBackdropClick(event, 'customWeekPlanModal')">
+    <div class="ios-sheet" style="max-width:560px;" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div>
+          <h3 id="customWeekPlanModalTitle" class="sheet-title">Custom Weekly Plan</h3>
+          <div style="font-size:12px; font-weight:700; color:var(--brand); margin-top:2px;">Build a MON–SUN split that repeats automatically every Monday</div>
+        </div>
+        <button type="button" class="ios-circle-btn" aria-label="Close Custom Weekly Plan" onclick="closeModal('customWeekPlanModal')">✕</button>
+      </div>
+
+      <!-- Auto-Repeat Weekly Status Card -->
+      <div class="ios-card" style="padding:14px 16px; margin-bottom:14px; border:1px solid rgba(133, 206, 209, 0.35); background:var(--brand-soft);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div style="min-width:180px; flex:1;">
+            <div style="font-size:13.5px; font-weight:800; color:var(--label-primary);">↻ Auto-Repeat Weekly</div>
+            <div id="weeklyRepeatCycleInfo" style="font-size:12px; color:var(--label-secondary); margin-top:2px; line-height:1.35;">Off — enable to automatically clear completed sets every Monday while keeping weights &amp; reps.</div>
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:800; color:var(--brand); padding:6px 10px; border-radius:999px; border:1px solid rgba(133,206,209,0.45); background:var(--bg-secondary);">
+            <input type="checkbox" id="weeklyRepeatToggle" style="accent-color:var(--brand); width:16px; height:16px; cursor:pointer;" onchange="toggleWeeklyRepeat(this.checked)" />
+            <span id="weeklyRepeatToggleLabel">OFF</span>
+          </label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="btn-ios-fill" style="min-height:34px; padding:5px 11px; font-size:12px;" onclick="repeatCurrentWeekNow()">↻ Repeat Week Now</button>
+          <button type="button" class="btn-ios-blue-soft" style="min-height:34px; padding:5px 11px; font-size:12px;" onclick="saveCurrentSplitAsCustomPlan()">Save Current Split as Plan</button>
+        </div>
+      </div>
+
+      <!-- Custom 7-Day Split Builder -->
+      <div class="ios-card" style="padding:16px; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <span style="font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--label-secondary);">Custom 7-Day Builder</span>
+          <button type="button" class="btn-ios-fill" style="min-height:30px; padding:4px 10px; font-size:11.5px;" onclick="loadCurrentWeekIntoCustomDraft()">Load Current Week</button>
+        </div>
+
+        <div class="field-block" style="margin-bottom:12px;">
+          <label for="customPlanNameInput" class="field-label">Plan Name</label>
+          <input type="text" id="customPlanNameInput" class="ios-input" maxlength="42" placeholder="e.g., My 5-Day Hypertrophy Split" style="width:100%;" oninput="updateCustomPlanName(this.value)" />
+        </div>
+
+        <div id="customBuilderDayPills" style="display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:5px; margin-bottom:12px;"></div>
+
+        <div style="padding:12px; border-radius:14px; background:var(--fill-tertiary); border:1px solid var(--separator-subtle);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <span id="customBuilderDayBadge" style="font-size:12px; font-weight:800; color:var(--brand); letter-spacing:0.06em;">MONDAY</span>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--label-primary); cursor:pointer;">
+              <input type="checkbox" id="customBuilderRestToggle" style="accent-color:var(--brand); width:15px; height:15px;" onchange="toggleCustomBuilderRestDay(this.checked)" />
+              <span>Rest Day</span>
+            </label>
+          </div>
+
+          <div class="field-block" style="margin-bottom:10px;">
+            <label for="customBuilderDayTitle" class="field-label">Day Focus Title</label>
+            <input type="text" id="customBuilderDayTitle" class="ios-input" maxlength="60" placeholder="e.g., Push — Chest & Shoulders" style="width:100%;" oninput="updateCustomBuilderDayTitle(this.value)" />
+          </div>
+
+          <div id="customBuilderExercisesList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
+
+          <div id="customBuilderAddExerciseBox" style="padding-top:10px; border-top:1px dashed var(--separator-subtle);">
+            <div style="font-size:11px; font-weight:800; color:var(--label-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Add Exercise to Day</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <select id="customBuilderExSelect" class="ios-input" style="width:100%;" onchange="onCustomBuilderExSelectChange(this.value)"></select>
+              <input type="text" id="customBuilderCustomExName" class="ios-input hidden" maxlength="50" placeholder="Enter custom exercise name..." style="width:100%;" />
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+                <div>
+                  <label for="customBuilderSetsInput" class="field-label" style="font-size:10px;">Sets</label>
+                  <input type="number" id="customBuilderSetsInput" class="ios-input num-rounded" min="1" max="10" value="3" style="width:100%;" />
+                </div>
+                <div>
+                  <label for="customBuilderRepsInput" class="field-label" style="font-size:10px;">Reps</label>
+                  <input type="number" id="customBuilderRepsInput" class="ios-input num-rounded" min="1" max="200" value="10" style="width:100%;" />
+                </div>
+                <div>
+                  <label for="customBuilderWeightInput" class="field-label" style="font-size:10px;">kg</label>
+                  <input type="number" id="customBuilderWeightInput" class="ios-input num-rounded" min="0" max="500" step="2.5" value="20" style="width:100%;" />
+                </div>
+              </div>
+              <button type="button" id="customBuilderAddExBtn" class="btn-ios-blue-soft" style="width:100%; min-height:36px; font-size:13px;" onclick="addCustomBuilderExercise()">+ Add Exercise to MON</button>
+            </div>
+          </div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; font-weight:700; color:var(--label-primary); cursor:pointer;">
+          <input type="checkbox" id="customPlanAutoRepeatCheck" checked style="accent-color:var(--brand); width:16px; height:16px;" />
+          <span>Repeat this custom week plan automatically every Monday</span>
+        </label>
+
+        <button type="button" class="btn-ios-primary" style="width:100%; margin-top:12px;" onclick="saveAndApplyCustomWeekPlan()">Save &amp; Apply Weekly Plan</button>
+      </div>
+
+      <!-- Saved Custom Plans Library -->
+      <div>
+        <div style="font-size:12px; font-weight:800; color:var(--label-secondary); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;">Saved Weekly Plans</div>
+        <div id="savedCustomPlansList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- SHEET 6: BACKUP & RESTORE -->
   <div id="backupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle" onclick="handleBackdropClick(event, 'backupModal')">
     <div class="ios-sheet" onclick="event.stopPropagation()">
@@ -4040,7 +4143,9 @@
       exerciseRestPrefs: {},
       tourCompleted: false,
       plannerProfile: { weight: 70, height: 175, daysPerWeek: 4, level: 'beginner', goal: 'muscle_gain', focus: 'balanced', appliedAt: '' },
-      dietPlan: getDefaultDietPlan()
+      dietPlan: getDefaultDietPlan(),
+      customPlans: [],
+      weeklyRepeat: { enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 }
     };
 
     const nowInit = new Date();
@@ -4208,7 +4313,9 @@
         exerciseRestPrefs: (parsed.exerciseRestPrefs && typeof parsed.exerciseRestPrefs === 'object') ? parsed.exerciseRestPrefs : {},
         tourCompleted: Boolean(parsed.tourCompleted),
         plannerProfile: Object.assign({ weight: 70, height: 175, daysPerWeek: 4, level: 'beginner', goal: 'muscle_gain', focus: 'balanced', appliedAt: '' }, parsed.plannerProfile || {}),
-        dietPlan: Object.assign(baseDiet, parsed.dietPlan || {})
+        dietPlan: Object.assign(baseDiet, parsed.dietPlan || {}),
+        customPlans: sanitizeCustomPlansArray(parsed.customPlans),
+        weeklyRepeat: Object.assign({ enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 }, (parsed.weeklyRepeat && typeof parsed.weeklyRepeat === 'object') ? parsed.weeklyRepeat : {})
       };
       next.activeDayId = next.days.some(d => d.id === parsed.activeDayId) ? parsed.activeDayId : next.days[0].id;
       if (!parsed.dietPlan || !parsed.dietPlan.dayPreferences) {
@@ -4304,14 +4411,15 @@
       if (dateCaption) {
         dateCaption.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
       }
+      const repeated = applyWeeklyRepeatCheck();
       const rolledOver = appState.lastOpenedDate !== todayStr;
-      if (rolledOver || forceWeekdaySync) {
+      if (rolledOver || forceWeekdaySync || repeated) {
         const todayDayId = getTodayWorkoutDayId();
         if (todayDayId) appState.activeDayId = todayDayId;
         appState.dietPlan.activeDietDay = getTodayWeekdayShort();
         appState.lastOpenedDate = todayStr;
         calendarState.selectedDateStr = todayStr;
-        saveState();
+        saveState(repeated ? 'New Week — Custom Plan Repeated' : '');
       }
       lastClockDateStr = todayStr;
     }
@@ -4408,6 +4516,7 @@
       updateMembershipHeaderUI();
       updateWeatherButtonUI();
       updateTodayCheckInHeaderUI();
+      updateWeeklyRepeatHeaderUI();
       updatePointsCircleUI(false);
       renderSleepBarUI();
       switchMainView(appState.activeView, false);
@@ -5260,6 +5369,7 @@
       if (id === 'manageDaysModal') renderManageDaysList();
       if (id === 'backupModal') renderBackupStatsSummary();
       if (id === 'pointsModal') renderPointsModal();
+      if (id === 'customWeekPlanModal') openCustomWeekPlanModal();
       el.classList.remove('hidden', 'is-closing');
       document.body.classList.add('modal-open');
       requestAnimationFrame(() => el.classList.add('is-open'));
@@ -9046,6 +9156,7 @@
         <div>• Calendar &amp; Activity: <strong>${attKeys.length}</strong> days (${attendedCount} worked out, ${restCount} rest, ${busyCount} busy, ${missedCount} missed)</div>
         <div>• Sleep Logs: <strong>${sleepCount}</strong> night(s) logged</div>
         <div>• Workout Routine: <strong>${(appState.days || []).length}</strong> split days, <strong>${totalExercises}</strong> exercises</div>
+        <div>• Custom Weekly Plans: <strong>${(appState.customPlans || []).length}</strong> saved · Weekly Repeat: <strong>${appState.weeklyRepeat && appState.weeklyRepeat.enabled ? 'ON' : 'OFF'}</strong></div>
         <div>• Diet &amp; Meal Logs: <strong>${dietMealDays}</strong> logged day(s) · Weight logs: <strong>${(appState.weightLogs || []).length}</strong></div>
         <div>• Gym Pass: <strong>${hasPass ? 'Configured' : 'Default'}</strong></div>
       `;
@@ -9128,6 +9239,12 @@
         const seenW = new Set((appState.weightLogs || []).map(x => x.dateStr));
         (incoming.weightLogs || []).forEach(x => { if (!seenW.has(x.dateStr)) appState.weightLogs.push(x); });
         appState.weightLogs.sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+        if (!Array.isArray(appState.customPlans)) appState.customPlans = [];
+        const seenPlanIds = new Set(appState.customPlans.map(p => p.id));
+        (incoming.customPlans || []).forEach(p => { if (p && p.id && !seenPlanIds.has(p.id)) appState.customPlans.push(clonePlain(p)); });
+        if ((!appState.weeklyRepeat || !appState.weeklyRepeat.enabled) && incoming.weeklyRepeat && incoming.weeklyRepeat.enabled) {
+          appState.weeklyRepeat = clonePlain(incoming.weeklyRepeat);
+        }
         saveState('Backup Merged Cleanly');
       } else {
         appState = incoming;
@@ -9155,6 +9272,511 @@
         });
         renderAll();
       });
+    }
+
+    // =========================================================================
+    // CUSTOM WEEKLY WORKOUT PLAN & AUTO-REPEAT ENGINE
+    // =========================================================================
+    const CUSTOM_WEEK_SLOTS = [
+      { id: 'day-mon', shortLabel: 'MON', fullLabel: 'MONDAY' },
+      { id: 'day-tue', shortLabel: 'TUE', fullLabel: 'TUESDAY' },
+      { id: 'day-wed', shortLabel: 'WED', fullLabel: 'WEDNESDAY' },
+      { id: 'day-thu', shortLabel: 'THU', fullLabel: 'THURSDAY' },
+      { id: 'day-fri', shortLabel: 'FRI', fullLabel: 'FRIDAY' },
+      { id: 'day-sat', shortLabel: 'SAT', fullLabel: 'SATURDAY' },
+      { id: 'day-sun', shortLabel: 'SUN', fullLabel: 'SUNDAY' }
+    ];
+
+    let customPlanDraft = {
+      name: '',
+      selectedDayIdx: 0,
+      days: []
+    };
+
+    function sanitizeCustomPlansArray(rawPlans) {
+      if (!Array.isArray(rawPlans)) return [];
+      return rawPlans
+        .filter(p => p && typeof p === 'object')
+        .map((p, idx) => ({
+          id: String(p.id || `cplan-${idx}-${Date.now()}`),
+          name: String(p.name || `Custom Split ${idx + 1}`).trim() || `Custom Split ${idx + 1}`,
+          repeatWeekly: p.repeatWeekly !== false,
+          createdAt: String(p.createdAt || ''),
+          updatedAt: String(p.updatedAt || ''),
+          days: sanitizeDaysArray(p.days)
+        }));
+    }
+
+    function getLocalMondayWeekKey(date = new Date()) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const offsetFromMon = (d.getDay() + 6) % 7;
+      d.setDate(d.getDate() - offsetFromMon);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function resetSplitCompletionForNewWeek(daysArr) {
+      let clearedSets = 0;
+      (daysArr || []).forEach(day => {
+        (day.exercises || []).forEach(ex => {
+          (ex.sets || []).forEach(set => {
+            if (set.done) {
+              set.done = false;
+              clearedSets += 1;
+            }
+          });
+        });
+      });
+      return clearedSets;
+    }
+
+    function applyWeeklyRepeatCheck(nowDate = new Date()) {
+      if (!appState.weeklyRepeat || typeof appState.weeklyRepeat !== 'object') {
+        appState.weeklyRepeat = { enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 };
+      }
+      if (!appState.weeklyRepeat.enabled) return false;
+      const currentWeekKey = getLocalMondayWeekKey(nowDate);
+      if (!appState.weeklyRepeat.lastResetWeekKey) {
+        appState.weeklyRepeat.lastResetWeekKey = currentWeekKey;
+        return false;
+      }
+      if (appState.weeklyRepeat.lastResetWeekKey !== currentWeekKey) {
+        resetSplitCompletionForNewWeek(appState.days);
+        appState.weeklyRepeat.lastResetWeekKey = currentWeekKey;
+        appState.weeklyRepeat.cyclesCompleted = (Number(appState.weeklyRepeat.cyclesCompleted) || 0) + 1;
+        return true;
+      }
+      return false;
+    }
+
+    function updateWeeklyRepeatHeaderUI() {
+      const pill = document.getElementById('weeklyRepeatStatusPill');
+      if (!pill) return;
+      const wr = appState.weeklyRepeat || {};
+      if (wr.enabled) {
+        const label = wr.activePlanName ? `↻ ${wr.activePlanName}` : '↻ Repeats Weekly';
+        pill.textContent = label.length > 26 ? `${label.slice(0, 24)}…` : label;
+        pill.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function normalizeDaysToSevenWeek(sourceDays) {
+      const src = Array.isArray(sourceDays) ? sourceDays : [];
+      return CUSTOM_WEEK_SLOTS.map((slot, idx) => {
+        const matched = src.find(d => String(d.shortLabel || '').toUpperCase() === slot.shortLabel) || src[idx];
+        const clonedEx = matched && Array.isArray(matched.exercises)
+          ? clonePlain(matched.exercises).map((ex, eIdx) => {
+              if (Array.isArray(ex.sets)) ex.sets.forEach(s => { s.done = false; });
+              ex.id = ex.id || `ex-${slot.shortLabel.toLowerCase()}-${eIdx}-${Date.now()}`;
+              return ex;
+            })
+          : [];
+        return {
+          id: slot.id,
+          shortLabel: slot.shortLabel,
+          title: matched && matched.title ? String(matched.title) : (clonedEx.length === 0 ? 'Rest & Recovery Day' : `${slot.fullLabel} Training`),
+          exercises: clonedEx
+        };
+      });
+    }
+
+    function initCustomPlanDraftFromCurrent(resetName = true) {
+      customPlanDraft.days = normalizeDaysToSevenWeek(appState.days);
+      const todayShort = getTodayWeekdayShort();
+      const todayIdx = CUSTOM_WEEK_SLOTS.findIndex(s => s.shortLabel === todayShort);
+      customPlanDraft.selectedDayIdx = todayIdx >= 0 ? todayIdx : 0;
+      if (resetName) {
+        customPlanDraft.name = (appState.weeklyRepeat && appState.weeklyRepeat.activePlanName) || 'My Custom Weekly Split';
+      }
+    }
+
+    function populateCustomBuilderCatalog() {
+      const sel = document.getElementById('customBuilderExSelect');
+      if (!sel) return;
+      const options = WORKOUT_CATALOG_LIST.map((item, idx) =>
+        `<option value="${idx}">${escapeHtml(item.name)} (${escapeHtml(item.muscle)})</option>`
+      ).join('');
+      sel.innerHTML = `${options}<option value="custom">+ Custom Exercise Name...</option>`;
+      onCustomBuilderExSelectChange(sel.value);
+    }
+
+    function onCustomBuilderExSelectChange(val) {
+      const customInput = document.getElementById('customBuilderCustomExName');
+      const setsEl = document.getElementById('customBuilderSetsInput');
+      const repsEl = document.getElementById('customBuilderRepsInput');
+      const weightEl = document.getElementById('customBuilderWeightInput');
+      if (val === 'custom') {
+        if (customInput) customInput.classList.remove('hidden');
+        return;
+      }
+      if (customInput) {
+        customInput.classList.add('hidden');
+        customInput.value = '';
+      }
+      const idx = Number(val);
+      const item = WORKOUT_CATALOG_LIST[idx];
+      if (item) {
+        if (setsEl && !setsEl.value) setsEl.value = 3;
+        if (repsEl) repsEl.value = item.reps || 10;
+        if (weightEl) weightEl.value = Number(item.weight) || 0;
+      }
+    }
+
+    function openCustomWeekPlanModal() {
+      if (!Array.isArray(customPlanDraft.days) || customPlanDraft.days.length !== 7) {
+        initCustomPlanDraftFromCurrent(true);
+      }
+      populateCustomBuilderCatalog();
+      renderCustomWeekPlanModal();
+    }
+
+    function renderCustomWeekPlanModal() {
+      const wr = appState.weeklyRepeat || { enabled: false, activePlanName: '', cyclesCompleted: 0 };
+      const toggleEl = document.getElementById('weeklyRepeatToggle');
+      const toggleLabelEl = document.getElementById('weeklyRepeatToggleLabel');
+      const cycleInfoEl = document.getElementById('weeklyRepeatCycleInfo');
+      if (toggleEl) toggleEl.checked = Boolean(wr.enabled);
+      if (toggleLabelEl) toggleLabelEl.textContent = wr.enabled ? 'ON' : 'OFF';
+      if (cycleInfoEl) {
+        const wk = getLocalMondayWeekKey();
+        if (wr.enabled) {
+          const planTxt = wr.activePlanName ? `"${wr.activePlanName}"` : 'your current split';
+          cycleInfoEl.textContent = `Active for ${planTxt} · Week of ${wk} · ${Number(wr.cyclesCompleted) || 0} repeat cycle(s) completed.`;
+        } else {
+          cycleInfoEl.textContent = `Off — enable to automatically clear completed sets every Monday while keeping weights & reps.`;
+        }
+      }
+
+      const nameInput = document.getElementById('customPlanNameInput');
+      if (nameInput && nameInput.value !== customPlanDraft.name) {
+        nameInput.value = customPlanDraft.name;
+      }
+
+      const pillsEl = document.getElementById('customBuilderDayPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = customPlanDraft.days.map((d, idx) => {
+          const isSel = idx === customPlanDraft.selectedDayIdx;
+          const isRest = d.exercises.length === 0 && /REST/i.test(d.title || '');
+          const countLabel = isRest ? 'REST' : `${d.exercises.length} ex`;
+          const bg = isSel ? 'var(--brand)' : 'var(--fill-tertiary)';
+          const fg = isSel ? '#000000' : 'var(--label-primary)';
+          const border = isSel ? 'var(--brand)' : 'var(--separator-subtle)';
+          return `
+            <button type="button" onclick="selectCustomBuilderDay(${idx})" style="padding:7px 4px; border-radius:11px; border:1px solid ${border}; background:${bg}; color:${fg}; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer;">
+              <span style="font-size:11px; font-weight:800;">${escapeHtml(d.shortLabel)}</span>
+              <span style="font-size:9.5px; font-weight:700; opacity:${isSel ? '0.88' : '0.72'};">${countLabel}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const day = customPlanDraft.days[customPlanDraft.selectedDayIdx] || customPlanDraft.days[0];
+      if (day) {
+        const slotMeta = CUSTOM_WEEK_SLOTS[customPlanDraft.selectedDayIdx] || { fullLabel: day.shortLabel };
+        const badgeEl = document.getElementById('customBuilderDayBadge');
+        if (badgeEl) badgeEl.textContent = slotMeta.fullLabel;
+        const isRest = day.exercises.length === 0 && /REST/i.test(day.title || '');
+        const restToggle = document.getElementById('customBuilderRestToggle');
+        if (restToggle) restToggle.checked = isRest;
+        const titleEl = document.getElementById('customBuilderDayTitle');
+        if (titleEl && titleEl.value !== day.title) titleEl.value = day.title || '';
+        const addBtn = document.getElementById('customBuilderAddExBtn');
+        if (addBtn) addBtn.textContent = `+ Add Exercise to ${day.shortLabel}`;
+        const addBox = document.getElementById('customBuilderAddExerciseBox');
+        if (addBox) addBox.classList.toggle('hidden', isRest);
+
+        const exListEl = document.getElementById('customBuilderExercisesList');
+        if (exListEl) {
+          if (day.exercises.length === 0) {
+            exListEl.innerHTML = `<div style="font-size:12.5px; color:${isRest ? 'var(--brand)' : 'var(--label-secondary)'}; padding:8px 10px; border-radius:10px; background:var(--bg-secondary); font-weight:600;">${isRest ? 'Rest & Recovery Day scheduled.' : 'No exercises yet — pick an exercise below to build this day.'}</div>`;
+          } else {
+            exListEl.innerHTML = day.exercises.map((ex, eIdx) => {
+              const firstSet = (ex.sets && ex.sets[0]) || { weight: 0, reps: 10 };
+              const setsCount = ex.sets ? ex.sets.length : 3;
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:var(--bg-secondary); border:1px solid var(--separator-subtle);">
+                  <div style="min-width:0;">
+                    <div style="font-size:13px; font-weight:700; color:var(--label-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ex.name)}</div>
+                    <div style="font-size:11.5px; color:var(--label-secondary); font-weight:600;">${setsCount} sets × ${firstSet.reps} reps @ ${firstSet.weight} kg</div>
+                  </div>
+                  <button type="button" class="btn-ios-fill" style="min-height:28px; padding:3px 9px; font-size:11.5px; color:var(--sys-red);" onclick="removeCustomBuilderExercise(${eIdx})">Remove</button>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      }
+
+      renderSavedCustomPlansList();
+    }
+
+    function selectCustomBuilderDay(idx) {
+      if (idx < 0 || idx >= customPlanDraft.days.length) return;
+      customPlanDraft.selectedDayIdx = idx;
+      renderCustomWeekPlanModal();
+    }
+
+    function updateCustomPlanName(val) {
+      customPlanDraft.name = String(val || '');
+    }
+
+    function updateCustomBuilderDayTitle(val) {
+      const day = customPlanDraft.days[customPlanDraft.selectedDayIdx];
+      if (!day) return;
+      day.title = String(val || '');
+    }
+
+    function toggleCustomBuilderRestDay(isRest) {
+      const day = customPlanDraft.days[customPlanDraft.selectedDayIdx];
+      if (!day) return;
+      if (isRest) {
+        day.exercises = [];
+        day.title = 'Rest & Recovery Day';
+      } else {
+        if (/REST/i.test(day.title || '')) {
+          const slotMeta = CUSTOM_WEEK_SLOTS[customPlanDraft.selectedDayIdx] || { fullLabel: day.shortLabel };
+          day.title = `${slotMeta.fullLabel} Workout`;
+        }
+      }
+      renderCustomWeekPlanModal();
+    }
+
+    function addCustomBuilderExercise() {
+      const day = customPlanDraft.days[customPlanDraft.selectedDayIdx];
+      if (!day) return;
+      const selEl = document.getElementById('customBuilderExSelect');
+      const customNameEl = document.getElementById('customBuilderCustomExName');
+      const setsEl = document.getElementById('customBuilderSetsInput');
+      const repsEl = document.getElementById('customBuilderRepsInput');
+      const weightEl = document.getElementById('customBuilderWeightInput');
+
+      let exName = '';
+      let exMuscle = 'Custom';
+      if (selEl && selEl.value === 'custom') {
+        exName = customNameEl ? customNameEl.value.trim() : '';
+        if (!exName) {
+          showToast('Enter an exercise name');
+          if (customNameEl) customNameEl.focus();
+          return;
+        }
+      } else if (selEl) {
+        const item = WORKOUT_CATALOG_LIST[Number(selEl.value)];
+        if (item) {
+          exName = item.name;
+          exMuscle = item.muscle || 'General';
+        }
+      }
+      if (!exName) return;
+
+      const setsCount = Math.max(1, Math.min(10, Math.round(Number(setsEl && setsEl.value) || 3)));
+      const repsCount = Math.max(1, Math.min(200, Math.round(Number(repsEl && repsEl.value) || 10)));
+      const weightVal = Math.max(0, Math.min(500, Number(weightEl && weightEl.value) || 0));
+
+      if (/REST/i.test(day.title || '') && day.exercises.length === 0) {
+        day.title = `${day.shortLabel} Custom Session`;
+      }
+      day.exercises.push({
+        id: `ex-c-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        name: exName,
+        muscle: exMuscle,
+        notes: 'Custom weekly plan movement',
+        imageUrl: '',
+        sets: makeSetList(setsCount, weightVal, repsCount)
+      });
+      if (customNameEl) customNameEl.value = '';
+      renderCustomWeekPlanModal();
+    }
+
+    function removeCustomBuilderExercise(exIdx) {
+      const day = customPlanDraft.days[customPlanDraft.selectedDayIdx];
+      if (!day || !Array.isArray(day.exercises)) return;
+      day.exercises.splice(exIdx, 1);
+      renderCustomWeekPlanModal();
+    }
+
+    function loadCurrentWeekIntoCustomDraft() {
+      initCustomPlanDraftFromCurrent(false);
+      if (!customPlanDraft.name) customPlanDraft.name = 'Current Split Copy';
+      renderCustomWeekPlanModal();
+      showToast('Loaded Current Split into Builder');
+    }
+
+    function toggleWeeklyRepeat(enabled) {
+      if (!appState.weeklyRepeat || typeof appState.weeklyRepeat !== 'object') {
+        appState.weeklyRepeat = { enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 };
+      }
+      appState.weeklyRepeat.enabled = Boolean(enabled);
+      if (enabled) {
+        appState.weeklyRepeat.lastResetWeekKey = getLocalMondayWeekKey();
+      }
+      saveState(enabled ? 'Weekly Auto-Repeat Enabled' : 'Weekly Auto-Repeat Paused');
+      updateWeeklyRepeatHeaderUI();
+      renderCustomWeekPlanModal();
+    }
+
+    function repeatCurrentWeekNow() {
+      const prevDays = clonePlain(appState.days);
+      const cleared = resetSplitCompletionForNewWeek(appState.days);
+      if (!appState.weeklyRepeat || typeof appState.weeklyRepeat !== 'object') {
+        appState.weeklyRepeat = { enabled: true, activePlanId: '', activePlanName: '', lastResetWeekKey: getLocalMondayWeekKey(), cyclesCompleted: 0 };
+      }
+      appState.weeklyRepeat.lastResetWeekKey = getLocalMondayWeekKey();
+      appState.weeklyRepeat.cyclesCompleted = (Number(appState.weeklyRepeat.cyclesCompleted) || 0) + 1;
+      saveState(`New Week Started (${cleared} set${cleared === 1 ? '' : 's'} reset)`, () => {
+        appState.days = prevDays;
+        saveState('Week Reset Undone');
+        renderAll();
+        renderCustomWeekPlanModal();
+      });
+      renderAll();
+      renderCustomWeekPlanModal();
+    }
+
+    function saveCurrentSplitAsCustomPlan() {
+      if (!Array.isArray(appState.customPlans)) appState.customPlans = [];
+      const typedName = customPlanDraft.name ? customPlanDraft.name.trim() : '';
+      const planName = typedName || `Split Snapshot (${formatDisplayDate(getTodayDateStr())})`;
+      const snapshotDays = normalizeDaysToSevenWeek(appState.days);
+      const newPlan = {
+        id: `cplan-${Date.now()}`,
+        name: planName,
+        repeatWeekly: Boolean(appState.weeklyRepeat && appState.weeklyRepeat.enabled),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        days: snapshotDays
+      };
+      appState.customPlans.unshift(newPlan);
+      saveState(`Saved "${planName}"`);
+      renderCustomWeekPlanModal();
+    }
+
+    function saveAndApplyCustomWeekPlan() {
+      if (!Array.isArray(appState.customPlans)) appState.customPlans = [];
+      const planName = (customPlanDraft.name || '').trim() || 'My Custom Weekly Plan';
+      const autoRepeat = Boolean(document.getElementById('customPlanAutoRepeatCheck') && document.getElementById('customPlanAutoRepeatCheck').checked);
+      const prevDays = clonePlain(appState.days);
+      const prevRepeat = clonePlain(appState.weeklyRepeat || {});
+
+      const cleanDays = normalizeDaysToSevenWeek(customPlanDraft.days);
+      const newPlan = {
+        id: `cplan-${Date.now()}`,
+        name: planName,
+        repeatWeekly: autoRepeat,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        days: cleanDays
+      };
+      appState.customPlans.unshift(newPlan);
+      appState.days = clonePlain(cleanDays);
+      appState.activeDayId = getTodayWorkoutDayId() || appState.days[0].id;
+      appState.weeklyRepeat = {
+        enabled: autoRepeat,
+        activePlanId: newPlan.id,
+        activePlanName: newPlan.name,
+        lastResetWeekKey: getLocalMondayWeekKey(),
+        cyclesCompleted: 0
+      };
+
+      saveState(`Applied "${planName}"${autoRepeat ? ' (Repeats Weekly)' : ''}`, () => {
+        appState.days = prevDays;
+        appState.weeklyRepeat = prevRepeat;
+        saveState('Custom Plan Reverted');
+        renderAll();
+      });
+      closeModal('customWeekPlanModal');
+      renderAll();
+    }
+
+    function applySavedCustomPlan(planId) {
+      const plan = (appState.customPlans || []).find(p => p.id === planId);
+      if (!plan) return;
+      const prevDays = clonePlain(appState.days);
+      const prevRepeat = clonePlain(appState.weeklyRepeat || {});
+      appState.days = normalizeDaysToSevenWeek(plan.days);
+      appState.activeDayId = getTodayWorkoutDayId() || appState.days[0].id;
+      appState.weeklyRepeat = {
+        enabled: plan.repeatWeekly !== false,
+        activePlanId: plan.id,
+        activePlanName: plan.name,
+        lastResetWeekKey: getLocalMondayWeekKey(),
+        cyclesCompleted: (appState.weeklyRepeat && appState.weeklyRepeat.activePlanId === plan.id)
+          ? (Number(appState.weeklyRepeat.cyclesCompleted) || 0)
+          : 0
+      };
+      saveState(`Applied "${plan.name}"`, () => {
+        appState.days = prevDays;
+        appState.weeklyRepeat = prevRepeat;
+        saveState('Plan Apply Undone');
+        renderAll();
+      });
+      closeModal('customWeekPlanModal');
+      renderAll();
+    }
+
+    function toggleSavedPlanRepeat(planId) {
+      const plan = (appState.customPlans || []).find(p => p.id === planId);
+      if (!plan) return;
+      plan.repeatWeekly = !plan.repeatWeekly;
+      plan.updatedAt = new Date().toISOString();
+      if (appState.weeklyRepeat && appState.weeklyRepeat.activePlanId === plan.id) {
+        appState.weeklyRepeat.enabled = plan.repeatWeekly;
+      }
+      saveState(`${plan.name}: Weekly Repeat ${plan.repeatWeekly ? 'ON' : 'OFF'}`);
+      updateWeeklyRepeatHeaderUI();
+      renderCustomWeekPlanModal();
+    }
+
+    function deleteSavedCustomPlan(planId) {
+      const idx = (appState.customPlans || []).findIndex(p => p.id === planId);
+      if (idx < 0) return;
+      const removed = appState.customPlans.splice(idx, 1)[0];
+      if (appState.weeklyRepeat && appState.weeklyRepeat.activePlanId === planId) {
+        appState.weeklyRepeat.activePlanId = '';
+        appState.weeklyRepeat.activePlanName = '';
+      }
+      saveState(`Deleted "${removed.name}"`, () => {
+        appState.customPlans.splice(idx, 0, removed);
+        saveState('Restore Deleted Plan');
+        renderCustomWeekPlanModal();
+      });
+      updateWeeklyRepeatHeaderUI();
+      renderCustomWeekPlanModal();
+    }
+
+    function renderSavedCustomPlansList() {
+      const listEl = document.getElementById('savedCustomPlansList');
+      if (!listEl) return;
+      const plans = Array.isArray(appState.customPlans) ? appState.customPlans : [];
+      if (plans.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12.5px; color:var(--label-secondary); padding:10px 12px; border-radius:12px; background:var(--fill-tertiary);">No saved custom plans yet. Build your MON–SUN routine above and click <strong>Save &amp; Apply Weekly Plan</strong>.</div>`;
+        return;
+      }
+      const activeId = (appState.weeklyRepeat && appState.weeklyRepeat.activePlanId) || '';
+      listEl.innerHTML = plans.map(plan => {
+        const trainDays = (plan.days || []).filter(d => (d.exercises || []).length > 0).length;
+        const totalEx = (plan.days || []).reduce((s, d) => s + ((d.exercises || []).length), 0);
+        const isCurrent = activeId === plan.id;
+        return `
+          <div style="padding:11px 13px; border-radius:14px; background:var(--fill-tertiary); border:1px solid ${isCurrent ? 'var(--brand)' : 'var(--separator-subtle)'}; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div style="min-width:140px; flex:1;">
+              <div style="font-size:13.5px; font-weight:800; color:var(--label-primary); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span>${escapeHtml(plan.name)}</span>
+                ${isCurrent ? '<span style="font-size:10px; padding:2px 7px; border-radius:999px; background:var(--brand-soft); color:var(--brand);">ACTIVE</span>' : ''}
+              </div>
+              <div style="font-size:11.5px; color:var(--label-secondary); margin-top:2px;">${trainDays} training day(s) · ${totalEx} exercises</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-ios-fill" style="min-height:30px; padding:4px 9px; font-size:11.5px; color:${plan.repeatWeekly ? 'var(--brand)' : 'var(--label-secondary)'};" onclick="toggleSavedPlanRepeat('${escapeHtml(plan.id)}')">↻ ${plan.repeatWeekly ? 'ON' : 'OFF'}</button>
+              <button type="button" class="btn-ios-blue-soft" style="min-height:30px; padding:4px 10px; font-size:11.5px;" onclick="applySavedCustomPlan('${escapeHtml(plan.id)}')">Apply</button>
+              <button type="button" class="btn-ios-fill" style="min-height:30px; padding:4px 9px; font-size:11.5px; color:var(--sys-red);" onclick="deleteSavedCustomPlan('${escapeHtml(plan.id)}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     let swWaitingWorker = null;
@@ -9197,7 +9819,9 @@
       validateBackupPayload,
       migrateAppState,
       computeAttendanceMetrics,
-      computePointsProgress
+      computePointsProgress,
+      getLocalMondayWeekKey,
+      applyWeeklyRepeatCheck
     };
 
     initApp();
