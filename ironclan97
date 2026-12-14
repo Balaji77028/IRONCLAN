@@ -198,20 +198,28 @@
       body:not([data-active-tab="workout"]) { padding-bottom: 112px; }
     }
 
-    html:not(.dark) body {
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+
+    html:not(.dark) body::before {
       background-image:
         radial-gradient(circle at 14% 8%, rgba(133, 206, 209, 0.34), transparent 48%),
         radial-gradient(circle at 86% 14%, rgba(77, 184, 189, 0.22), transparent 50%),
         radial-gradient(circle at 50% 92%, rgba(14, 129, 134, 0.14), transparent 54%);
-      background-attachment: fixed;
     }
 
-    html.dark body {
+    html.dark body::before {
       background-image:
         radial-gradient(circle at 16% 6%, rgba(133, 206, 209, 0.11), transparent 44%),
         radial-gradient(circle at 84% 16%, rgba(57, 150, 155, 0.09), transparent 46%),
         radial-gradient(circle at 50% 94%, rgba(29, 104, 109, 0.10), transparent 52%);
-      background-attachment: fixed;
     }
 
     body.modal-open {
@@ -1928,7 +1936,22 @@
       transition: top 0.38s var(--ease-spring), left 0.38s var(--ease-spring);
     }
 
-    /* Coordinated Theme Cross-Morph & GPU Radial Veil */
+    /* Liquid View Transitions & Coordinated Theme Fallback */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) { z-index: 1; }
+    ::view-transition-new(root) { z-index: 2147483646; }
+
+    #themeToggleBtn #themeIconSlot {
+      transition: transform 0.45s var(--ease-spring);
+    }
+    #themeToggleBtn.is-flipping #themeIconSlot {
+      transform: rotate(180deg) scale(0.84);
+    }
+
     html.theme-morphing,
     html.theme-morphing body,
     html.theme-morphing .ios-card,
@@ -1940,7 +1963,7 @@
     html.theme-morphing .ios-input,
     html.theme-morphing .ios-day-pill,
     html.theme-morphing .cal-day-btn {
-      transition: background-color 0.40s var(--ease-spring), color 0.30s ease, border-color 0.36s ease, box-shadow 0.36s ease !important;
+      transition: background-color 0.48s var(--ease-spring), color 0.36s ease, border-color 0.42s ease, box-shadow 0.42s ease !important;
     }
 
     #themeTransitionOverlay {
@@ -1952,7 +1975,7 @@
       justify-content: center;
       pointer-events: none;
       opacity: 1;
-      transition: opacity 0.26s var(--ease-smooth);
+      transition: opacity 0.34s var(--ease-smooth);
     }
 
     #themeTransitionOverlay.is-exiting {
@@ -1967,22 +1990,26 @@
       height: 260vmax;
       border-radius: 999px;
       transform: translate3d(-50%, -50%, 0) scale(0.01);
-      opacity: 0.78;
+      opacity: 0.92;
       will-change: transform, opacity;
-      transition: transform 0.44s var(--ease-spring), opacity 0.34s ease;
+      transition: transform 0.52s var(--ease-spring), opacity 0.40s ease;
     }
 
     #themeTransitionOverlay.is-active .theme-trans-backdrop {
       transform: translate3d(-50%, -50%, 0) scale(1);
-      opacity: 0.24;
+      opacity: 0.96;
+    }
+
+    #themeTransitionOverlay.is-exiting .theme-trans-backdrop {
+      opacity: 0;
     }
 
     #themeTransitionOverlay.to-dark .theme-trans-backdrop {
-      background: radial-gradient(circle, rgba(133, 206, 209, 0.36), rgba(0, 0, 0, 0.96) 55%, rgba(0, 0, 0, 0) 75%);
+      background: radial-gradient(circle, rgba(133, 206, 209, 0.28), rgba(0, 0, 0, 0.98) 46%, rgba(0, 0, 0, 0.94) 75%);
     }
 
     #themeTransitionOverlay.to-light .theme-trans-backdrop {
-      background: radial-gradient(circle, rgba(133, 206, 209, 0.45), rgba(235, 245, 246, 0.95) 55%, rgba(235, 245, 246, 0) 75%);
+      background: radial-gradient(circle, rgba(133, 206, 209, 0.38), rgba(235, 245, 246, 0.98) 46%, rgba(235, 245, 246, 0.94) 75%);
     }
 
     .theme-trans-core {
@@ -5306,12 +5333,83 @@
 
     let isThemeTransitioning = false;
     let themeTransTimers = [];
+    let activeThemeViewTrans = null;
 
     function toggleTheme() {
       const targetTheme = appState.theme === 'dark' ? 'light' : 'dark';
       const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const overlay = document.getElementById('themeTransitionOverlay');
-      if (prefersReduced || !overlay) {
+      const btn = document.getElementById('themeToggleBtn');
+
+      if (prefersReduced) {
+        applyTheme(targetTheme, true);
+        return;
+      }
+
+      if (btn) {
+        btn.classList.remove('is-flipping');
+        void btn.offsetWidth;
+        btn.classList.add('is-flipping');
+        setTimeout(() => btn.classList.remove('is-flipping'), 460);
+      }
+
+      const rect = (btn && btn.getBoundingClientRect) ? btn.getBoundingClientRect() : null;
+      const cx = rect ? Math.round(rect.left + rect.width / 2) : Math.round(window.innerWidth * 0.85);
+      const cy = rect ? Math.round(rect.top + rect.height / 2) : 42;
+
+      // Primary fluid GPU reveal via View Transitions API
+      if (typeof document.startViewTransition === 'function') {
+        if (activeThemeViewTrans && typeof activeThemeViewTrans.skipTransition === 'function') {
+          try { activeThemeViewTrans.skipTransition(); } catch (e) {}
+        }
+        themeTransTimers.forEach(t => clearTimeout(t));
+        themeTransTimers = [];
+        document.documentElement.classList.remove('theme-morphing');
+        if (overlay) {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('is-active', 'is-exiting', 'to-dark', 'to-light');
+        }
+
+        const endRadius = Math.ceil(Math.hypot(
+          Math.max(cx, window.innerWidth - cx),
+          Math.max(cy, window.innerHeight - cy)
+        ));
+
+        isThemeTransitioning = true;
+        const vt = document.startViewTransition(() => {
+          applyTheme(targetTheme, true);
+        });
+        activeThemeViewTrans = vt;
+
+        vt.ready.then(() => {
+          try {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${cx}px ${cy}px)`,
+                  `circle(${endRadius}px at ${cx}px ${cy}px)`
+                ]
+              },
+              {
+                duration: 620,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)'
+              }
+            );
+          } catch (e) {}
+        }).catch(() => {});
+
+        vt.finished.finally(() => {
+          if (activeThemeViewTrans === vt) {
+            activeThemeViewTrans = null;
+            isThemeTransitioning = false;
+          }
+        });
+        return;
+      }
+
+      // Smooth fallback radial veil for browsers without View Transitions
+      if (!overlay) {
         applyTheme(targetTheme, true);
         return;
       }
@@ -5319,12 +5417,8 @@
       themeTransTimers = [];
       isThemeTransitioning = true;
 
-      const btn = document.getElementById('themeToggleBtn');
-      if (btn && btn.getBoundingClientRect) {
-        const r = btn.getBoundingClientRect();
-        overlay.style.setProperty('--tx', `${Math.round(r.left + r.width / 2)}px`);
-        overlay.style.setProperty('--ty', `${Math.round(r.top + r.height / 2)}px`);
-      }
+      overlay.style.setProperty('--tx', `${cx}px`);
+      overlay.style.setProperty('--ty', `${cy}px`);
 
       const isToDark = targetTheme === 'dark';
       document.documentElement.classList.add('theme-morphing');
@@ -5344,23 +5438,26 @@
       const title = document.getElementById('themeTransTitle');
       if (title) title.textContent = isToDark ? 'Dark Mode' : 'Light Mode';
 
-      void overlay.offsetWidth;
-      overlay.classList.add('is-active');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          overlay.classList.add('is-active');
+        });
+      });
 
       themeTransTimers.push(setTimeout(() => {
         applyTheme(targetTheme, true);
-      }, 125));
+      }, 210));
 
       themeTransTimers.push(setTimeout(() => {
         overlay.classList.add('is-exiting');
-      }, 340));
+      }, 390));
 
       themeTransTimers.push(setTimeout(() => {
         overlay.classList.add('hidden');
         overlay.classList.remove('is-active', 'is-exiting', 'to-dark', 'to-light');
         document.documentElement.classList.remove('theme-morphing');
         isThemeTransitioning = false;
-      }, 550));
+      }, 720));
     }
 
     function switchMainView(view, persist = true) {
