@@ -4305,6 +4305,34 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    // IDs end up inside inline handlers such as onclick="fn('${id}')". HTML-escaping is NOT enough there
+    // (the browser decodes &#39; back to ' before the JS runs), so IDs are restricted to a safe charset.
+    function safeId(value, fallback) {
+      const cleaned = String(value == null ? '' : value).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+      return cleaned || String(fallback || '');
+    }
+
+    function safeNum(value, fallback = 0) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function sanitizeExtraFoodsByDay(raw) {
+      const out = {};
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+      Object.keys(raw).slice(0, 400).forEach(key => {
+        if (!Array.isArray(raw[key])) return;
+        out[String(key).slice(0, 40)] = raw[key].slice(0, 200).filter(it => it && typeof it === 'object').map(it => ({
+          id: safeId(it.id, 'custom'),
+          name: String(it.name || 'Food').slice(0, 120),
+          qty: safeNum(it.qty, 1),
+          kcal: safeNum(it.kcal, 0),
+          protein: safeNum(it.protein, 0)
+        }));
+      });
+      return out;
+    }
+
     function showToast(msg, undoCallback = null) {
       const toast = document.getElementById('toast');
       const text = document.getElementById('toastText');
@@ -4369,7 +4397,7 @@
       if (!Array.isArray(rawDays) || rawDays.length === 0) return getDefaultDays();
       const weekShorts = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
       const mapped = rawDays.map((day, idx) => {
-        const idStr = String(day.id || `day-${idx + 1}-${Date.now()}`);
+        const idStr = safeId(day && day.id, `day-${idx + 1}-${Date.now()}`);
         const idMatch = idStr.match(/^day-(mon|tue|wed|thu|fri|sat|sun)$/i);
         const rawShort = String(day.shortLabel || day.label || day.short || '').trim().toUpperCase();
         const isGenericDayNum = !rawShort || /^D0?[1-7]$/.test(rawShort) || /^DAY\s*0?[1-7]$/.test(rawShort);
@@ -4380,7 +4408,7 @@
           shortLabel,
           title: String(day.title || `Day ${idx + 1} Workout`),
           exercises: Array.isArray(day.exercises) ? day.exercises.map((ex, eIdx) => ({
-            id: ex.id || `ex-${idx}-${eIdx}-${Date.now()}`,
+            id: safeId(ex && ex.id, `ex-${idx}-${eIdx}-${Date.now()}`),
             name: String(ex.name || 'Exercise'),
             muscle: String(ex.muscle || 'General'),
             notes: String(ex.notes || ''),
@@ -4428,6 +4456,8 @@
         customPlans: sanitizeCustomPlansArray(parsed.customPlans),
         weeklyRepeat: Object.assign({ enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 }, (parsed.weeklyRepeat && typeof parsed.weeklyRepeat === 'object') ? parsed.weeklyRepeat : {})
       };
+      next.dietPlan.extraFoodsByDay = sanitizeExtraFoodsByDay(next.dietPlan.extraFoodsByDay);
+      if (next.weeklyRepeat) next.weeklyRepeat.activePlanId = safeId(next.weeklyRepeat.activePlanId, '');
       next.activeDayId = next.days.some(d => d.id === parsed.activeDayId) ? parsed.activeDayId : next.days[0].id;
       if (!parsed.dietPlan || !parsed.dietPlan.dayPreferences) {
         const fp = next.dietPlan.preference || 'omnivore';
@@ -9105,8 +9135,8 @@
           extraBox.innerHTML = `<div class="ios-card" style="padding:16px 18px;"><div style="font-size:12px; font-weight:800; color:var(--sys-green); text-transform:uppercase; margin-bottom:10px;">Logged Extra Foods (${extraFoods.length})</div><div class="ios-stack" style="gap:8px;">${extraFoods.map((item, idx) => `
             <div class="ios-subcard" style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
               <div>
-                <div style="font-size:14px; font-weight:700;">${escapeHtml(item.name)} <span style="color:var(--label-secondary);">(${item.qty}x)</span></div>
-                <div class="num-rounded" style="font-size:12.5px; color:var(--sys-green); font-weight:700;">+${item.kcal} kcal · +${item.protein}g protein</div>
+                <div style="font-size:14px; font-weight:700;">${escapeHtml(item.name)} <span style="color:var(--label-secondary);">(${safeNum(item.qty, 1)}x)</span></div>
+                <div class="num-rounded" style="font-size:12.5px; color:var(--sys-green); font-weight:700;">+${safeNum(item.kcal)} kcal · +${safeNum(item.protein)}g protein</div>
               </div>
               <button type="button" class="btn-ios-fill" style="min-height:44px; min-width:44px; padding:6px 10px; color:var(--sys-red);" aria-label="Remove ${escapeHtml(item.name)}" onclick="removeExtraFoodLog(${idx})">✕</button>
             </div>
@@ -9494,7 +9524,7 @@
       return rawPlans
         .filter(p => p && typeof p === 'object')
         .map((p, idx) => ({
-          id: String(p.id || `cplan-${idx}-${Date.now()}`),
+          id: safeId(p.id, `cplan-${idx}-${Date.now()}`),
           name: String(p.name || `Custom Split ${idx + 1}`).trim() || `Custom Split ${idx + 1}`,
           repeatWeekly: p.repeatWeekly !== false,
           createdAt: String(p.createdAt || ''),
@@ -9966,9 +9996,9 @@
               <div style="font-size:11.5px; color:var(--label-secondary); margin-top:2px;">${trainDays} training day(s) · ${totalEx} exercises</div>
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn-ios-fill" style="min-height:30px; padding:4px 9px; font-size:11.5px; color:${plan.repeatWeekly ? 'var(--brand)' : 'var(--label-secondary)'};" onclick="toggleSavedPlanRepeat('${escapeHtml(plan.id)}')">↻ ${plan.repeatWeekly ? 'ON' : 'OFF'}</button>
-              <button type="button" class="btn-ios-blue-soft" style="min-height:30px; padding:4px 10px; font-size:11.5px;" onclick="applySavedCustomPlan('${escapeHtml(plan.id)}')">Apply</button>
-              <button type="button" class="btn-ios-fill" style="min-height:30px; padding:4px 9px; font-size:11.5px; color:var(--sys-red);" onclick="deleteSavedCustomPlan('${escapeHtml(plan.id)}')">✕</button>
+              <button type="button" class="btn-ios-fill" style="min-height:30px; padding:4px 9px; font-size:11.5px; color:${plan.repeatWeekly ? 'var(--brand)' : 'var(--label-secondary)'};" onclick="toggleSavedPlanRepeat('${safeId(plan.id)}')">↻ ${plan.repeatWeekly ? 'ON' : 'OFF'}</button>
+              <button type="button" class="btn-ios-blue-soft" style="min-height:30px; padding:4px 10px; font-size:11.5px;" onclick="applySavedCustomPlan('${safeId(plan.id)}')">Apply</button>
+              <button type="button" class="btn-ios-fill" style="min-height:30px; padding:4px 9px; font-size:11.5px; color:var(--sys-red);" onclick="deleteSavedCustomPlan('${safeId(plan.id)}')">✕</button>
             </div>
           </div>
         `;
