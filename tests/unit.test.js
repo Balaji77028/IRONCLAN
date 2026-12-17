@@ -142,4 +142,38 @@ assert(/prefers-reduced-motion:\s*reduce/.test(html), 'CSS must support prefers-
 assert(/role="dialog"\s+aria-modal="true"/.test(html), 'Modals must set role=dialog aria-modal=true');
 console.log('TEST 6 (Accessibility & viewport assertions) PASSED');
 
+// 7. Security: imported backups must not be able to inject script via IDs or numeric fields
+const evil = core.migrateAppState({
+  schemaVersion: 3,
+  days: [{ id: "day-mon", shortLabel: 'MON', title: 'Push', exercises: [
+    { id: "x');alert(1);('", name: 'Bench', sets: [{ weight: 20, reps: 10 }] },
+    { id: '"><img src=x onerror=alert(1)>', name: 'Row', sets: [{ weight: 20, reps: 10 }] }
+  ] }],
+  customPlans: [{ id: "p');alert(2);('", name: 'Plan', days: [{ id: 'day-mon', shortLabel: 'MON', title: 'A', exercises: [] }] }],
+  weeklyRepeat: { enabled: true, activePlanId: "p');alert(2);('" },
+  dietPlan: { extraFoodsByDay: { '2026-01-01_MON': [{ id: "a');alert(3);('", name: 'Rice', qty: '<img src=x onerror=alert(4)>', kcal: '1<script>', protein: {} }] } }
+});
+const SAFE_ID = /^[A-Za-z0-9_-]+$/;
+evil.days.forEach(d => {
+  assert(SAFE_ID.test(d.id), 'day id must be safe: ' + d.id);
+  d.exercises.forEach(ex => assert(SAFE_ID.test(ex.id), 'exercise id must be safe: ' + ex.id));
+});
+evil.customPlans.forEach(pl => assert(SAFE_ID.test(pl.id), 'plan id must be safe: ' + pl.id));
+assert(evil.weeklyRepeat.activePlanId === '' || SAFE_ID.test(evil.weeklyRepeat.activePlanId), 'activePlanId must be safe');
+const evilFood = evil.dietPlan.extraFoodsByDay['2026-01-01_MON'][0];
+assert(SAFE_ID.test(evilFood.id), 'food id must be safe');
+['qty', 'kcal', 'protein'].forEach(k => assert(typeof evilFood[k] === 'number' && Number.isFinite(evilFood[k]), `food.${k} must be a finite number`));
+// Legit ids must survive unchanged
+const legit = core.migrateAppState({ schemaVersion: 3, days: [{ id: 'day-mon', shortLabel: 'MON', title: 'Push', exercises: [{ id: 'ex-mon-1', name: 'Bench', sets: [{ weight: 20, reps: 10 }] }] }] });
+assert.strictEqual(legit.days[0].exercises[0].id, 'ex-mon-1');
+// No handler interpolates escapeHtml() output into a JS string (it does not protect that context)
+assert(!/on(click|change|input)="[^"]*\('\$\{escapeHtml\(/.test(html), 'Do not rely on escapeHtml inside inline JS handlers; use safeId()');
+// Hosting headers
+const vercelCfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+const hdrs = Object.fromEntries(((vercelCfg.headers || [])[0] || { headers: [] }).headers.map(h => [h.key, h.value]));
+assert(/frame-ancestors 'none'/.test(hdrs['Content-Security-Policy'] || ''), 'CSP with frame-ancestors required');
+assert(/connect-src 'self'/.test(hdrs['Content-Security-Policy'] || ''), 'CSP must restrict connect-src');
+assert(hdrs['X-Content-Type-Options'] === 'nosniff' && hdrs['Referrer-Policy'], 'Security headers required');
+console.log('TEST 7 (Import sanitization & security headers) PASSED');
+
 console.log('\nALL UNIT TESTS PASSED.');
