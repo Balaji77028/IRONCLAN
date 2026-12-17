@@ -224,7 +224,19 @@
 
     body.modal-open {
       overflow: hidden;
+      position: fixed;
+      top: var(--scroll-lock-top, 0px);
+      left: 0;
+      right: 0;
+      width: 100%;
     }
+    html.modal-scroll-locked { overflow: hidden; }
+    .modal-backdrop { overscroll-behavior: contain; touch-action: none; }
+    .modal-backdrop .ios-sheet, .modal-backdrop .ios-sheet * { overscroll-behavior: contain; }
+    .modal-backdrop .ios-sheet { touch-action: pan-y; }
+    .btn-added { background: var(--sys-green-soft, rgba(52, 199, 89, 0.18)) !important; color: var(--sys-green) !important; font-weight: 800; }
+    @keyframes addedPop { 0% { transform: scale(0.85); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    .btn-added.pop { animation: addedPop 0.28s var(--ease-spring, ease-out); }
 
     html.app-hydrating,
     html.app-hydrating * {
@@ -5689,6 +5701,22 @@
 
     const modalCloseTimers = new WeakMap();
 
+    let scrollLockY = 0;
+    function lockPageScroll() {
+      if (document.body.classList.contains('modal-open')) return;
+      scrollLockY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      document.body.style.setProperty('--scroll-lock-top', `-${scrollLockY}px`);
+      document.documentElement.classList.add('modal-scroll-locked');
+      document.body.classList.add('modal-open');
+    }
+    function unlockPageScroll() {
+      if (!document.body.classList.contains('modal-open')) return;
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('modal-scroll-locked');
+      document.body.style.removeProperty('--scroll-lock-top');
+      window.scrollTo(0, scrollLockY);
+    }
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -5701,7 +5729,7 @@
       if (id === 'pointsModal') renderPointsModal();
       if (id === 'customWeekPlanModal') openCustomWeekPlanModal();
       el.classList.remove('hidden', 'is-closing');
-      document.body.classList.add('modal-open');
+      lockPageScroll();
       requestAnimationFrame(() => el.classList.add('is-open'));
       setTimeout(() => {
         const focusTarget = el.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), button:not([disabled])');
@@ -5731,7 +5759,7 @@
         }
       }
       if (!document.querySelector('.modal-backdrop:not(.hidden):not(.is-closing)')) {
-        document.body.classList.remove('modal-open');
+        unlockPageScroll();
       }
       if (restoredOpener && typeof restoredOpener.focus === 'function' && restoredOpener.offsetParent !== null) {
         restoredOpener.focus();
@@ -9660,15 +9688,27 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
         listEl.innerHTML = `<div class="ios-subcard" style="text-align:center; color:var(--label-secondary); font-size:14px;">No dishes matched under your filters. You can create your own below.</div>`;
         return;
       }
-      listEl.innerHTML = items.map(item => `
+      const curDay = (d.customDietPlan && d.customDietPlan[customPlanDay]) || {};
+      const inSlot = Array.isArray(curDay[customPickerSlot]) ? curDay[customPickerSlot] : [];
+      const keepScroll = listEl.scrollTop;
+      listEl.innerHTML = items.map(item => {
+        const n = inSlot.filter(x => x.id === item.id).length;
+        const btn = n > 0
+          ? `<button type="button" class="btn-ios-green-soft btn-added ${item.id === lastAddedPickerId ? 'pop' : ''}" style="min-height:44px; min-width:76px; padding:6px 14px; font-size:13px;" aria-label="Added ${n} time${n > 1 ? 's' : ''}. Add another ${escapeHtml(item.name)}" onclick="addCustomPlanItem('${safeId(item.id, '')}')">${n > 1 ? '✓ ×' + n : '✓ Added'}</button>`
+          : `<button type="button" class="btn-ios-green" style="min-height:44px; min-width:76px; padding:6px 14px; font-size:13px;" onclick="addCustomPlanItem('${safeId(item.id, '')}')">+ Add</button>`;
+        return `
         <div class="ios-subcard" style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
           <div>
             <div style="font-size:14px; font-weight:700;">${escapeHtml(item.name)}${item.junk ? ' <span style="font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:var(--sys-blue-soft); color:var(--sys-blue);">Treat</span>' : ''}</div>
             <div class="num-rounded" style="font-size:12.5px; color:var(--sys-green); font-weight:700;">${item.kcal} kcal · ${item.protein}g protein</div>
           </div>
-          <button type="button" class="btn-ios-green" style="min-height:44px; padding:6px 14px; font-size:13px;" onclick="addCustomPlanItem('${safeId(item.id, '')}')">+ Add</button>
-        </div>`).join('');
+          ${btn}
+        </div>`;
+      }).join('');
+      listEl.scrollTop = keepScroll;
+      lastAddedPickerId = '';
     }
+    let lastAddedPickerId = '';
 
     function pushCustomPlanItem(entry) {
       const day = getCustomDay(true);
@@ -9682,6 +9722,7 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
       saveState(`Added ${entry.name} to ${CUSTOM_SLOT_LABELS[customPickerSlot]}`);
       renderCustomDietPlan();
       renderDietView();
+      renderCustomPicker();
       return true;
     }
 
@@ -9689,6 +9730,7 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
       const food = FOOD_DATABASE_LIST.find(f => f.id === foodId);
       if (!food) return;
       const mult = Number((document.getElementById('cpQty') && document.getElementById('cpQty').value) || 1) || 1;
+      lastAddedPickerId = food.id;
       pushCustomPlanItem({
         id: safeId(food.id, 'custom'),
         name: food.name,
@@ -9793,16 +9835,28 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
         listEl.innerHTML = `<div class="ios-subcard" style="text-align:center; color:var(--label-secondary); font-size:14px;">No safe foods matched "${escapeHtml(q)}" under your diet &amp; allergy filter.</div>`;
         return;
       }
-      listEl.innerHTML = safeItems.map(item => `
+      const todayKey = `${getTodayDateStr()}_${activeDay}`;
+      const todaysExtras = (d.extraFoodsByDay && Array.isArray(d.extraFoodsByDay[todayKey])) ? d.extraFoodsByDay[todayKey] : [];
+      const keepScroll = listEl.scrollTop;
+      listEl.innerHTML = safeItems.map(item => {
+        const n = todaysExtras.filter(x => x.id === item.id).length;
+        const btn = n > 0
+          ? `<button type="button" class="btn-ios-green-soft btn-added ${item.id === lastAddedFoodId ? 'pop' : ''}" style="min-height:44px; min-width:76px; padding:6px 14px; font-size:13px;" aria-label="Added ${n} time${n > 1 ? 's' : ''}. Add another ${escapeHtml(item.name)}" onclick="logDatabaseFoodItem('${safeId(item.id, '')}')">${n > 1 ? '✓ ×' + n : '✓ Added'}</button>`
+          : `<button type="button" class="btn-ios-green" style="min-height:44px; min-width:76px; padding:6px 14px; font-size:13px;" onclick="logDatabaseFoodItem('${safeId(item.id, '')}')">+ Add</button>`;
+        return `
         <div class="ios-subcard" style="padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
           <div>
             <div style="font-size:14px; font-weight:700;">${escapeHtml(item.name)}${item.junk ? ' <span style="font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:var(--sys-blue-soft); color:var(--sys-blue);">Treat</span>' : ''}</div>
             <div class="num-rounded" style="font-size:12.5px; color:var(--sys-green); font-weight:700;">${item.kcal} kcal · ${item.protein}g protein${item.carbs ? ` · ${item.carbs}g carbs` : ''}${item.fats ? ` · ${item.fats}g fat` : ''}</div>
           </div>
-          <button type="button" class="btn-ios-green" style="min-height:44px; padding:6px 14px; font-size:13px;" onclick="logDatabaseFoodItem('${safeId(item.id, '')}')">+ Add</button>
+          ${btn}
         </div>
-      `).join('');
+      `;
+      }).join('');
+      listEl.scrollTop = keepScroll;
+      lastAddedFoodId = '';
     }
+    let lastAddedFoodId = '';
 
     function logDatabaseFoodItem(foodId) {
       const food = FOOD_DATABASE_LIST.find(f => f.id === foodId);
@@ -9821,7 +9875,9 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
         protein: Math.round(food.protein * mult)
       });
       saveState(`Logged ${food.name}`);
+      lastAddedFoodId = food.id;
       renderDietView();
+      renderFoodSearchResults();
     }
 
     function removeExtraFoodLog(idx) {
