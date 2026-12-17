@@ -2839,6 +2839,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-ios-green-soft" style="min-height:44px;" onclick="openFoodSearchModal()">+ Search Indian &amp; Daily Foods</button>
+          <button type="button" class="btn-ios-blue-soft" style="min-height:44px;" onclick="openCustomDietPlanModal()">Custom Plan</button>
           <button type="button" class="btn-ios-red-soft" style="min-height:44px;" onclick="resetTodayDietChecks()">Reset Meals</button>
         </div>
       </div>
@@ -3569,7 +3570,61 @@
           <option value="2">2.0x</option>
         </select>
       </div>
+      <div id="foodCatChips" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"></div>
       <div id="foodSearchList" class="ios-stack" style="gap:8px; max-height:52vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- SHEET 7E-2: CUSTOM DIET PLAN BUILDER -->
+  <div id="customDietPlanModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customDietPlanTitle" onclick="handleBackdropClick(event, 'customDietPlanModal')">
+    <div class="ios-sheet" style="max-width:560px;" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <h3 id="customDietPlanTitle" class="sheet-title">Custom Meal Plan</h3>
+        <button type="button" class="ios-circle-btn" aria-label="Close Custom Plan" onclick="closeModal('customDietPlanModal')">✕</button>
+      </div>
+      <div id="customPlanDayRow" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div>
+      <div id="customPlanBody" class="ios-stack" style="gap:12px; max-height:56vh; overflow-y:auto;"></div>
+      <div id="customPlanTotals" class="ios-subcard num-rounded" style="margin-top:12px; padding:10px 14px; font-size:13.5px; font-weight:700;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn-ios-blue-soft" style="min-height:44px;" onclick="copyCustomPlanToAllDays()">Copy day to all days</button>
+        <button type="button" class="btn-ios-red-soft" style="min-height:44px;" onclick="clearCustomPlanDay()">Clear day (use auto plan)</button>
+        <button type="button" class="btn-ios-green" style="min-height:44px; margin-left:auto;" onclick="closeModal('customDietPlanModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEET 7E-3: CUSTOM PLAN DISH PICKER (must stay after the plan sheet so it stacks on top) -->
+  <div id="customDietPickerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customPickerTitle" onclick="handleBackdropClick(event, 'customDietPickerModal')">
+    <div class="ios-sheet" style="max-width:520px;" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <h3 id="customPickerTitle" class="sheet-title">Add Dish</h3>
+        <button type="button" class="ios-circle-btn" aria-label="Close dish picker" onclick="closeModal('customDietPickerModal')">✕</button>
+      </div>
+      <div class="field-block" style="display:flex; gap:8px;">
+        <input type="text" id="cpSearch" aria-label="Search dishes" placeholder="Search biryani, dosa, jalebi, chai..." class="ios-input" style="flex:1;" oninput="renderCustomPicker()" />
+        <select id="cpQty" aria-label="Serving multiplier" class="ios-input num-rounded" style="width:92px; padding:10px 8px;">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2.0x</option>
+        </select>
+      </div>
+      <div id="cpCats" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;"></div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--label-secondary); margin-bottom:10px;">
+        <input type="checkbox" id="cpIgnorePref" onchange="renderCustomPicker()" /> Show all dishes, ignoring my diet preference (allergy filter stays on)
+      </label>
+      <div id="cpList" class="ios-stack" style="gap:8px; max-height:34vh; overflow-y:auto;"></div>
+      <div class="ios-subcard" style="margin-top:12px; padding:12px 14px;">
+        <div style="font-size:13px; font-weight:800; margin-bottom:8px;">Create your own dish</div>
+        <input type="text" id="cpName" aria-label="Dish name" maxlength="120" placeholder="Dish name" class="ios-input" style="width:100%; margin-bottom:8px;" />
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="number" id="cpKcal" aria-label="Calories" inputmode="decimal" min="0" max="5000" placeholder="kcal" class="ios-input num-rounded" style="flex:1; min-width:70px;" />
+          <input type="number" id="cpProt" aria-label="Protein grams" inputmode="decimal" min="0" max="500" placeholder="protein g" class="ios-input num-rounded" style="flex:1; min-width:70px;" />
+          <input type="number" id="cpCarb" aria-label="Carbs grams, optional" inputmode="decimal" min="0" max="1000" placeholder="carbs g" class="ios-input num-rounded" style="flex:1; min-width:70px;" />
+          <input type="number" id="cpFat" aria-label="Fat grams, optional" inputmode="decimal" min="0" max="500" placeholder="fat g" class="ios-input num-rounded" style="flex:1; min-width:70px;" />
+        </div>
+        <button type="button" class="btn-ios-green" style="min-height:44px; margin-top:10px; width:100%;" onclick="addCustomOwnDish()">+ Add my dish</button>
+      </div>
     </div>
   </div>
 
@@ -4197,7 +4252,8 @@
         useProteinPowder: false,
         checkedMealsByDay: {},
         selectedMealOffsets: {},
-        extraFoodsByDay: {}
+        extraFoodsByDay: {},
+        customDietPlan: {}
       };
     }
 
@@ -4315,6 +4371,44 @@
     function safeNum(value, fallback = 0) {
       const n = Number(value);
       return Number.isFinite(n) ? n : fallback;
+    }
+
+    const CUSTOM_PLAN_DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    const CUSTOM_PLAN_SLOTS = ['breakfast', 'lunch', 'snack', 'dinner'];
+    const CUSTOM_PLAN_MAX_ITEMS = 12;
+
+    function sanitizeCustomDietPlan(raw) {
+      const out = {};
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+      const clamp = (v, max) => Math.min(max, Math.max(0, Math.round(safeNum(v, 0) * 10) / 10));
+      CUSTOM_PLAN_DAYS.forEach(day => {
+        const src = raw[day];
+        if (!src || typeof src !== 'object') return;
+        const dayOut = {};
+        let any = false;
+        CUSTOM_PLAN_SLOTS.forEach(slot => {
+          const list = Array.isArray(src[slot]) ? src[slot].slice(0, CUSTOM_PLAN_MAX_ITEMS) : [];
+          const seen = new Set();
+          dayOut[slot] = list.filter(it => it && typeof it === 'object').map((it, i) => {
+            let uid = safeId(it.uid, 'u' + i);
+            while (seen.has(uid)) uid = safeId(uid + i, 'u' + i);
+            seen.add(uid);
+            return {
+              uid,
+              id: safeId(it.id, 'custom'),
+              name: String(it.name == null ? '' : it.name).slice(0, 120) || 'Dish',
+              kcal: clamp(it.kcal, 5000),
+              protein: clamp(it.protein, 500),
+              carbs: clamp(it.carbs, 1000),
+              fats: clamp(it.fats, 500),
+              qty: Math.min(10, Math.max(0.25, safeNum(it.qty, 1)))
+            };
+          });
+          if (dayOut[slot].length) any = true;
+        });
+        if (any) out[day] = dayOut;
+      });
+      return out;
     }
 
     function sanitizeExtraFoodsByDay(raw) {
@@ -4457,6 +4551,7 @@
         weeklyRepeat: Object.assign({ enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 }, (parsed.weeklyRepeat && typeof parsed.weeklyRepeat === 'object') ? parsed.weeklyRepeat : {})
       };
       next.dietPlan.extraFoodsByDay = sanitizeExtraFoodsByDay(next.dietPlan.extraFoodsByDay);
+      next.dietPlan.customDietPlan = sanitizeCustomDietPlan(next.dietPlan.customDietPlan);
       if (next.weeklyRepeat) next.weeklyRepeat.activePlanId = safeId(next.weeklyRepeat.activePlanId, '');
       next.activeDayId = next.days.some(d => d.id === parsed.activeDayId) ? parsed.activeDayId : next.days[0].id;
       if (!parsed.dietPlan || !parsed.dietPlan.dayPreferences) {
@@ -8853,6 +8948,210 @@
       ]
     };
 
+    const FOOD_DB_CATEGORIES = ['All', 'Staples', 'Breakfast', 'Rice & Biryani', 'Curries & Dal', 'Non-Veg', 'Breads', 'Snacks & Fried', 'Street Food', 'Sweets', 'Beverages'];
+    const FOOD_PREF_CODES = {
+      g: ['omnivore', 'eggetarian', 'vegetarian', 'vegan'],
+      v: ['omnivore', 'eggetarian', 'vegetarian'],
+      e: ['omnivore', 'eggetarian'],
+      n: ['omnivore']
+    };
+    // Approximate values per the serving shown. Format: category|name (serving)|kcal|protein g|carbs g|fat g|diet code|allergen tags|treat flag
+    const FOOD_ROWS_RAW = `
+Breakfast|Plain Dosa (1 medium)|135|3|25|3|g||
+Breakfast|Masala Dosa (1 large, potato filling)|250|6|38|8|g||
+Breakfast|Rava Dosa (1 medium)|190|4|28|7|g|gluten|
+Breakfast|Set Dosa (2 pcs)|210|5|36|5|g||
+Breakfast|Idli (1 piece, plain)|58|2|12|0.4|g||
+Breakfast|Medu Vada (2 pcs)|260|8|28|13|g||1
+Breakfast|Upma (1 plate, 180g)|230|5|34|8|g|gluten|
+Breakfast|Ven Pongal (1 katori, 200g)|280|8|42|9|v|dairy|
+Breakfast|Uttapam (1 medium)|200|6|32|5|g||
+Breakfast|Pesarattu (2 pcs)|190|9|28|4|g||
+Breakfast|Appam (2 pcs)|180|3|34|3|g||
+Breakfast|Puttu with Kadala Curry (1 plate)|330|11|55|7|g||
+Breakfast|Aloo Paratha with Butter (1)|300|7|42|11|v|gluten,dairy|
+Breakfast|Gobi Paratha (1)|270|6|38|10|v|gluten,dairy|
+Breakfast|Paneer Paratha (1)|320|11|36|14|v|gluten,dairy|
+Breakfast|Plain Paratha with Ghee (1)|230|5|32|9|v|gluten,dairy|
+Breakfast|Poori Bhaji (2 poori + aloo sabzi)|380|7|50|17|g|gluten|1
+Breakfast|Besan Chilla (2 pcs)|200|11|22|7|g||
+Breakfast|Moong Dal Chilla (2 pcs)|190|12|24|5|g||
+Breakfast|Dhokla (4 pcs)|160|6|26|4|v|dairy|
+Breakfast|Thepla (2 pcs)|180|5|26|6|v|gluten,dairy|
+Breakfast|Egg Bhurji (2 eggs)|210|13|4|15|e|eggs|
+Breakfast|Masala Omelette (2 eggs)|220|13|3|17|e|eggs|
+Breakfast|Bread Omelette (2 slices, 2 eggs)|340|16|30|17|e|eggs,gluten|
+Breakfast|Bread Butter Toast (2 slices)|220|5|26|10|v|gluten,dairy|
+Breakfast|Sabudana Khichdi (1 plate)|350|4|55|13|g|peanuts,nuts|
+Breakfast|Misal Pav (1 plate)|450|15|55|18|g|gluten|
+Breakfast|Chole Bhature (1 plate, 2 bhature)|650|16|80|29|v|gluten,dairy|1
+Rice & Biryani|Chicken Biryani (1 plate, 350g)|550|28|65|18|n|dairy|
+Rice & Biryani|Hyderabadi Dum Chicken Biryani (1 large plate, 400g)|650|32|72|24|n|dairy|
+Rice & Biryani|Mutton Biryani (1 plate, 350g)|620|30|62|26|n|dairy|
+Rice & Biryani|Egg Biryani (1 plate, 2 eggs)|480|18|62|16|e|eggs,dairy|
+Rice & Biryani|Veg Biryani (1 plate, 350g)|420|9|68|13|v|dairy|
+Rice & Biryani|Paneer Biryani (1 plate, 350g)|500|16|65|20|v|dairy|
+Rice & Biryani|Prawn Biryani (1 plate, 350g)|500|24|64|16|n|seafood,dairy|
+Rice & Biryani|Vegetable Pulao (1 plate, 250g)|330|7|55|9|g||
+Rice & Biryani|Peas Pulao (1 plate, 250g)|340|8|56|9|g||
+Rice & Biryani|Curd Rice (1 bowl, 250g)|250|7|40|7|v|dairy|
+Rice & Biryani|Lemon Rice (1 plate, 220g)|290|5|48|8|g|peanuts,nuts|
+Rice & Biryani|Tamarind Rice / Pulihora (1 plate)|320|5|52|10|g|peanuts,nuts|
+Rice & Biryani|Tomato Rice (1 plate)|300|5|50|8|g||
+Rice & Biryani|Coconut Rice (1 plate)|340|5|50|13|g||
+Rice & Biryani|Bisi Bele Bath (1 bowl, 250g)|350|10|52|10|g||
+Rice & Biryani|Dal Khichdi (1 bowl, 250g)|250|9|42|5|g||
+Rice & Biryani|Rajma Chawal (1 plate)|450|15|75|8|g||
+Rice & Biryani|Kadhi Chawal (1 plate)|420|11|65|12|v|dairy|
+Rice & Biryani|Veg Fried Rice (1 plate, Indo-Chinese)|400|8|62|13|g|soy|
+Rice & Biryani|Chicken Fried Rice (1 plate)|480|20|60|16|n|soy,eggs|
+Curries & Dal|Dal Makhani (1 katori, 150g)|240|8|22|14|v|dairy|
+Curries & Dal|Dal Fry (1 katori, 150g)|170|9|22|5|g||
+Curries & Dal|Sambar (1 katori, 150g)|120|6|18|3|g||
+Curries & Dal|Rasam (1 katori, 150g)|60|2|10|1.5|g||
+Curries & Dal|Chole / Chana Masala (1 katori, 160g)|230|10|32|7|g||
+Curries & Dal|Palak Paneer (1 katori, 150g)|280|13|10|21|v|dairy|
+Curries & Dal|Paneer Butter Masala (1 katori, 150g)|370|13|14|29|v|dairy,nuts|
+Curries & Dal|Kadai Paneer (1 katori, 150g)|320|14|10|25|v|dairy|
+Curries & Dal|Shahi Paneer (1 katori, 150g)|390|13|13|31|v|dairy,nuts|
+Curries & Dal|Matar Paneer (1 katori, 150g)|300|13|12|22|v|dairy|
+Curries & Dal|Paneer Bhurji (100g)|260|14|6|20|v|dairy|
+Curries & Dal|Malai Kofta (1 katori, 2 koftas)|420|9|22|32|v|dairy,nuts|
+Curries & Dal|Veg Korma (1 katori, 150g)|300|6|20|22|v|dairy,nuts|
+Curries & Dal|Aloo Gobi (1 katori, 150g)|170|4|22|8|g||
+Curries & Dal|Aloo Jeera (1 katori, 150g)|180|3|26|8|g||
+Curries & Dal|Aloo Matar (1 katori, 150g)|190|5|24|8|g||
+Curries & Dal|Bhindi Masala (1 katori, 120g)|130|3|12|8|g||
+Curries & Dal|Baingan Bharta (1 katori, 150g)|150|3|14|9|g||
+Curries & Dal|Mixed Veg Curry (1 katori, 150g)|160|4|18|8|g||
+Curries & Dal|Sarson da Saag (1 katori, 150g)|190|7|12|12|v|dairy|
+Curries & Dal|Kadhi Pakora (1 katori, 150g)|220|7|18|13|v|dairy|
+Curries & Dal|Egg Curry (1 katori, 2 eggs)|290|14|8|22|e|eggs|
+Curries & Dal|Raita, Boondi or Veg (1 katori, 120g)|85|4|8|4|v|dairy|
+Non-Veg|Butter Chicken (1 katori, 200g)|440|28|12|31|n|dairy,nuts|
+Non-Veg|Chicken Tikka Masala (1 katori, 200g)|380|30|10|24|n|dairy|
+Non-Veg|Tandoori Chicken (2 pieces)|260|32|5|12|n|dairy|
+Non-Veg|Chicken Tikka (6 pcs)|240|30|4|11|n|dairy|
+Non-Veg|Chicken Korma (1 katori, 200g)|420|29|10|30|n|dairy,nuts|
+Non-Veg|Kadai Chicken (1 katori, 200g)|320|28|8|20|n||
+Non-Veg|Chicken Chettinad (1 katori, 200g)|340|28|9|22|n||
+Non-Veg|Andhra Chicken Fry (150g)|310|30|6|18|n||
+Non-Veg|Chicken 65 (6 pcs)|380|24|14|25|n|eggs|1
+Non-Veg|Chicken Lollipop (4 pcs)|420|24|16|28|n|gluten,eggs|1
+Non-Veg|Mutton Curry (1 katori, 150g)|360|26|6|26|n||
+Non-Veg|Mutton Rogan Josh (1 katori, 150g)|380|27|8|28|n|dairy|
+Non-Veg|Keema Matar (1 katori, 150g)|330|24|10|22|n||
+Non-Veg|Kerala Fish Curry (1 katori, 200g)|260|24|7|15|n|seafood|
+Non-Veg|Fish Fry, Tawa (1 piece, 120g)|290|25|8|18|n|seafood|
+Non-Veg|Prawn Masala (1 katori, 150g)|250|24|8|13|n|seafood|
+Non-Veg|Seekh Kebab (3 pcs)|300|22|6|21|n||
+Non-Veg|Chicken Kathi Roll (1)|430|22|42|19|n|gluten|1
+Non-Veg|Chicken Manchurian, dry (1 plate)|390|22|20|24|n|soy,gluten|1
+Breads|Tandoori Roti (1)|120|4|22|1.5|g|gluten|
+Breads|Missi Roti (1)|150|5|22|4.5|g|gluten|
+Breads|Rumali Roti (1)|110|3|22|1|g|gluten|
+Breads|Naan, plain (1)|260|8|45|5|v|gluten,dairy|
+Breads|Butter Naan (1)|320|8|45|11|v|gluten,dairy|
+Breads|Garlic Naan (1)|300|8|45|9|v|gluten,dairy|
+Breads|Amritsari Kulcha (1)|270|7|44|7|v|gluten,dairy|
+Breads|Lachha Paratha (1)|290|6|38|13|v|gluten,dairy|
+Breads|Bhatura (1)|300|6|40|13|v|gluten,dairy|1
+Breads|Ragi Roti / Mudde (1 medium)|110|3|22|1.5|g||
+Breads|Bajra Roti (1 medium)|125|4|24|2|g||
+Snacks & Fried|Samosa (1 aloo, 80g)|260|4|28|15|g|gluten|1
+Snacks & Fried|Kachori (1)|290|5|30|17|g|gluten|1
+Snacks & Fried|Onion Pakora / Bhaji (6 pcs)|260|5|26|15|g||1
+Snacks & Fried|Mirchi Bajji (2 pcs)|210|4|20|12|g||1
+Snacks & Fried|Aloo Bonda (2 pcs)|240|4|28|12|g||1
+Snacks & Fried|Bread Pakora (1)|250|6|28|13|g|gluten|1
+Snacks & Fried|Paneer Pakora (4 pcs)|340|13|18|24|v|dairy|1
+Snacks & Fried|Veg Cutlet (2 pcs)|220|5|28|10|g|gluten|
+Snacks & Fried|Murukku / Chakli (30g)|160|3|18|8|g||1
+Snacks & Fried|Namkeen Mixture (30g)|165|4|15|10|g|peanuts,nuts|1
+Snacks & Fried|Banana Chips (30g)|160|1|18|10|g||1
+Snacks & Fried|Potato Chips (28g pack)|150|2|15|10|g||1
+Snacks & Fried|Papad, roasted (1)|45|3|6|1|g||
+Snacks & Fried|Papad, fried (1)|90|3|6|6|g||1
+Snacks & Fried|Khakhra (1)|60|2|10|2|g|gluten|
+Snacks & Fried|Roasted Makhana (30g)|105|4|22|0.5|g||
+Snacks & Fried|Masala Peanuts (30g)|170|7|8|13|g|peanuts,nuts|1
+Snacks & Fried|Masala Maggi Noodles (1 pack)|350|8|48|14|g|gluten|1
+Street Food|Vada Pav (1)|290|6|42|11|g|gluten|1
+Street Food|Pani Puri (6 pcs)|200|3|32|7|g|gluten|1
+Street Food|Sev Puri (6 pcs)|300|5|36|15|g|gluten|1
+Street Food|Bhel Puri (1 plate)|250|6|38|9|g|peanuts,nuts|1
+Street Food|Dahi Puri (6 pcs)|290|7|38|11|v|dairy,gluten|1
+Street Food|Pav Bhaji (1 plate, 2 pav)|520|11|70|21|v|gluten,dairy|1
+Street Food|Dabeli (1)|300|6|45|11|g|gluten,peanuts|1
+Street Food|Samosa Chaat (1 plate)|340|8|42|16|v|dairy,gluten|1
+Street Food|Aloo Tikki Chaat (1 plate)|330|7|42|14|v|dairy|1
+Street Food|Ragda Pattice (1 plate)|340|10|50|11|g||
+Street Food|Paneer Kathi Roll (1)|400|13|44|18|v|dairy,gluten|1
+Street Food|Egg Roll (1)|380|14|40|18|e|eggs,gluten|1
+Street Food|Veg Momos, steamed (6 pcs)|220|7|36|5|g|gluten|
+Street Food|Chicken Momos, steamed (6 pcs)|240|14|28|8|n|gluten|
+Street Food|Gobi Manchurian, dry (1 plate)|360|7|32|22|g|soy,gluten|1
+Street Food|Paneer Chilli, dry (1 plate)|380|15|18|27|v|dairy,soy|1
+Street Food|Veg Hakka Noodles (1 plate)|420|9|62|15|g|soy,gluten|1
+Sweets|Gulab Jamun (1 pc, 40g)|150|2|22|6|v|dairy,gluten|1
+Sweets|Rasgulla (1 pc)|125|3|27|1|v|dairy|1
+Sweets|Jalebi (50g)|190|1|35|5|g|gluten|1
+Sweets|Rasmalai (1 pc)|190|6|22|8|v|dairy,nuts|1
+Sweets|Kaju Katli (2 pcs, 20g)|105|3|12|5.5|g|nuts|1
+Sweets|Besan Ladoo (1 pc)|185|3|22|10|v|dairy|1
+Sweets|Motichoor Ladoo (1 pc)|185|2|26|8|v|dairy|1
+Sweets|Mysore Pak (1 pc, 35g)|230|3|22|15|v|dairy|1
+Sweets|Gajar Halwa (1 katori, 120g)|290|5|36|14|v|dairy|1
+Sweets|Moong Dal Halwa (1 katori, 100g)|380|7|40|21|v|dairy|1
+Sweets|Sooji Halwa / Sheera (1 katori, 100g)|260|4|38|10|v|dairy,gluten|1
+Sweets|Kheer / Payasam (1 katori, 150g)|250|6|38|8|v|dairy|1
+Sweets|Milk Barfi (1 pc, 30g)|130|3|16|6|v|dairy|1
+Sweets|Peda (1 pc)|90|2|12|4|v|dairy|1
+Sweets|Soan Papdi (30g)|140|2|18|7|v|dairy,gluten|1
+Sweets|Peanut Chikki (1 pc, 25g)|125|3|16|6|g|peanuts,nuts|1
+Sweets|Kulfi (1 stick)|210|5|24|11|v|dairy,nuts|1
+Sweets|Ice Cream (1 scoop, 70g)|140|2|17|7|v|dairy|1
+Sweets|Double Ka Meetha (1 serving)|350|6|45|16|v|dairy,gluten|1
+Sweets|Shrikhand (100g)|200|5|28|7|v|dairy|1
+Sweets|Rabri (1 katori, 100g)|300|8|32|15|v|dairy,nuts|1
+Sweets|Puran Poli (1)|290|6|50|7|v|dairy,gluten|1
+Sweets|Sandesh (1 pc)|90|4|12|3|v|dairy|1
+Sweets|Modak (1 pc)|130|2|22|4|g||
+Beverages|Masala Chai (1 cup, milk + sugar)|80|2|12|3|v|dairy|
+Beverages|Chai, no sugar (1 cup)|45|2|4|2|v|dairy|
+Beverages|Filter Coffee (1 cup, milk + sugar)|80|3|11|3|v|dairy|
+Beverages|Black Coffee (1 cup, no sugar)|5|0|0|0|g||
+Beverages|Green or Black Tea (1 cup, no sugar)|2|0|0|0|g||
+Beverages|Sweet Lassi (1 glass, 250ml)|230|7|36|6|v|dairy|1
+Beverages|Mango Lassi (1 glass, 250ml)|260|7|42|6|v|dairy|1
+Beverages|Chaas / Salted Buttermilk (1 glass, 250ml)|60|3|5|3|v|dairy|
+Beverages|Mango Shake (1 glass, 300ml)|270|7|45|7|v|dairy|1
+Beverages|Banana Shake (1 glass, 300ml)|250|8|40|7|v|dairy|
+Beverages|Cold Coffee (1 glass, 300ml)|220|6|32|8|v|dairy|1
+Beverages|Badam Milk (1 glass, 250ml)|210|8|26|8|v|dairy,nuts|
+Beverages|Haldi Doodh / Turmeric Milk (1 glass)|130|7|12|6|v|dairy|
+Beverages|Thandai (1 glass, 250ml)|260|7|30|12|v|dairy,nuts|1
+Beverages|Falooda (1 glass)|380|8|55|13|v|dairy,nuts|1
+Beverages|Bournvita Milk (1 glass, 250ml)|170|7|24|5|v|dairy|
+Beverages|Nimbu Pani, sweet (1 glass, 250ml)|70|0|18|0|g||
+Beverages|Coconut Water (1 glass, 250ml)|45|1.7|9|0.5|g||
+Beverages|Sugarcane Juice (1 glass, 250ml)|180|0|45|0|g||1
+Beverages|Jaljeera (1 glass, 250ml)|30|0|7|0|g||
+Beverages|Rooh Afza Sharbat (1 glass)|100|0|25|0|g||1
+Beverages|Soft Drink / Cola (300ml)|130|0|35|0|g||1
+Beverages|Packaged Fruit Juice (200ml)|100|0|25|0|g||1
+Beverages|Fresh Orange Juice (200ml)|90|1|21|0|g||
+Staples|Sprouts Salad, Moong (1 bowl)|120|9|21|1|g||
+Staples|Boiled Chana (1 katori, 100g)|165|9|27|3|g||
+Staples|Mixed Vegetable Salad (1 bowl)|60|2|12|0.5|g||
+Staples|Apple (1 medium)|95|0.5|25|0.3|g||
+Staples|Mango (1 cup, 165g)|100|1|25|0.6|g||
+Staples|Papaya (1 cup, 140g)|60|1|15|0.2|g||
+Staples|Dates (3 pcs)|70|0.6|19|0|g||
+Staples|Almonds (10 pcs)|70|2.5|2.5|6|g|nuts|
+Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
+`;
+
     const FOOD_DATABASE_LIST = [
       { id: 'db-roti', name: 'Whole Wheat Roti / Phulka (1 medium, 35g)', kcal: 85, protein: 3, tags: ['gluten'], prefs: ['omnivore','eggetarian','vegetarian','vegan'] },
       { id: 'db-jowar-roti', name: 'Jowar / Millet Roti (1 medium)', kcal: 95, protein: 3, tags: [], prefs: ['omnivore','eggetarian','vegetarian','vegan'] },
@@ -8876,7 +9175,25 @@
       { id: 'db-banana', name: 'Banana (1 medium, 110g)', kcal: 98, protein: 1, tags: [], prefs: ['omnivore','eggetarian','vegetarian','vegan'] },
       { id: 'db-pb', name: 'Natural Peanut Butter (1 tbsp, 16g)', kcal: 95, protein: 4, tags: ['peanuts','nuts'], prefs: ['omnivore','eggetarian','vegetarian','vegan'] },
       { id: 'db-oats', name: 'Rolled Oats (50g dry)', kcal: 190, protein: 7, tags: ['gluten'], prefs: ['omnivore','eggetarian','vegetarian','vegan'] }
-    ];
+    ].map(f => Object.assign({ cat: 'Staples', junk: false }, f)).concat(
+      FOOD_ROWS_RAW.split('\n').map(l => l.trim()).filter(Boolean).map((line, idx) => {
+        const c = line.split('|');
+        const tags = (c[7] || '').split(',').map(t => t.trim()).filter(Boolean);
+        if (tags.includes('dairy')) tags.push('milk');
+        return {
+          id: 'db-' + String(c[1]).toLowerCase().replace(/\(.*$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) + '-' + idx,
+          cat: c[0],
+          name: c[1],
+          kcal: Number(c[2]) || 0,
+          protein: Number(c[3]) || 0,
+          carbs: Number(c[4]) || 0,
+          fats: Number(c[5]) || 0,
+          tags,
+          prefs: FOOD_PREF_CODES[c[6]] || FOOD_PREF_CODES.g,
+          junk: c[8] === '1'
+        };
+      })
+    );
 
     function parseAllergyTokens(rawStr) {
       return String(rawStr || '').toLowerCase().split(/[,;/]+/).map(s => s.trim()).filter(Boolean);
@@ -9059,6 +9376,7 @@
       }
 
       const { targetKcal, safeProteinG, targetCarbsG, targetFatsG, proteinPerKg } = targetCalc;
+      lastDietTargets = { kcal: targetKcal, protein: safeProteinG };
       document.getElementById('dietTargetKcal').textContent = targetKcal.toLocaleString();
       document.getElementById('dietTargetProtein').textContent = safeProteinG;
       document.getElementById('dietTargetCarbs').textContent = targetCarbsG;
@@ -9082,6 +9400,13 @@
 
       let consumedKcal = 0, consumedProtein = 0;
       document.getElementById('dietMealsContainer').innerHTML = slots.map(slot => {
+        const customItems = (d.customDietPlan && d.customDietPlan[activeDay] && d.customDietPlan[activeDay][slot.key]) || [];
+        if (customItems.length) {
+          const built = buildCustomSlotCard(slot, customItems, checkedList);
+          consumedKcal += built.kcal;
+          consumedProtein += built.protein;
+          return built.html;
+        }
         let candidates = DIET_FOOD_OPTIONS[slot.key].filter(m => isMealSafeForUser(m, dayPref, allergyTokens));
         if (slot.key === 'snack') {
           const pf = candidates.filter(m => Boolean(m.requiresPowder) === Boolean(d.useProteinPowder));
@@ -9200,9 +9525,252 @@
       }
     }
 
+    // ===== CUSTOM MEAL PLAN =====
+    let lastDietTargets = { kcal: 0, protein: 0 };
+    let customPlanDay = 'MON';
+    let customPickerSlot = 'breakfast';
+    let customPickerCat = 'All';
+    const CUSTOM_SLOT_LABELS = { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack', dinner: 'Dinner' };
+
+    function customItemCheckId(slotKey, item) { return 'cp_' + slotKey + '_' + safeId(item.uid, 'x'); }
+
+    function buildCustomSlotCard(slot, items, checkedList) {
+      let kcal = 0, protein = 0;
+      const rows = items.map(it => {
+        const cid = customItemCheckId(slot.key, it);
+        const on = checkedList.includes(cid);
+        if (on) { kcal += safeNum(it.kcal); protein += safeNum(it.protein); }
+        return `<div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0;">
+          <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            <input type="checkbox" class="ios-check-circle" ${on ? 'checked' : ''} onchange="toggleDietMealChecked('${cid}')" aria-label="Log ${escapeHtml(it.name)}" />
+            <div style="min-width:0;"><div class="${on ? 'ex-title-large done' : ''}" style="font-size:15px; font-weight:700;">${escapeHtml(it.name)}${safeNum(it.qty, 1) !== 1 ? ` <span style="color:var(--label-secondary);">(${safeNum(it.qty, 1)}x)</span>` : ''}</div></div>
+          </div>
+          <div class="num-rounded" style="text-align:right; flex-shrink:0; font-size:13px; font-weight:700;">${safeNum(it.kcal)} kcal<br><span style="color:var(--sys-green);">${safeNum(it.protein)}g protein</span></div>
+        </div>`;
+      }).join('');
+      const totK = items.reduce((a, it) => a + safeNum(it.kcal), 0);
+      const totP = items.reduce((a, it) => a + safeNum(it.protein), 0);
+      const done = items.length > 0 && items.every(it => checkedList.includes(customItemCheckId(slot.key, it)));
+      const html = `<article class="ios-card ${done ? 'all-done' : ''}">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:13px; font-weight:700; color:var(--sys-green);">${escapeHtml(slot.label)}</span>
+            <span style="font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:var(--sys-blue-soft); color:var(--sys-blue);">Custom</span>
+          </div>
+          <button type="button" class="btn-ios-blue-soft" style="min-height:40px; min-width:44px; padding:6px 12px; font-size:12.5px;" onclick="openCustomDietPlanModal()">✎ Edit</button>
+        </div>
+        ${rows}
+        <div class="num-rounded" style="font-size:12.5px; color:var(--label-secondary); font-weight:700; margin-top:6px;">Meal total: ${totK} kcal · ${Math.round(totP)}g protein</div>
+      </article>`;
+      return { html, kcal, protein };
+    }
+
+    function openCustomDietPlanModal() {
+      const d = appState.dietPlan;
+      const day = d.activeDietDay || getTodayWeekdayShort();
+      customPlanDay = CUSTOM_PLAN_DAYS.includes(day) ? day : 'MON';
+      renderCustomDietPlan();
+      openModal('customDietPlanModal');
+    }
+
+    function setCustomPlanDay(day) {
+      if (!CUSTOM_PLAN_DAYS.includes(day)) return;
+      customPlanDay = day;
+      renderCustomDietPlan();
+    }
+
+    function getCustomDay(create) {
+      const d = appState.dietPlan;
+      if (!d.customDietPlan || typeof d.customDietPlan !== 'object') d.customDietPlan = {};
+      if (!d.customDietPlan[customPlanDay] && create) {
+        d.customDietPlan[customPlanDay] = { breakfast: [], lunch: [], snack: [], dinner: [] };
+      }
+      return d.customDietPlan[customPlanDay] || null;
+    }
+
+    function renderCustomDietPlan() {
+      const dayRow = document.getElementById('customPlanDayRow');
+      const body = document.getElementById('customPlanBody');
+      const totals = document.getElementById('customPlanTotals');
+      if (!dayRow || !body || !totals) return;
+      const plan = appState.dietPlan.customDietPlan || {};
+      dayRow.innerHTML = CUSTOM_PLAN_DAYS.map(day => {
+        const has = plan[day] && CUSTOM_PLAN_SLOTS.some(sl => plan[day][sl] && plan[day][sl].length);
+        return `<button type="button" class="ios-chip ${day === customPlanDay ? 'active' : ''}" onclick="setCustomPlanDay('${day}')">${day}${has ? ' ●' : ''}</button>`;
+      }).join('');
+      const cur = plan[customPlanDay] || {};
+      let totK = 0, totP = 0, totC = 0, totF = 0;
+      body.innerHTML = CUSTOM_PLAN_SLOTS.map(slotKey => {
+        const items = cur[slotKey] || [];
+        const sk = items.reduce((a, it) => a + safeNum(it.kcal), 0);
+        const sp = items.reduce((a, it) => a + safeNum(it.protein), 0);
+        totK += sk; totP += sp;
+        totC += items.reduce((a, it) => a + safeNum(it.carbs), 0);
+        totF += items.reduce((a, it) => a + safeNum(it.fats), 0);
+        const rows = items.length ? items.map((it, idx) => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 0;">
+            <div style="min-width:0; font-size:14px; font-weight:600;">${escapeHtml(it.name)}${safeNum(it.qty, 1) !== 1 ? ` <span style="color:var(--label-secondary);">(${safeNum(it.qty, 1)}x)</span>` : ''}
+              <div class="num-rounded" style="font-size:12px; color:var(--sys-green); font-weight:700;">${safeNum(it.kcal)} kcal · ${safeNum(it.protein)}g protein</div></div>
+            <button type="button" class="btn-ios-fill" style="min-height:44px; min-width:44px; padding:6px 10px; color:var(--sys-red);" aria-label="Remove ${escapeHtml(it.name)}" onclick="removeCustomPlanItem('${slotKey}', ${idx})">✕</button>
+          </div>`).join('')
+          : `<div style="font-size:13px; color:var(--label-tertiary); padding:4px 0;">Empty: the auto plan is used for this meal.</div>`;
+        return `<div class="ios-subcard" style="padding:12px 14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <div style="font-size:14px; font-weight:800;">${CUSTOM_SLOT_LABELS[slotKey]} <span class="num-rounded" style="font-weight:700; color:var(--label-secondary); font-size:12.5px;">${sk ? sk + ' kcal' : ''}</span></div>
+            <button type="button" class="btn-ios-green-soft" style="min-height:44px; padding:6px 12px; font-size:13px;" onclick="openCustomDietPicker('${slotKey}')">+ Add dish</button>
+          </div>${rows}</div>`;
+      }).join('');
+      const t = lastDietTargets || { kcal: 0, protein: 0 };
+      totals.textContent = `${customPlanDay} total: ${Math.round(totK)} kcal · ${Math.round(totP)}g protein · ${Math.round(totC)}g carbs · ${Math.round(totF)}g fat` + (t.kcal ? `  (target ${t.kcal.toLocaleString()} kcal · ${t.protein}g protein)` : '');
+    }
+
+    function openCustomDietPicker(slotKey) {
+      if (!CUSTOM_PLAN_SLOTS.includes(slotKey)) return;
+      customPickerSlot = slotKey;
+      customPickerCat = 'All';
+      const t = document.getElementById('customPickerTitle');
+      if (t) t.textContent = `Add to ${CUSTOM_SLOT_LABELS[slotKey]} (${customPlanDay})`;
+      const inp = document.getElementById('cpSearch');
+      if (inp) inp.value = '';
+      renderCustomPicker();
+      openModal('customDietPickerModal');
+    }
+
+    function setCustomPickerCat(i) {
+      customPickerCat = FOOD_DB_CATEGORIES[i] || 'All';
+      renderCustomPicker();
+    }
+
+    function renderCustomPicker() {
+      const listEl = document.getElementById('cpList');
+      const chips = document.getElementById('cpCats');
+      if (!listEl || !chips) return;
+      const d = appState.dietPlan;
+      const activeDay = d.activeDietDay || getTodayWeekdayShort();
+      const dayPref = (d.dayPreferences && d.dayPreferences[activeDay]) || d.preference || 'omnivore';
+      const ignorePref = Boolean(document.getElementById('cpIgnorePref') && document.getElementById('cpIgnorePref').checked);
+      const allergyTokens = parseAllergyTokens(d.allergies);
+      const q = String((document.getElementById('cpSearch') && document.getElementById('cpSearch').value) || '').trim().toLowerCase();
+      chips.innerHTML = FOOD_DB_CATEGORIES.map((c, i) => `<button type="button" class="ios-chip ${c === customPickerCat ? 'active' : ''}" onclick="setCustomPickerCat(${i})">${escapeHtml(c)}</button>`).join('');
+      const items = FOOD_DATABASE_LIST.filter(item =>
+        isMealSafeForUser(item, ignorePref ? 'omnivore' : dayPref, allergyTokens) &&
+        (customPickerCat === 'All' || item.cat === customPickerCat) &&
+        (!q || item.name.toLowerCase().includes(q)));
+      if (!items.length) {
+        listEl.innerHTML = `<div class="ios-subcard" style="text-align:center; color:var(--label-secondary); font-size:14px;">No dishes matched under your filters. You can create your own below.</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map(item => `
+        <div class="ios-subcard" style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-size:14px; font-weight:700;">${escapeHtml(item.name)}${item.junk ? ' <span style="font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:var(--sys-blue-soft); color:var(--sys-blue);">Treat</span>' : ''}</div>
+            <div class="num-rounded" style="font-size:12.5px; color:var(--sys-green); font-weight:700;">${item.kcal} kcal · ${item.protein}g protein</div>
+          </div>
+          <button type="button" class="btn-ios-green" style="min-height:44px; padding:6px 14px; font-size:13px;" onclick="addCustomPlanItem('${safeId(item.id, '')}')">+ Add</button>
+        </div>`).join('');
+    }
+
+    function pushCustomPlanItem(entry) {
+      const day = getCustomDay(true);
+      const list = day[customPickerSlot];
+      if (list.length >= CUSTOM_PLAN_MAX_ITEMS) {
+        showToast(`A meal can hold up to ${CUSTOM_PLAN_MAX_ITEMS} dishes.`);
+        return false;
+      }
+      const uid = 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+      list.push(Object.assign({ uid }, entry));
+      saveState(`Added ${entry.name} to ${CUSTOM_SLOT_LABELS[customPickerSlot]}`);
+      renderCustomDietPlan();
+      renderDietView();
+      return true;
+    }
+
+    function addCustomPlanItem(foodId) {
+      const food = FOOD_DATABASE_LIST.find(f => f.id === foodId);
+      if (!food) return;
+      const mult = Number((document.getElementById('cpQty') && document.getElementById('cpQty').value) || 1) || 1;
+      pushCustomPlanItem({
+        id: safeId(food.id, 'custom'),
+        name: food.name,
+        kcal: Math.round(food.kcal * mult),
+        protein: Math.round(food.protein * mult * 10) / 10,
+        carbs: Math.round((food.carbs || 0) * mult * 10) / 10,
+        fats: Math.round((food.fats || 0) * mult * 10) / 10,
+        qty: mult
+      });
+    }
+
+    function addCustomOwnDish() {
+      const name = String((document.getElementById('cpName') || {}).value || '').trim().slice(0, 120);
+      const num = id => Math.max(0, safeNum((document.getElementById(id) || {}).value, 0));
+      const kcal = num('cpKcal');
+      if (!name) { showToast('Give your dish a name.'); return; }
+      if (!(kcal > 0)) { showToast('Enter the calories for your dish.'); return; }
+      const ok = pushCustomPlanItem({ id: 'custom', name, kcal: Math.round(Math.min(5000, kcal)), protein: Math.min(500, num('cpProt')), carbs: Math.min(1000, num('cpCarb')), fats: Math.min(500, num('cpFat')), qty: 1 });
+      if (ok) ['cpName', 'cpKcal', 'cpProt', 'cpCarb', 'cpFat'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    }
+
+    function removeCustomPlanItem(slotKey, idx) {
+      if (!CUSTOM_PLAN_SLOTS.includes(slotKey)) return;
+      const day = getCustomDay(false);
+      const list = day && day[slotKey];
+      if (!Array.isArray(list) || !list[idx]) return;
+      const removed = list.splice(idx, 1)[0];
+      saveState(`Removed ${removed.name}`, () => {
+        const dd = getCustomDay(true);
+        dd[slotKey].splice(idx, 0, removed);
+        saveState(`Restored ${removed.name}`);
+        renderCustomDietPlan();
+        renderDietView();
+      });
+      renderCustomDietPlan();
+      renderDietView();
+    }
+
+    function copyCustomPlanToAllDays() {
+      const src = getCustomDay(false);
+      if (!src || !CUSTOM_PLAN_SLOTS.some(sl => src[sl] && src[sl].length)) { showToast('Add some dishes to this day first.'); return; }
+      const d = appState.dietPlan;
+      const before = JSON.stringify(d.customDietPlan || {});
+      const clone = JSON.stringify(src);
+      CUSTOM_PLAN_DAYS.forEach(day => { d.customDietPlan[day] = JSON.parse(clone); });
+      saveState(`Copied ${customPlanDay} to all days`, () => {
+        d.customDietPlan = sanitizeCustomDietPlan(JSON.parse(before));
+        saveState('Custom plan restored');
+        renderCustomDietPlan();
+        renderDietView();
+      });
+      renderCustomDietPlan();
+      renderDietView();
+    }
+
+    function clearCustomPlanDay() {
+      const d = appState.dietPlan;
+      if (!d.customDietPlan || !d.customDietPlan[customPlanDay]) { showToast('Nothing to clear for this day.'); return; }
+      const removed = d.customDietPlan[customPlanDay];
+      const dayKey = customPlanDay;
+      delete d.customDietPlan[dayKey];
+      saveState(`Cleared custom plan for ${dayKey}`, () => {
+        d.customDietPlan[dayKey] = removed;
+        saveState('Custom plan restored');
+        renderCustomDietPlan();
+        renderDietView();
+      });
+      renderCustomDietPlan();
+      renderDietView();
+    }
+    // ===== END CUSTOM MEAL PLAN =====
+
+    let foodSearchCat = 'All';
+    function setFoodSearchCat(i) {
+      foodSearchCat = FOOD_DB_CATEGORIES[i] || 'All';
+      renderFoodSearchResults();
+    }
+
     function openFoodSearchModal() {
       const inp = document.getElementById('foodSearchInput');
       if (inp) inp.value = '';
+      foodSearchCat = 'All';
       renderFoodSearchResults();
       openModal('foodSearchModal');
     }
@@ -9216,7 +9784,11 @@
       const allergyTokens = parseAllergyTokens(d.allergies);
       const q = String((document.getElementById('foodSearchInput') && document.getElementById('foodSearchInput').value) || '').trim().toLowerCase();
 
-      const safeItems = FOOD_DATABASE_LIST.filter(item => isMealSafeForUser(item, dayPref, allergyTokens) && (!q || item.name.toLowerCase().includes(q)));
+      const chipBox = document.getElementById('foodCatChips');
+      if (chipBox) {
+        chipBox.innerHTML = FOOD_DB_CATEGORIES.map((c, i) => `<button type="button" class="ios-chip ${c === foodSearchCat ? 'active' : ''}" onclick="setFoodSearchCat(${i})">${escapeHtml(c)}</button>`).join('');
+      }
+      const safeItems = FOOD_DATABASE_LIST.filter(item => isMealSafeForUser(item, dayPref, allergyTokens) && (foodSearchCat === 'All' || item.cat === foodSearchCat) && (!q || item.name.toLowerCase().includes(q)));
       if (safeItems.length === 0) {
         listEl.innerHTML = `<div class="ios-subcard" style="text-align:center; color:var(--label-secondary); font-size:14px;">No safe foods matched "${escapeHtml(q)}" under your diet &amp; allergy filter.</div>`;
         return;
@@ -9224,10 +9796,10 @@
       listEl.innerHTML = safeItems.map(item => `
         <div class="ios-subcard" style="padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
           <div>
-            <div style="font-size:14px; font-weight:700;">${escapeHtml(item.name)}</div>
-            <div class="num-rounded" style="font-size:12.5px; color:var(--sys-green); font-weight:700;">${item.kcal} kcal · ${item.protein}g protein</div>
+            <div style="font-size:14px; font-weight:700;">${escapeHtml(item.name)}${item.junk ? ' <span style="font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:var(--sys-blue-soft); color:var(--sys-blue);">Treat</span>' : ''}</div>
+            <div class="num-rounded" style="font-size:12.5px; color:var(--sys-green); font-weight:700;">${item.kcal} kcal · ${item.protein}g protein${item.carbs ? ` · ${item.carbs}g carbs` : ''}${item.fats ? ` · ${item.fats}g fat` : ''}</div>
           </div>
-          <button type="button" class="btn-ios-green" style="min-height:44px; padding:6px 14px; font-size:13px;" onclick="logDatabaseFoodItem('${item.id}')">+ Add</button>
+          <button type="button" class="btn-ios-green" style="min-height:44px; padding:6px 14px; font-size:13px;" onclick="logDatabaseFoodItem('${safeId(item.id, '')}')">+ Add</button>
         </div>
       `).join('');
     }
@@ -10037,6 +10609,8 @@
     }
 
     window.IRONCLAN_CORE = {
+      sanitizeCustomDietPlan,
+      FOOD_DATABASE_LIST,
       calculateNutritionTargets,
       computeSleepDurationFromTimes,
       computeSleepConsistencyScore,

@@ -176,4 +176,45 @@ assert(/connect-src 'self'/.test(hdrs['Content-Security-Policy'] || ''), 'CSP mu
 assert(hdrs['X-Content-Type-Options'] === 'nosniff' && hdrs['Referrer-Policy'], 'Security headers required');
 console.log('TEST 7 (Import sanitization & security headers) PASSED');
 
+// 8. Indian food database integrity & Custom Plan sanitization
+const FDB = core.FOOD_DATABASE_LIST;
+assert(FDB.length >= 200, 'Food database should hold 200+ dishes, has ' + FDB.length);
+assert.strictEqual(new Set(FDB.map(f => f.id)).size, FDB.length, 'Food ids must be unique');
+const VALID_PREFS = ['omnivore', 'eggetarian', 'vegetarian', 'vegan'];
+FDB.forEach(f => {
+  assert(SAFE_ID.test(f.id), 'food id must be safe: ' + f.id);
+  assert(f.name && Number.isFinite(f.kcal) && f.kcal >= 0 && Number.isFinite(f.protein) && f.protein >= 0, 'bad macros: ' + f.name);
+  assert(Array.isArray(f.prefs) && f.prefs.length > 0 && f.prefs.every(p => VALID_PREFS.includes(p)), 'bad prefs: ' + f.name);
+  assert(f.prefs.includes('omnivore'), 'omnivores can eat everything: ' + f.name);
+});
+['Biryani', 'Gulab Jamun', 'Jalebi', 'Masala Chai', 'Samosa', 'Mutton Biryani'].forEach(n =>
+  assert(FDB.some(f => f.name.includes(n)), 'missing dish: ' + n));
+assert(FDB.some(f => f.cat === 'Beverages') && FDB.some(f => f.cat === 'Sweets') && FDB.some(f => f.junk), 'categories & treat flags present');
+const biryaniChicken = FDB.find(f => f.name.startsWith('Chicken Biryani'));
+assert.strictEqual(core.isMealSafeForUser(biryaniChicken, 'vegetarian', []), false, 'chicken biryani is not vegetarian');
+assert.strictEqual(core.isMealSafeForUser(FDB.find(f => f.name.startsWith('Veg Biryani')), 'vegan', ['dairy']), false, 'veg biryani has dairy');
+assert.strictEqual(core.isMealSafeForUser(FDB.find(f => f.name.startsWith('Gulab Jamun')), 'omnivore', ['dairy']), false, 'gulab jamun has dairy');
+assert.strictEqual(core.isMealSafeForUser(FDB.find(f => f.name.startsWith('Jalebi')), 'vegan', []), true, 'jalebi is vegan');
+
+const evilPlan = core.sanitizeCustomDietPlan({
+  MON: { breakfast: [{ uid: "a');alert(1);('", id: '"><img src=x onerror=alert(2)>', name: '<script>x</script>', kcal: '9e99', protein: -5, carbs: {}, fats: null, qty: 'zz' },
+                     { uid: "a');alert(1);('", id: 'db-x', name: 'Dup uid', kcal: 100, protein: 5, qty: 1 }],
+         lunch: new Array(40).fill({ uid: 'q', id: 'db-y', name: 'Many', kcal: 10, protein: 1, qty: 1 }), junk: [{ name: 'x' }] },
+  FUNDAY: { breakfast: [{ name: 'bad day' }] },
+  __proto__: { TUE: {} }
+});
+assert(!evilPlan.FUNDAY, 'unknown days are dropped');
+const eb = evilPlan.MON.breakfast;
+eb.forEach(i => {
+  assert(SAFE_ID.test(i.uid) && SAFE_ID.test(i.id), 'custom item ids must be safe');
+  ['kcal', 'protein', 'carbs', 'fats', 'qty'].forEach(k => assert(typeof i[k] === 'number' && Number.isFinite(i[k]) && i[k] >= 0, 'custom ' + k + ' finite'));
+  assert(i.kcal <= 5000 && i.qty <= 10 && i.qty >= 0.25, 'custom values clamped');
+});
+assert.strictEqual(new Set(eb.map(i => i.uid)).size, eb.length, 'custom uids unique per slot');
+assert.strictEqual(evilPlan.MON.lunch.length, 12, 'max 12 dishes per meal');
+assert(!('junk' in evilPlan.MON), 'unknown slots are dropped');
+assert.strictEqual(JSON.stringify(core.sanitizeCustomDietPlan(null)), '{}');
+assert.strictEqual(JSON.stringify(core.sanitizeCustomDietPlan([1, 2])), '{}');
+console.log('TEST 8 (Indian food database & Custom Plan sanitization) PASSED');
+
 console.log('\nALL UNIT TESTS PASSED.');
