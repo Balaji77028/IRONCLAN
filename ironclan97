@@ -4291,7 +4291,8 @@
       plannerProfile: { weight: 70, height: 175, daysPerWeek: 4, level: 'beginner', goal: 'muscle_gain', focus: 'balanced', appliedAt: '' },
       dietPlan: getDefaultDietPlan(),
       customPlans: [],
-      weeklyRepeat: { enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 }
+      weeklyRepeat: { enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 },
+      setsWeekKey: ''
     };
 
     const nowInit = new Date();
@@ -4560,6 +4561,7 @@
         plannerProfile: Object.assign({ weight: 70, height: 175, daysPerWeek: 4, level: 'beginner', goal: 'muscle_gain', focus: 'balanced', appliedAt: '' }, parsed.plannerProfile || {}),
         dietPlan: Object.assign(baseDiet, parsed.dietPlan || {}),
         customPlans: sanitizeCustomPlansArray(parsed.customPlans),
+        setsWeekKey: /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.setsWeekKey || '')) ? String(parsed.setsWeekKey) : '',
         weeklyRepeat: Object.assign({ enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 }, (parsed.weeklyRepeat && typeof parsed.weeklyRepeat === 'object') ? parsed.weeklyRepeat : {})
       };
       next.dietPlan.extraFoodsByDay = sanitizeExtraFoodsByDay(next.dietPlan.extraFoodsByDay);
@@ -4659,15 +4661,21 @@
       if (dateCaption) {
         dateCaption.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
       }
-      const repeated = applyWeeklyRepeatCheck();
+      const repeatedByPlan = applyWeeklyRepeatCheck();
+      const weekReset = applyWeeklySetCompletionReset();
+      const repeated = repeatedByPlan;
       const rolledOver = appState.lastOpenedDate !== todayStr;
-      if (rolledOver || forceWeekdaySync || repeated) {
+      if (weekReset && typeof renderActiveDayWorkout === 'function' && document.getElementById('exDoneCount')) {
+        renderDayTabs();
+        renderActiveDayWorkout();
+      }
+      if (rolledOver || forceWeekdaySync || repeated || weekReset) {
         const todayDayId = getTodayWorkoutDayId();
         if (todayDayId) appState.activeDayId = todayDayId;
         appState.dietPlan.activeDietDay = getTodayWeekdayShort();
         appState.lastOpenedDate = todayStr;
         calendarState.selectedDateStr = todayStr;
-        saveState(repeated ? 'New Week — Custom Plan Repeated' : '');
+        saveState(repeated ? 'New Week — Custom Plan Repeated' : (weekReset ? 'New week — workout ticks cleared' : ''));
       }
       lastClockDateStr = todayStr;
     }
@@ -10186,6 +10194,31 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
       return clearedSets;
     }
 
+    // Completed-set ticks live on the weekly template (no date), so they must be cleared every new
+    // week for everyone, not only when a custom plan has "Weekly Repeat" enabled. Attendance records
+    // and exercise history are untouched, so past workouts stay in the calendar.
+    function applyWeeklySetCompletionReset(nowDate = new Date()) {
+      const currentWeekKey = getLocalMondayWeekKey(nowDate);
+      const stored = typeof appState.setsWeekKey === 'string' ? appState.setsWeekKey : '';
+      if (stored === currentWeekKey) return false;
+      let cleared = 0;
+      if (stored) {
+        cleared = resetSplitCompletionForNewWeek(appState.days);
+      } else {
+        // First run after this fix: ticks carry no date, so keep only the ones backed by an
+        // 'attended' record for that weekday's date this week (and not in the future).
+        const todayStr = getTodayDateStr();
+        (appState.days || []).forEach(day => {
+          const slot = getDateForWeekdaySlot(day);
+          const rec = slot && appState.attendance && appState.attendance[slot.dateStr];
+          const backed = Boolean(slot && slot.dateStr <= todayStr && rec && rec.status === 'attended');
+          if (!backed) cleared += resetSplitCompletionForNewWeek([day]);
+        });
+      }
+      appState.setsWeekKey = currentWeekKey;
+      return true;
+    }
+
     function applyWeeklyRepeatCheck(nowDate = new Date()) {
       if (!appState.weeklyRepeat || typeof appState.weeklyRepeat !== 'object') {
         appState.weeklyRepeat = { enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 };
@@ -10665,6 +10698,7 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
     }
 
     window.IRONCLAN_CORE = {
+      applyWeeklySetCompletionReset,
       sanitizeCustomDietPlan,
       FOOD_DATABASE_LIST,
       calculateNutritionTargets,
