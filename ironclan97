@@ -2372,6 +2372,7 @@
         </div>
 
         <div class="workout-right-col">
+          <div id="warmupContainer" style="margin-bottom:14px;"></div>
           <div class="ios-section-header" style="margin-bottom:14px;">
             <h2 class="ios-section-title">Exercises</h2>
             <button type="button" class="btn-ios-primary" onclick="openExerciseModal()">+ Add Exercise</button>
@@ -3383,6 +3384,17 @@
               <button type="button" id="customBuilderAddExBtn" class="btn-ios-blue-soft" style="width:100%; min-height:36px; font-size:13px;" onclick="addCustomBuilderExercise()">+ Add Exercise to MON</button>
             </div>
           </div>
+
+          <div id="customBuilderWarmupBox" style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--separator-subtle);">
+            <div style="font-size:11px; font-weight:800; color:var(--label-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Warm-up for Day</div>
+            <div id="customBuilderWarmupList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;"></div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <select id="customBuilderWuRoutine" class="ios-input" style="width:100%;" aria-label="Warm-up routine"></select>
+              <button type="button" class="btn-ios-blue-soft" style="width:100%; min-height:36px; font-size:13px;" onclick="addCustomBuilderWarmupRoutine()">+ Add routine</button>
+              <select id="customBuilderWuSelect" class="ios-input" style="width:100%;" aria-label="Single warm-up"></select>
+              <button type="button" id="customBuilderAddWuBtn" class="btn-ios-blue-soft" style="width:100%; min-height:36px; font-size:13px;" onclick="addCustomBuilderWarmup()">+ Add warm-up</button>
+            </div>
+          </div>
         </div>
 
         <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; font-weight:700; color:var(--label-primary); cursor:pointer;">
@@ -3601,6 +3613,30 @@
         <button type="button" class="btn-ios-blue-soft" style="min-height:44px;" onclick="copyCustomPlanToAllDays()">Copy day to all days</button>
         <button type="button" class="btn-ios-red-soft" style="min-height:44px;" onclick="clearCustomPlanDay()">Clear day (use auto plan)</button>
         <button type="button" class="btn-ios-green" style="min-height:44px; margin-left:auto;" onclick="closeModal('customDietPlanModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEET 7F-0: WARM-UP PICKER -->
+  <div id="warmupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="warmupModalTitle" onclick="handleBackdropClick(event, 'warmupModal')">
+    <div class="ios-sheet" style="max-width:520px;" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <h3 id="warmupModalTitle" class="sheet-title">Add Warm-up</h3>
+        <button type="button" class="ios-circle-btn" aria-label="Close warm-up picker" onclick="closeModal('warmupModal')">✕</button>
+      </div>
+      <div style="font-size:12px; font-weight:800; color:var(--label-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Quick routines</div>
+      <div id="warmupRoutineRow" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div>
+      <div id="warmupTypeChips" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;"></div>
+      <div id="warmupPickerList" class="ios-stack" style="gap:8px; max-height:34vh; overflow-y:auto;"></div>
+      <div class="ios-subcard" style="margin-top:12px; padding:12px 14px;">
+        <div style="font-size:13px; font-weight:800; margin-bottom:8px;">Create your own warm-up</div>
+        <input type="text" id="wuName" aria-label="Warm-up name" maxlength="80" placeholder="Warm-up name" class="ios-input" style="width:100%; margin-bottom:8px;" />
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <select id="wuType" aria-label="Warm-up type" class="ios-input" style="flex:2; min-width:120px;"></select>
+          <select id="wuMode" aria-label="Seconds or reps" class="ios-input" style="flex:1; min-width:84px;"><option value="time">Seconds</option><option value="reps">Reps</option></select>
+          <input type="number" id="wuAmount" aria-label="Amount" inputmode="numeric" min="1" max="1800" value="30" class="ios-input num-rounded" style="flex:1; min-width:70px;" />
+        </div>
+        <button type="button" class="btn-ios-green" style="min-height:44px; margin-top:10px; width:100%;" onclick="addCustomWarmupFromForm()">+ Add my warm-up</button>
       </div>
     </div>
   </div>
@@ -4130,6 +4166,98 @@
       return list;
     }
 
+    // ===== WARM-UP SECTION =====
+    const WARMUP_TYPES = [
+      { key: 'cardio', label: 'Cardio' },
+      { key: 'dynamic', label: 'Dynamic Stretch' },
+      { key: 'mobility', label: 'Mobility' },
+      { key: 'activation', label: 'Activation' }
+    ];
+    const WARMUP_MAX_PER_DAY = 20;
+    // mode 'time' = seconds, mode 'reps' = repetitions
+    const WARMUP_CATALOG = [
+      { id: 'jumping-jacks', name: 'Jumping Jacks', type: 'cardio', mode: 'time', amount: 45 },
+      { id: 'jump-rope', name: 'Jump Rope', type: 'cardio', mode: 'time', amount: 60 },
+      { id: 'high-knees', name: 'High Knees', type: 'cardio', mode: 'time', amount: 30 },
+      { id: 'butt-kicks', name: 'Butt Kicks', type: 'cardio', mode: 'time', amount: 30 },
+      { id: 'easy-jog', name: 'Easy Jog / Treadmill Walk', type: 'cardio', mode: 'time', amount: 300 },
+      { id: 'easy-bike', name: 'Easy Bike', type: 'cardio', mode: 'time', amount: 300 },
+      { id: 'easy-row', name: 'Easy Rowing Machine', type: 'cardio', mode: 'time', amount: 180 },
+      { id: 'shadow-boxing', name: 'Shadow Boxing', type: 'cardio', mode: 'time', amount: 60 },
+      { id: 'mountain-climbers', name: 'Mountain Climbers', type: 'cardio', mode: 'time', amount: 30 },
+      { id: 'arm-circles', name: 'Arm Circles', type: 'dynamic', mode: 'reps', amount: 20 },
+      { id: 'leg-swings-fb', name: 'Leg Swings (Front-Back)', type: 'dynamic', mode: 'reps', amount: 15 },
+      { id: 'leg-swings-side', name: 'Leg Swings (Side)', type: 'dynamic', mode: 'reps', amount: 15 },
+      { id: 'lunge-twist', name: 'Walking Lunge with Twist', type: 'dynamic', mode: 'reps', amount: 10 },
+      { id: 'inchworm', name: 'Inchworm', type: 'dynamic', mode: 'reps', amount: 8 },
+      { id: 'worlds-greatest', name: "World's Greatest Stretch", type: 'dynamic', mode: 'reps', amount: 6 },
+      { id: 'torso-twists', name: 'Standing Torso Twists', type: 'dynamic', mode: 'reps', amount: 20 },
+      { id: 'knee-hugs', name: 'Walking Knee Hugs', type: 'dynamic', mode: 'reps', amount: 10 },
+      { id: 'hip-openers', name: 'Standing Hip Openers', type: 'dynamic', mode: 'reps', amount: 10 },
+      { id: 'cat-cow', name: 'Cat-Cow', type: 'mobility', mode: 'reps', amount: 10 },
+      { id: 'thoracic-rotation', name: 'Thoracic Rotations (Open Book)', type: 'mobility', mode: 'reps', amount: 8 },
+      { id: 'hip-circles', name: 'Hip Circles', type: 'mobility', mode: 'reps', amount: 10 },
+      { id: 'shoulder-dislocates', name: 'Shoulder Dislocates (Band)', type: 'mobility', mode: 'reps', amount: 12 },
+      { id: 'ankle-rocks', name: 'Ankle Rocks', type: 'mobility', mode: 'reps', amount: 12 },
+      { id: 'hip-9090', name: '90/90 Hip Switches', type: 'mobility', mode: 'reps', amount: 8 },
+      { id: 'wrist-circles', name: 'Wrist Circles', type: 'mobility', mode: 'reps', amount: 15 },
+      { id: 'neck-rolls', name: 'Neck Rolls', type: 'mobility', mode: 'reps', amount: 8 },
+      { id: 'deep-squat-hold', name: 'Deep Squat Hold', type: 'mobility', mode: 'time', amount: 45 },
+      { id: 'glute-bridge', name: 'Glute Bridge', type: 'activation', mode: 'reps', amount: 15 },
+      { id: 'band-pull-apart', name: 'Band Pull-Aparts', type: 'activation', mode: 'reps', amount: 15 },
+      { id: 'scap-pushup', name: 'Scapular Push-Ups', type: 'activation', mode: 'reps', amount: 12 },
+      { id: 'bird-dog', name: 'Bird Dog', type: 'activation', mode: 'reps', amount: 10 },
+      { id: 'dead-bug', name: 'Dead Bug', type: 'activation', mode: 'reps', amount: 10 },
+      { id: 'band-lateral-walk', name: 'Banded Lateral Walk', type: 'activation', mode: 'reps', amount: 12 },
+      { id: 'face-pull-light', name: 'Face Pulls (Light)', type: 'activation', mode: 'reps', amount: 15 },
+      { id: 'plank-hold', name: 'Plank Hold', type: 'activation', mode: 'time', amount: 30 },
+      { id: 'cuff-external', name: 'Rotator Cuff External Rotation', type: 'activation', mode: 'reps', amount: 12 }
+    ];
+    const WARMUP_ROUTINES = [
+      { key: 'general', label: 'General Full-Body', items: ['jumping-jacks', 'arm-circles', 'leg-swings-fb', 'inchworm', 'cat-cow', 'glute-bridge'] },
+      { key: 'upper', label: 'Upper Body', items: ['jump-rope', 'arm-circles', 'shoulder-dislocates', 'thoracic-rotation', 'scap-pushup', 'band-pull-apart'] },
+      { key: 'lower', label: 'Lower Body', items: ['easy-bike', 'leg-swings-fb', 'hip-circles', 'deep-squat-hold', 'glute-bridge', 'band-lateral-walk'] },
+      { key: 'push', label: 'Push (Chest, Shoulders, Triceps)', items: ['jumping-jacks', 'arm-circles', 'shoulder-dislocates', 'scap-pushup', 'cuff-external'] },
+      { key: 'pull', label: 'Pull (Back, Biceps)', items: ['easy-row', 'cat-cow', 'thoracic-rotation', 'band-pull-apart', 'face-pull-light'] },
+      { key: 'core', label: 'Core & Conditioning', items: ['high-knees', 'torso-twists', 'worlds-greatest', 'dead-bug', 'bird-dog', 'plank-hold'] }
+    ];
+
+    function makeWarmupId() {
+      return 'wu-' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+    }
+
+    function makeWarmupItem(entry) {
+      return { id: makeWarmupId(), name: entry.name, type: entry.type, mode: entry.mode, amount: entry.amount, done: false };
+    }
+
+    function buildWarmupRoutine(routineKey) {
+      const routine = WARMUP_ROUTINES.find(r => r.key === routineKey);
+      if (!routine) return [];
+      return routine.items.map(cid => WARMUP_CATALOG.find(c => c.id === cid)).filter(Boolean).map(makeWarmupItem);
+    }
+
+    function sanitizeWarmupList(raw) {
+      if (!Array.isArray(raw)) return [];
+      const seen = new Set();
+      return raw.slice(0, WARMUP_MAX_PER_DAY).filter(w => w && typeof w === 'object').map((w, i) => {
+        const base = safeId(w.id, 'wu-' + i).slice(0, 56);
+        let id = base, n = 1;
+        while (seen.has(id)) { id = base + '-' + n; n += 1; }
+        seen.add(id);
+        const mode = w.mode === 'reps' ? 'reps' : 'time';
+        const amount = Math.round(safeNum(w.amount, mode === 'time' ? 30 : 10));
+        return {
+          id,
+          name: String(w.name == null ? '' : w.name).slice(0, 80) || 'Warm-up',
+          type: WARMUP_TYPES.some(t => t.key === w.type) ? w.type : 'dynamic',
+          mode,
+          amount: Math.max(1, Math.min(mode === 'time' ? 1800 : 200, amount)),
+          done: Boolean(w.done)
+        };
+      });
+    }
+    // ===== END WARM-UP DATA =====
+
     function getDefaultDays() {
       return [
         {
@@ -4403,8 +4531,9 @@
           const list = Array.isArray(src[slot]) ? src[slot].slice(0, CUSTOM_PLAN_MAX_ITEMS) : [];
           const seen = new Set();
           dayOut[slot] = list.filter(it => it && typeof it === 'object').map((it, i) => {
-            let uid = safeId(it.uid, 'u' + i);
-            while (seen.has(uid)) uid = safeId(uid + i, 'u' + i);
+            const uidBase = safeId(it.uid, 'u' + i).slice(0, 56);
+            let uid = uidBase, un = 1;
+            while (seen.has(uid)) { uid = uidBase + '-' + un; un += 1; }
             seen.add(uid);
             return {
               uid,
@@ -4495,7 +4624,8 @@
           id: slot.id,
           shortLabel: slot.shortLabel,
           title: (matched && matched.title) ? String(matched.title) : 'Rest & Recovery Day',
-          exercises: matched && Array.isArray(matched.exercises) ? matched.exercises : []
+          exercises: matched && Array.isArray(matched.exercises) ? matched.exercises : [],
+          warmup: matched && Array.isArray(matched.warmup) ? matched.warmup : []
         };
       });
     }
@@ -4514,6 +4644,7 @@
           id: idStr,
           shortLabel,
           title: String(day.title || `Day ${idx + 1} Workout`),
+          warmup: sanitizeWarmupList(day.warmup),
           exercises: Array.isArray(day.exercises) ? day.exercises.map((ex, eIdx) => ({
             id: safeId(ex && ex.id, `ex-${idx}-${eIdx}-${Date.now()}`),
             name: String(ex.name || 'Exercise'),
@@ -6026,6 +6157,7 @@
       if (innerRing) innerRing.style.strokeDashoffset = (238.76 * (1 - exRatio)).toFixed(2);
 
       renderWorkoutCalendarSyncBar(day, slotDate ? slotDate.dateStr : getTodayDateStr());
+      renderWarmupSection(day);
 
       const container = document.getElementById('exercisesContainer');
       if (day.exercises.length === 0) {
@@ -8700,7 +8832,8 @@
 
       appState.days = weekKeys.map((shortLabel, idx) => {
         const block = workouts[chosen[idx]] || workouts.recovery;
-        return { id: weekIds[idx], shortLabel, title: block.title, exercises: JSON.parse(JSON.stringify(block.exercises)) };
+        const routineMap = { push: 'push', pushB: 'push', pull: 'pull', pullB: 'pull', legs: 'lower', legsB: 'lower', lower: 'lower', upper: 'upper', fullA: 'general', fullB: 'general', conditioning: 'core' };
+        return { id: weekIds[idx], shortLabel, title: block.title, warmup: buildWarmupRoutine(routineMap[chosen[idx]]), exercises: JSON.parse(JSON.stringify(block.exercises)) };
       });
       appState.activeDayId = getTodayWorkoutDayId() || 'day-mon';
       appState.dietPlan.weight = weight;
@@ -10182,6 +10315,9 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
     function resetSplitCompletionForNewWeek(daysArr) {
       let clearedSets = 0;
       (daysArr || []).forEach(day => {
+        (day.warmup || []).forEach(w => {
+          if (w.done) { w.done = false; clearedSets += 1; }
+        });
         (day.exercises || []).forEach(ex => {
           (ex.sets || []).forEach(set => {
             if (set.done) {
@@ -10266,7 +10402,8 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
           id: slot.id,
           shortLabel: slot.shortLabel,
           title: matched && matched.title ? String(matched.title) : (clonedEx.length === 0 ? 'Rest & Recovery Day' : `${slot.fullLabel} Training`),
-          exercises: clonedEx
+          exercises: clonedEx,
+          warmup: sanitizeWarmupList(matched && matched.warmup).map(w => Object.assign(w, { done: false }))
         };
       });
     }
@@ -10348,7 +10485,7 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
         pillsEl.innerHTML = customPlanDraft.days.map((d, idx) => {
           const isSel = idx === customPlanDraft.selectedDayIdx;
           const isRest = d.exercises.length === 0 && /REST/i.test(d.title || '');
-          const countLabel = isRest ? 'REST' : `${d.exercises.length} ex`;
+          const countLabel = isRest ? 'REST' : `${d.exercises.length} ex${d.warmup && d.warmup.length ? ' +WU' : ''}`;
           const bg = isSel ? 'var(--brand)' : 'var(--fill-tertiary)';
           const fg = isSel ? '#000000' : 'var(--label-primary)';
           const border = isSel ? 'var(--brand)' : 'var(--separator-subtle)';
@@ -10375,6 +10512,7 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
         if (addBtn) addBtn.textContent = `+ Add Exercise to ${day.shortLabel}`;
         const addBox = document.getElementById('customBuilderAddExerciseBox');
         if (addBox) addBox.classList.toggle('hidden', isRest);
+        renderCustomBuilderWarmup(day, isRest);
 
         const exListEl = document.getElementById('customBuilderExercisesList');
         if (exListEl) {
@@ -10401,6 +10539,269 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
       renderSavedCustomPlansList();
     }
 
+    // ===== WARM-UP SECTION (daily view) =====
+    let warmupPickerType = 'all';
+
+    function warmupAmountLabel(w) {
+      const a = Number(w.amount) || 0;
+      if (w.mode === 'reps') return `${a} reps`;
+      return a >= 120 && a % 60 === 0 ? `${a / 60} min` : (a >= 90 ? `${Math.floor(a / 60)}m ${a % 60 ? (a % 60) + 's' : ''}`.trim() : `${a}s`);
+    }
+
+    function warmupTypeLabel(key) {
+      const t = WARMUP_TYPES.find(x => x.key === key);
+      return t ? t.label : 'Warm-up';
+    }
+
+    function warmupMinutes(list) {
+      const secs = list.reduce((a, w) => a + (w.mode === 'reps' ? (Number(w.amount) || 0) * 3 : (Number(w.amount) || 0)), 0);
+      return Math.max(1, Math.round(secs / 60));
+    }
+
+    function getActiveDayWarmup(create) {
+      const day = getActiveDay();
+      if (!day) return null;
+      if (!Array.isArray(day.warmup)) {
+        if (!create) return [];
+        day.warmup = [];
+      }
+      return day.warmup;
+    }
+
+    function renderWarmupSection(day) {
+      const box = document.getElementById('warmupContainer');
+      if (!box || !day) return;
+      const list = Array.isArray(day.warmup) ? day.warmup : [];
+      if (!list.length && !(day.exercises && day.exercises.length)) { box.innerHTML = ''; return; }
+      if (!list.length) {
+        box.innerHTML = `
+          <div class="ios-card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div>
+              <div style="font-size:16px; font-weight:800;">Warm-up</div>
+              <div style="font-size:13px; color:var(--label-secondary); margin-top:2px;">Prime your joints and muscles before lifting.</div>
+            </div>
+            <button type="button" class="btn-ios-green-soft" style="min-height:44px; padding:7px 14px; font-size:13.5px;" onclick="openWarmupModal()">+ Add Warm-up</button>
+          </div>`;
+        return;
+      }
+      const doneCount = list.filter(w => w.done).length;
+      const allDone = doneCount === list.length;
+      const rows = list.map(w => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid var(--separator);">
+          <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            <input type="checkbox" class="ios-check-circle" ${w.done ? 'checked' : ''} onchange="toggleWarmupDone('${safeId(w.id, '')}')" aria-label="Complete ${escapeHtml(w.name)}" />
+            <div style="min-width:0;">
+              <div class="${w.done ? 'ex-title-large done' : ''}" style="font-size:15px; font-weight:700;">${escapeHtml(w.name)}</div>
+              <span class="ios-badge" style="font-size:11px;">${escapeHtml(warmupTypeLabel(w.type))}</span>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+            <div class="ios-metric-pill">
+              <button type="button" class="step-mini-btn" aria-label="Decrease ${escapeHtml(w.name)}" onclick="stepWarmupAmount('${safeId(w.id, '')}', -1)">−</button>
+              <span class="num-rounded" style="min-width:54px; text-align:center; font-size:13px; font-weight:800;">${escapeHtml(warmupAmountLabel(w))}</span>
+              <button type="button" class="step-mini-btn" aria-label="Increase ${escapeHtml(w.name)}" onclick="stepWarmupAmount('${safeId(w.id, '')}', 1)">+</button>
+            </div>
+            <button type="button" class="btn-ios-red-soft" style="min-height:44px; min-width:44px; padding:6px 10px;" aria-label="Remove ${escapeHtml(w.name)}" onclick="removeWarmup('${safeId(w.id, '')}')">✕</button>
+          </div>
+        </div>`).join('');
+      box.innerHTML = `
+        <article class="ios-card ${allDone ? 'all-done' : ''}" style="padding:14px 16px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <div>
+              <div style="font-size:16px; font-weight:800;">Warm-up ${allDone ? '<span style="color:var(--sys-green);">✓</span>' : ''}</div>
+              <div class="num-rounded" style="font-size:12.5px; font-weight:700; color:var(--label-secondary);">${doneCount}/${list.length} done · about ${warmupMinutes(list)} min</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-ios-blue-soft" style="min-height:44px; padding:6px 12px; font-size:13px;" onclick="toggleAllWarmups(${allDone ? 'false' : 'true'})">${allDone ? 'Reset' : 'Mark all'}</button>
+              <button type="button" class="btn-ios-green-soft" style="min-height:44px; padding:6px 12px; font-size:13px;" onclick="openWarmupModal()">+ Add</button>
+            </div>
+          </div>
+          ${rows}
+        </article>`;
+    }
+
+    function toggleWarmupDone(id) {
+      const list = getActiveDayWarmup(false);
+      const w = list && list.find(x => x.id === id);
+      if (!w) return;
+      w.done = !w.done;
+      saveState(w.done ? `${w.name} done` : 'Warm-up unchecked');
+      renderWarmupSection(getActiveDay());
+    }
+
+    function toggleAllWarmups(checked) {
+      const list = getActiveDayWarmup(false);
+      if (!list || !list.length) return;
+      list.forEach(w => { w.done = Boolean(checked); });
+      saveState(checked ? 'Warm-up complete' : 'Warm-up reset');
+      renderWarmupSection(getActiveDay());
+    }
+
+    function stepWarmupAmount(id, dir) {
+      const list = getActiveDayWarmup(false);
+      const w = list && list.find(x => x.id === id);
+      if (!w) return;
+      const step = w.mode === 'time' ? (w.amount >= 120 ? 30 : 5) : 1;
+      const max = w.mode === 'time' ? 1800 : 200;
+      w.amount = Math.max(1, Math.min(max, Math.round(w.amount + dir * step)));
+      saveState('');
+      renderWarmupSection(getActiveDay());
+    }
+
+    function removeWarmup(id) {
+      const list = getActiveDayWarmup(false);
+      const idx = list ? list.findIndex(x => x.id === id) : -1;
+      if (idx < 0) return;
+      const removed = list.splice(idx, 1)[0];
+      const dayId = getActiveDay().id;
+      saveState(`Removed ${removed.name}`, () => {
+        const day = appState.days.find(d => d.id === dayId);
+        if (!day) return;
+        if (!Array.isArray(day.warmup)) day.warmup = [];
+        day.warmup.splice(Math.min(idx, day.warmup.length), 0, removed);
+        saveState(`Restored ${removed.name}`);
+        renderWarmupSection(getActiveDay());
+        if (!document.getElementById('warmupModal').classList.contains('hidden')) renderWarmupPicker();
+      });
+      renderWarmupSection(getActiveDay());
+      if (!document.getElementById('warmupModal').classList.contains('hidden')) renderWarmupPicker();
+    }
+
+    function openWarmupModal() {
+      warmupPickerType = 'all';
+      const day = getActiveDay();
+      const title = document.getElementById('warmupModalTitle');
+      if (title && day) title.textContent = `Add Warm-up · ${day.shortLabel}`;
+      const sel = document.getElementById('wuType');
+      if (sel && !sel.options.length) sel.innerHTML = WARMUP_TYPES.map(t => `<option value="${t.key}">${escapeHtml(t.label)}</option>`).join('');
+      renderWarmupPicker();
+      openModal('warmupModal');
+    }
+
+    function setWarmupPickerType(key) {
+      warmupPickerType = key === 'all' || WARMUP_TYPES.some(t => t.key === key) ? key : 'all';
+      renderWarmupPicker();
+    }
+
+    function renderWarmupPicker() {
+      const listEl = document.getElementById('warmupPickerList');
+      const chips = document.getElementById('warmupTypeChips');
+      const routines = document.getElementById('warmupRoutineRow');
+      if (!listEl || !chips || !routines) return;
+      const current = getActiveDayWarmup(false) || [];
+      routines.innerHTML = WARMUP_ROUTINES.map(r => `<button type="button" class="btn-ios-blue-soft" style="min-height:40px; padding:6px 12px; font-size:12.5px;" onclick="addWarmupRoutineToDay('${r.key}')">${escapeHtml(r.label)}</button>`).join('');
+      const types = [{ key: 'all', label: 'All' }].concat(WARMUP_TYPES);
+      chips.innerHTML = types.map(t => `<button type="button" class="ios-chip ${t.key === warmupPickerType ? 'active' : ''}" onclick="setWarmupPickerType('${t.key}')">${escapeHtml(t.label)}</button>`).join('');
+      const keep = listEl.scrollTop;
+      listEl.innerHTML = WARMUP_CATALOG.filter(c => warmupPickerType === 'all' || c.type === warmupPickerType).map(c => {
+        const n = current.filter(w => w.name === c.name).length;
+        const btn = n > 0
+          ? `<button type="button" class="btn-ios-green-soft btn-added" style="min-height:44px; min-width:76px; padding:6px 14px; font-size:13px;" aria-label="Added ${n} time${n > 1 ? 's' : ''}. Add another ${escapeHtml(c.name)}" onclick="addWarmupFromCatalog('${c.id}')">${n > 1 ? '✓ ×' + n : '✓ Added'}</button>`
+          : `<button type="button" class="btn-ios-green" style="min-height:44px; min-width:76px; padding:6px 14px; font-size:13px;" onclick="addWarmupFromCatalog('${c.id}')">+ Add</button>`;
+        return `<div class="ios-subcard" style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div><div style="font-size:14px; font-weight:700;">${escapeHtml(c.name)}</div>
+          <div class="num-rounded" style="font-size:12.5px; color:var(--sys-green); font-weight:700;">${escapeHtml(warmupTypeLabel(c.type))} · ${escapeHtml(warmupAmountLabel(c))}</div></div>${btn}</div>`;
+      }).join('');
+      listEl.scrollTop = keep;
+    }
+
+    function pushWarmupToActiveDay(items) {
+      const list = getActiveDayWarmup(true);
+      let added = 0;
+      items.forEach(it => {
+        if (list.length >= WARMUP_MAX_PER_DAY) return;
+        list.push(it); added += 1;
+      });
+      if (!added) { showToast(`A day can hold up to ${WARMUP_MAX_PER_DAY} warm-ups.`); return 0; }
+      saveState(added === 1 ? `Added ${items[0].name}` : `Added ${added} warm-ups`);
+      renderWarmupSection(getActiveDay());
+      renderWarmupPicker();
+      return added;
+    }
+
+    function addWarmupFromCatalog(catId) {
+      const c = WARMUP_CATALOG.find(x => x.id === catId);
+      if (c) pushWarmupToActiveDay([makeWarmupItem(c)]);
+    }
+
+    function addWarmupRoutineToDay(key) {
+      const have = new Set((getActiveDayWarmup(false) || []).map(w => w.name));
+      const items = buildWarmupRoutine(key).filter(it => !have.has(it.name));
+      if (!items.length) { showToast('That routine is already in this day.'); return; }
+      pushWarmupToActiveDay(items);
+    }
+
+    function addCustomWarmupFromForm() {
+      const name = String((document.getElementById('wuName') || {}).value || '').trim().slice(0, 80);
+      if (!name) { showToast('Give your warm-up a name.'); return; }
+      const type = (document.getElementById('wuType') || {}).value;
+      const mode = (document.getElementById('wuMode') || {}).value === 'reps' ? 'reps' : 'time';
+      const amount = Math.max(1, Math.min(mode === 'time' ? 1800 : 200, Math.round(safeNum((document.getElementById('wuAmount') || {}).value, 30))));
+      const added = pushWarmupToActiveDay([{ id: makeWarmupId(), name, type: WARMUP_TYPES.some(t => t.key === type) ? type : 'dynamic', mode, amount, done: false }]);
+      if (added) { const el = document.getElementById('wuName'); if (el) el.value = ''; }
+    }
+
+    // ===== WARM-UP in the custom weekly plan builder =====
+    function renderCustomBuilderWarmup(day, isRest) {
+      const box = document.getElementById('customBuilderWarmupBox');
+      if (!box) return;
+      box.classList.toggle('hidden', Boolean(isRest));
+      const routineSel = document.getElementById('customBuilderWuRoutine');
+      if (routineSel && !routineSel.options.length) {
+        routineSel.innerHTML = WARMUP_ROUTINES.map(r => `<option value="${r.key}">${escapeHtml(r.label)} routine</option>`).join('');
+      }
+      const wuSel = document.getElementById('customBuilderWuSelect');
+      if (wuSel && !wuSel.options.length) {
+        wuSel.innerHTML = WARMUP_TYPES.map(t => `<optgroup label="${escapeHtml(t.label)}">${WARMUP_CATALOG.map((c, i) => c.type === t.key ? `<option value="${i}">${escapeHtml(c.name)} (${escapeHtml(warmupAmountLabel(c))})</option>` : '').join('')}</optgroup>`).join('');
+      }
+      const addBtn = document.getElementById('customBuilderAddWuBtn');
+      if (addBtn) addBtn.textContent = `+ Add warm-up to ${day.shortLabel}`;
+      const listEl = document.getElementById('customBuilderWarmupList');
+      if (!listEl) return;
+      const list = Array.isArray(day.warmup) ? day.warmup : [];
+      listEl.innerHTML = list.length ? list.map((w, i) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:var(--bg-secondary);">
+          <div style="min-width:0;">
+            <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(w.name)}</div>
+            <div style="font-size:11.5px; color:var(--label-secondary); font-weight:600;">${escapeHtml(warmupTypeLabel(w.type))} · ${escapeHtml(warmupAmountLabel(w))}</div>
+          </div>
+          <button type="button" class="btn-ios-fill" style="min-height:44px; min-width:44px; padding:3px 9px; font-size:12px; color:var(--sys-red);" aria-label="Remove ${escapeHtml(w.name)}" onclick="removeCustomBuilderWarmup(${i})">✕</button>
+        </div>`).join('')
+        : `<div style="font-size:12.5px; color:var(--label-secondary); padding:8px 10px; border-radius:10px; background:var(--bg-secondary);">No warm-up for this day yet.</div>`;
+    }
+
+    function addCustomBuilderWarmup() {
+      const day = customPlanDraft.days[customPlanDraft.selectedDayIdx];
+      const sel = document.getElementById('customBuilderWuSelect');
+      if (!day || !sel) return;
+      const c = WARMUP_CATALOG[Number(sel.value)];
+      if (!c) return;
+      if (!Array.isArray(day.warmup)) day.warmup = [];
+      if (day.warmup.length >= WARMUP_MAX_PER_DAY) { showToast(`A day can hold up to ${WARMUP_MAX_PER_DAY} warm-ups.`); return; }
+      day.warmup.push(makeWarmupItem(c));
+      renderCustomWeekPlanModal();
+    }
+
+    function addCustomBuilderWarmupRoutine() {
+      const day = customPlanDraft.days[customPlanDraft.selectedDayIdx];
+      const sel = document.getElementById('customBuilderWuRoutine');
+      if (!day || !sel) return;
+      if (!Array.isArray(day.warmup)) day.warmup = [];
+      const have = new Set(day.warmup.map(w => w.name));
+      const items = buildWarmupRoutine(sel.value).filter(it => !have.has(it.name)).slice(0, Math.max(0, WARMUP_MAX_PER_DAY - day.warmup.length));
+      if (!items.length) { showToast('Nothing new to add from that routine.'); return; }
+      day.warmup.push(...items);
+      renderCustomWeekPlanModal();
+    }
+
+    function removeCustomBuilderWarmup(i) {
+      const day = customPlanDraft.days[customPlanDraft.selectedDayIdx];
+      if (!day || !Array.isArray(day.warmup)) return;
+      day.warmup.splice(i, 1);
+      renderCustomWeekPlanModal();
+    }
+    // ===== END WARM-UP SECTION =====
+
     function selectCustomBuilderDay(idx) {
       if (idx < 0 || idx >= customPlanDraft.days.length) return;
       customPlanDraft.selectedDayIdx = idx;
@@ -10422,6 +10823,7 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
       if (!day) return;
       if (isRest) {
         day.exercises = [];
+        day.warmup = [];
         day.title = 'Rest & Recovery Day';
       } else {
         if (/REST/i.test(day.title || '')) {
@@ -10698,6 +11100,11 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
     }
 
     window.IRONCLAN_CORE = {
+      sanitizeWarmupList,
+      sanitizeDaysArray,
+      WARMUP_CATALOG,
+      WARMUP_ROUTINES,
+      buildWarmupRoutine,
       applyWeeklySetCompletionReset,
       sanitizeCustomDietPlan,
       FOOD_DATABASE_LIST,

@@ -217,4 +217,34 @@ assert.strictEqual(JSON.stringify(core.sanitizeCustomDietPlan(null)), '{}');
 assert.strictEqual(JSON.stringify(core.sanitizeCustomDietPlan([1, 2])), '{}');
 console.log('TEST 8 (Indian food database & Custom Plan sanitization) PASSED');
 
+// 9. Warm-up catalog, routines and sanitization
+const WUC = core.WARMUP_CATALOG;
+assert(WUC.length >= 30, 'warm-up catalog should be sizable');
+assert.strictEqual(new Set(WUC.map(c => c.id)).size, WUC.length, 'warm-up catalog ids unique');
+['cardio', 'dynamic', 'mobility', 'activation'].forEach(t => assert(WUC.some(c => c.type === t), 'missing warm-up type ' + t));
+core.WARMUP_ROUTINES.forEach(r => {
+  const items = core.buildWarmupRoutine(r.key);
+  assert.strictEqual(items.length, r.items.length, 'routine resolves fully: ' + r.key);
+  assert.strictEqual(new Set(items.map(i => i.id)).size, items.length, 'routine items get unique ids');
+  items.forEach(i => assert(SAFE_ID.test(i.id) && i.done === false));
+});
+const longId = 'x'.repeat(80);
+const evilWu = core.sanitizeWarmupList([
+  { id: longId, name: '<img src=x onerror=alert(1)>'.repeat(10), type: 'bogus', mode: 'weird', amount: 'NaN', done: 1 },
+  { id: longId, name: 'dup', type: 'cardio', mode: 'time', amount: 99999 },
+  { id: longId, name: 'dup2', type: 'mobility', mode: 'reps', amount: -4 },
+  null, 'str', 5
+]);
+assert.strictEqual(evilWu.length, 3, 'non-objects dropped');
+assert.strictEqual(new Set(evilWu.map(w => w.id)).size, 3, 'duplicate long ids made unique without hanging');
+evilWu.forEach(w => { assert(SAFE_ID.test(w.id)); assert(w.name.length <= 80); assert(w.amount >= 1 && w.amount <= 1800); });
+assert.strictEqual(evilWu[0].type, 'dynamic'); assert.strictEqual(evilWu[0].mode, 'time'); assert.strictEqual(evilWu[0].done, true);
+assert.strictEqual(core.sanitizeWarmupList('nope').length, 0);
+assert.strictEqual(core.sanitizeWarmupList(new Array(60).fill({ name: 'a' })).length, 20, 'max 20 warm-ups per day');
+const dayFixture = [{ id: 'day-mon', shortLabel: 'MON', title: 'Push', exercises: [], warmup: [{ id: 'w1', name: 'Cat-Cow', type: 'mobility', mode: 'reps', amount: 10, done: true }] }];
+const keptDays = core.sanitizeDaysArray(dayFixture);
+assert.strictEqual(keptDays.find(d => d.shortLabel === 'MON').warmup[0].name, 'Cat-Cow', 'warm-up survives day sanitization');
+assert.strictEqual(keptDays.find(d => d.shortLabel === 'TUE').warmup.length, 0, 'other days default to no warm-up');
+console.log('TEST 9 (Warm-up catalog & sanitization) PASSED');
+
 console.log('\nALL UNIT TESTS PASSED.');
