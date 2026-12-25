@@ -247,4 +247,64 @@ assert.strictEqual(keptDays.find(d => d.shortLabel === 'MON').warmup[0].name, 'C
 assert.strictEqual(keptDays.find(d => d.shortLabel === 'TUE').warmup.length, 0, 'other days default to no warm-up');
 console.log('TEST 9 (Warm-up catalog & sanitization) PASSED');
 
+// 10. Vision board: points maths, bonus, levels, sanitizer
+const mk = (bonus, steps) => ({ id: 'g1', title: 'T', why: '', art: 'drop', bonus, order: 0, steps: steps.map((x, i) => ({ id: 's' + i, text: 'S' + i, pts: x[0], times: x[1], done: x[2] })) });
+let vg = mk(500, [[10, 60, 0], [25, 10, 0], [40, 6, 0]]);
+let vs = core.visionGoalStats(vg);
+assert.strictEqual(vs.possible, 10 * 60 + 25 * 10 + 40 * 6, 'possible points');
+assert.strictEqual(vs.points, 0); assert.strictEqual(vs.pct, 0); assert(!vs.complete);
+vg.steps[0].done = 3; vg.steps[1].done = 2;
+vs = core.visionGoalStats(vg);
+assert.strictEqual(vs.points, 3 * 10 + 2 * 25, 'goal points = sum(done x pts)');
+assert.strictEqual(vs.bonusEarned, 0, 'no bonus before completion');
+vg.steps[0].done = 60; vg.steps[1].done = 10; vg.steps[2].done = 5;
+vs = core.visionGoalStats(vg);
+assert(!vs.complete && vs.pct <= 99, 'never 100% while a step is open, got ' + vs.pct);
+assert.strictEqual(vs.points, 600 + 250 + 200);
+vg.steps[2].done = 6;
+vs = core.visionGoalStats(vg);
+assert(vs.complete && vs.pct === 100, '100% only when complete');
+assert.strictEqual(vs.points, 600 + 250 + 240 + 500, 'bonus added on completion');
+vg.steps[2].done = 5;
+vs = core.visionGoalStats(vg);
+assert.strictEqual(vs.points, 600 + 250 + 200, 'undo removes the bonus');
+// A goal with a nearly-complete ratio never rounds up to 100
+const near = mk(0, [[1, 1000, 999]]);
+assert.strictEqual(core.visionGoalStats(near).pct, 99);
+// Totals + levels
+assert.strictEqual(core.visionTotalPoints({ goals: [mk(100, [[10, 1, 1]]), mk(0, [[5, 2, 2]])] }), 10 + 100 + 10);
+assert.strictEqual(core.visionTotalPoints(null), 0);
+const lv = t => core.visionLevelInfo(t).current.name;
+assert.deepStrictEqual(JSON.parse(JSON.stringify(core.VISION_LEVELS.map(l => [l.name, l.min]))), [['Drop', 0], ['Ripple', 300], ['Current', 1000], ['Wave', 2200], ['Tide', 4000], ['Tsunami', 6000]]);
+assert.strictEqual(lv(0), 'Drop'); assert.strictEqual(lv(299), 'Drop'); assert.strictEqual(lv(300), 'Ripple');
+assert.strictEqual(lv(999), 'Ripple'); assert.strictEqual(lv(1000), 'Current'); assert.strictEqual(lv(2200), 'Wave');
+assert.strictEqual(lv(4000), 'Tide'); assert.strictEqual(lv(5999), 'Tide'); assert.strictEqual(lv(6000), 'Tsunami'); assert.strictEqual(lv(99999), 'Tsunami');
+assert.strictEqual(core.visionLevelInfo(150).toNext, 150); assert.strictEqual(core.visionLevelInfo(6000).next, null);
+// Sanitizer: junk in, safe out
+const evilV = core.sanitizeVision({ goals: [
+  { id: 'a'.repeat(90) + "');alert(1);//", title: '<img src=x onerror=alert(1)>', why: 'w'.repeat(999), art: '__proto__', bonus: -5,
+    steps: [{ id: 'x', text: 'ok', pts: 'NaN', times: 1e9, done: 1e9 }, { id: 'x', text: 'dup', pts: 5.9, times: 3, done: -4 }, { text: '   ' }, null] },
+  { id: 'a'.repeat(90) + "');alert(1);//", title: 'second', steps: [] },
+  { title: '' }, 'junk', null
+] });
+assert.strictEqual(evilV.goals.length, 2, 'blank/invalid goals dropped');
+evilV.goals.forEach(g => {
+  assert(SAFE_ID.test(g.id), 'goal id safe: ' + g.id);
+  assert(g.title.length <= 80 && g.why.length <= 240, 'text capped');
+  assert.strictEqual(g.art, 'drop', 'unknown art falls back'); assert(g.bonus >= 0, 'bonus clamped');
+  g.steps.forEach(st => assert(SAFE_ID.test(st.id) && st.pts >= 1 && st.pts <= 10000 && st.times >= 1 && st.times <= 1000 && st.done >= 0 && st.done <= st.times, 'step clamped'));
+});
+assert.notStrictEqual(evilV.goals[0].id, evilV.goals[1].id, 'goal ids de-duplicated');
+assert.strictEqual(evilV.goals[0].steps.length, 2);
+assert.notStrictEqual(evilV.goals[0].steps[0].id, evilV.goals[0].steps[1].id, 'step ids de-duplicated');
+assert.strictEqual(evilV.goals[0].steps[1].pts, 5); assert.strictEqual(evilV.goals[0].steps[1].done, 0);
+assert.strictEqual(JSON.stringify(core.sanitizeVision(undefined)), '{"v":1,"goals":[]}', 'missing board -> empty board (nothing seeded)');
+assert.strictEqual(JSON.stringify(core.sanitizeVision({ goals: 'x' })), '{"v":1,"goals":[]}');
+assert.strictEqual(core.sanitizeVision({ goals: Array.from({ length: 80 }, (_, i) => ({ title: 'g' + i })) }).goals.length, 40, 'goal count capped');
+// The state migration keeps the board and never invents one
+assert.strictEqual(core.migrateAppState({}).vision.goals.length, 0);
+assert.strictEqual(core.migrateAppState({ vision: { goals: [{ id: 'k', title: 'Kept', steps: [{ text: 'a', pts: 1, times: 2, done: 1 }] }] } }).vision.goals[0].steps[0].done, 1);
+assert.strictEqual(core.migrateAppState({ activeView: 'vision' }).activeView, 'vision');
+console.log('TEST 10 (Vision board points, levels & sanitization) PASSED');
+
 console.log('\nALL UNIT TESTS PASSED.');
