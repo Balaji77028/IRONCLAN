@@ -2284,6 +2284,20 @@
       .v-goal-top { grid-template-columns: 64px minmax(0, 1fr); }
       .v-art { width: 64px; height: 64px; }
     }
+    /* calendar events */
+    .cal-ev-dot { position: absolute; top: 5px; left: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--sys-orange); box-shadow: 0 0 0 2px var(--bg-elevated); }
+    .cal-ev-wrap { margin-top: 12px; }
+    .cal-ev-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 800; color: var(--label-secondary); letter-spacing: 0.02em; }
+    .cal-ev-add { min-height: 44px; padding: 8px 14px; }
+    .cal-ev-empty { margin-top: 6px; font-size: 14px; color: var(--label-tertiary); }
+    .cal-ev-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+    .cal-ev { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 12px 14px; border-radius: 16px; background: var(--bg-fill); border: 1px solid var(--subcard-border); }
+    .cal-ev-title { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+    .cal-ev-time { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--sys-orange-soft); color: var(--sys-orange); }
+    .cal-ev-note { margin-top: 4px; font-size: 13.5px; color: var(--label-secondary); overflow-wrap: anywhere; }
+    .cal-ev-note p { margin: 2px 0; } .cal-ev-note ul { margin: 2px 0; padding-left: 18px; } .cal-ev-note code { padding: 0 4px; border-radius: 5px; background: var(--bg-fill-strong); font-size: 12.5px; }
+    .cal-ev-ctl { display: flex; gap: 6px; }
+    .cal-ev-btn { min-height: 44px; min-width: 44px; padding: 6px 12px; }
     /* ===== END VISION TAB ===== */
 
   </style>
@@ -2617,6 +2631,7 @@
             <div style="font-size:13px; font-weight:700; color:var(--label-secondary);">Selected Date</div>
             <h3 id="selectedDateHeading" style="margin:3px 0 0; font-size:20px; font-weight:800;">Today</h3>
             <div id="selectedDateGoalDeadlines" class="cal-goal-list hidden"></div>
+            <div id="selectedDateEvents" class="cal-ev-wrap"></div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;">
               <button type="button" id="selectedDateLinkedWorkoutBtn" onclick="jumpFromCalendarToWorkoutDay()" class="btn-ios-tinted hidden" style="min-height:30px; padding:4px 10px; font-size:12px;">Open Workout ↗</button>
               <span id="selectedDateSleepPill" class="hidden num-rounded" style="padding:4px 10px; border-radius:999px; background:var(--sys-indigo-soft); color:var(--sys-indigo); font-size:12px; font-weight:700;"></span>
@@ -3125,6 +3140,11 @@
   <!-- VISION TAB: add / edit goal -->
   <div id="visionGoalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="visionFormTitle" onclick="handleBackdropClick(event, 'visionGoalModal')">
     <div id="visionFormMount" class="ios-sheet v-sheet vision-scope" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- CALENDAR: add / edit event -->
+  <div id="calendarEventModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="calEventTitle" onclick="handleBackdropClick(event, 'calendarEventModal')">
+    <div id="calendarEventMount" class="ios-sheet v-sheet" onclick="event.stopPropagation()"></div>
   </div>
 
   <!-- VISION TAB: JSON import -->
@@ -4601,7 +4621,8 @@
       customPlans: [],
       weeklyRepeat: { enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 },
       setsWeekKey: '',
-      vision: { v: 1, goals: [] }
+      vision: { v: 1, goals: [] },
+      calendarEvents: {}
     };
 
     const nowInit = new Date();
@@ -4875,6 +4896,7 @@
         customPlans: sanitizeCustomPlansArray(parsed.customPlans),
         setsWeekKey: /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.setsWeekKey || '')) ? String(parsed.setsWeekKey) : '',
         vision: sanitizeVision(parsed.vision),
+        calendarEvents: sanitizeCalendarEvents(parsed.calendarEvents),
         weeklyRepeat: Object.assign({ enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 }, (parsed.weeklyRepeat && typeof parsed.weeklyRepeat === 'object') ? parsed.weeklyRepeat : {})
       };
       next.dietPlan.extraFoodsByDay = sanitizeExtraFoodsByDay(next.dietPlan.extraFoodsByDay);
@@ -8491,13 +8513,14 @@
         const status = rec ? rec.status : '';
         const iconSym = statusIconMap[status] || '';
         const goalsDue = visionGoalsDueOn(dateStr);
+        const dayEvents = calEventsFor(dateStr);
         const subLabel = status === 'attended'
           ? (rec.checkInTime ? '✓ ' + rec.checkInTime.replace(/\s*(AM|PM)/i, '') : '✓ Done')
-          : (status === 'rest' ? '◐ Rest' : (status === 'busy' ? '▪ ' + (rec.busyLabel || 'Busy') : (status === 'missed' ? '! ' + (rec.missedReason || 'Missed') : (goalsDue.length ? '⚑ Due' : ''))));
+          : (status === 'rest' ? '◐ Rest' : (status === 'busy' ? '▪ ' + (rec.busyLabel || 'Busy') : (status === 'missed' ? '! ' + (rec.missedReason || 'Missed') : (goalsDue.length ? '⚑ Due' : (dayEvents.length ? (dayEvents.length === 1 ? '● 1 event' : '● ' + dayEvents.length + ' events') : '')))));
 
         html += `
-          <button type="button" class="cal-day-btn ${status} ${dateStr === todayStr ? 'today' : ''} ${dateStr === calendarState.selectedDateStr ? 'selected' : ''}" onclick="selectCalendarDate('${dateStr}')" title="${dateStr}${subLabel ? ' — ' + escapeHtml(subLabel) : ''}" aria-label="${formatDisplayDate(dateStr)}${status ? ', ' + status : ''}${goalsDue.length ? ', goal deadline: ' + escapeHtml(goalsDue.map(g => g.title).join('; ')) : ''}">
-            ${goalsDue.length ? '<span class="cal-goal-dot" aria-hidden="true"></span>' : ''}
+          <button type="button" class="cal-day-btn ${status} ${dateStr === todayStr ? 'today' : ''} ${dateStr === calendarState.selectedDateStr ? 'selected' : ''}" onclick="selectCalendarDate('${dateStr}')" title="${dateStr}${subLabel ? ' — ' + escapeHtml(subLabel) : ''}" aria-label="${formatDisplayDate(dateStr)}${status ? ', ' + status : ''}${goalsDue.length ? ', goal deadline: ' + escapeHtml(goalsDue.map(g => g.title).join('; ')) : ''}${dayEvents.length ? ', ' + dayEvents.length + ' event' + (dayEvents.length === 1 ? '' : 's') + ': ' + escapeHtml(dayEvents.map(e => e.title).join('; ')) : ''}">
+            ${goalsDue.length ? '<span class="cal-goal-dot" aria-hidden="true"></span>' : ''}${dayEvents.length ? '<span class="cal-ev-dot" aria-hidden="true"></span>' : ''}
             <span style="line-height:1.15;">${dayNum}${rec && rec.edited ? ' *' : ''}</span>
             <span class="cal-day-sub">${subLabel ? escapeHtml(subLabel) : (iconSym || '&nbsp;')}</span>
           </button>
@@ -8653,6 +8676,14 @@
         const summary = r.status === 'attended' ? `IRON CLAN: ${r.splitTitle || 'Workout'}` : `IRON CLAN: ${r.status.toUpperCase()}`;
         lines.push('BEGIN:VEVENT', `UID:ironclan-${dStr}@local`, `DTSTART;VALUE=DATE:${ymd}`, `SUMMARY:${summary.replace(/[\r\n]/g, ' ')}`, 'END:VEVENT');
       });
+      Object.keys(appState.calendarEvents || {}).sort().forEach(dStr => {
+        (appState.calendarEvents[dStr] || []).forEach(e => {
+          const esc = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/[\r\n]+/g, '\\n');
+          const ymd = dStr.replace(/-/g, '');
+          const start = e.time ? `DTSTART:${ymd}T${e.time.replace(':', '')}00` : `DTSTART;VALUE=DATE:${ymd}`;
+          lines.push('BEGIN:VEVENT', `UID:ironclan-ev-${safeId(e.id, 'e')}-${ymd}@local`, start, `SUMMARY:${esc(e.title)}`, ...(e.note ? [`DESCRIPTION:${esc(e.note)}`] : []), 'END:VEVENT');
+        });
+      });
       ((appState.vision && appState.vision.goals) || []).forEach(g => {
         if (!g.due) return;
         const esc = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/[\r\n]+/g, ' ');
@@ -8696,6 +8727,7 @@
     function renderSelectedDateInspector() {
       const dateStr = calendarState.selectedDateStr;
       renderVisionDeadlinesForDate(dateStr);
+      renderSelectedDateEvents(dateStr);
       const rec = appState.attendance[dateStr];
       const status = rec ? rec.status : 'clear';
       const isFuture = isFutureDateStr(dateStr);
@@ -12048,7 +12080,144 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
       }).join('');
     }
 
+
+    // =====================================================================
+    // CALENDAR EVENTS — jot down events on any day (shown on the Calendar tab).
+    // appState.calendarEvents = { 'YYYY-MM-DD': [ { id, title, time:'HH:MM'|'', note } ] }
+    // =====================================================================
+    const CAL_EVENT_LIMITS = { perDay: 20, days: 1000, title: 80, note: 500 };
+    let calEventDraft = null;
+
+    function sanitizeCalendarEvents(raw) {
+      const out = {};
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+      let days = 0;
+      Object.keys(raw).sort().forEach(dateStr => {
+        if (days >= CAL_EVENT_LIMITS.days) return;
+        const date = visionCleanDate(dateStr);
+        if (!date || !Array.isArray(raw[dateStr])) return;
+        const used = new Set();
+        const list = [];
+        raw[dateStr].slice(0, CAL_EVENT_LIMITS.perDay).forEach((e, i) => {
+          if (!e || typeof e !== 'object') return;
+          const title = visionCleanText(e.title, CAL_EVENT_LIMITS.title);
+          if (!title) return;
+          const t = String(e.time == null ? '' : e.time).trim();
+          const tm = /^([01]\d|2[0-3]):([0-5]\d)$/.test(t) ? t : '';
+          const note = String(e.note == null ? '' : e.note).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, CAL_EVENT_LIMITS.note);
+          list.push({ id: visionUniqueId(safeId(e.id, 'e' + (i + 1)), used), title, time: tm, note });
+        });
+        if (list.length) {
+          list.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+          out[date] = list;
+          days++;
+        }
+      });
+      return out;
+    }
+    function calEventsFor(dateStr) {
+      return (appState.calendarEvents && appState.calendarEvents[dateStr]) || [];
+    }
+    // Tiny, safe markdown: text is escaped first, then **bold**, *italic*, `code`, and "- " bullets.
+    function renderMiniMarkdown(text) {
+      const inline = line => escapeHtml(line)
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+      const out = [];
+      let inList = false;
+      String(text || '').split('\n').forEach(line => {
+        const m = /^\s*[-*]\s+(.*)$/.exec(line);
+        if (m) { if (!inList) { out.push('<ul>'); inList = true; } out.push('<li>' + inline(m[1]) + '</li>'); return; }
+        if (inList) { out.push('</ul>'); inList = false; }
+        if (line.trim()) out.push('<p>' + inline(line) + '</p>');
+      });
+      if (inList) out.push('</ul>');
+      return out.join('');
+    }
+    function formatEventTime(t) {
+      const m = /^(\d{2}):(\d{2})$/.exec(t || '');
+      return m ? format12HourTime(Number(m[1]), Number(m[2])) : '';
+    }
+    function renderSelectedDateEvents(dateStr) {
+      const el = document.getElementById('selectedDateEvents');
+      if (!el) return;
+      const list = calEventsFor(dateStr);
+      const items = list.map(e => {
+        const id = safeId(e.id, '');
+        return '<li class="cal-ev"><div class="cal-ev-main"><div class="cal-ev-title">' + (e.time ? '<span class="cal-ev-time">' + escapeHtml(formatEventTime(e.time)) + '</span>' : '') + escapeHtml(e.title) + '</div>'
+          + (e.note ? '<div class="cal-ev-note">' + renderMiniMarkdown(e.note) + '</div>' : '') + '</div>'
+          + '<div class="cal-ev-ctl"><button type="button" class="btn-ios-fill cal-ev-btn" aria-label="' + escapeHtml('Edit event: ' + e.title) + '" onclick="openCalendarEventForm(\'' + id + '\')">Edit</button>'
+          + '<button type="button" class="btn-ios-red-soft cal-ev-btn" aria-label="' + escapeHtml('Delete event: ' + e.title) + '" onclick="deleteCalendarEvent(\'' + id + '\')">✕</button></div></li>';
+      }).join('');
+      el.innerHTML = '<div class="cal-ev-head"><span>Events</span><button type="button" class="btn-ios-tinted cal-ev-add" onclick="openCalendarEventForm(\'\')">+ Add event</button></div>'
+        + (items ? '<ul class="cal-ev-list">' + items + '</ul>' : '<div class="cal-ev-empty">Nothing marked for this day.</div>');
+    }
+    function openCalendarEventForm(eventId) {
+      const dateStr = calendarState.selectedDateStr;
+      const ev = eventId ? calEventsFor(dateStr).find(e => e.id === eventId) : null;
+      if (eventId && !ev) return;
+      if (!ev && calEventsFor(dateStr).length >= CAL_EVENT_LIMITS.perDay) { showToast('Limit of ' + CAL_EVENT_LIMITS.perDay + ' events per day'); return; }
+      calEventDraft = { id: ev ? ev.id : '', date: dateStr, title: ev ? ev.title : '', time: ev ? ev.time : '', note: ev ? ev.note : '', error: '' };
+      renderCalendarEventForm();
+      openModal('calendarEventModal');
+    }
+    function renderCalendarEventForm(focusSel) {
+      const mount = document.getElementById('calendarEventMount');
+      const d = calEventDraft;
+      if (!mount || !d) return;
+      mount.innerHTML =
+        '<div class="v-sheet-head"><div><h3 id="calEventTitle">' + (d.id ? 'Edit event' : 'New event') + '</h3><div style="font-size:13px;font-weight:600;color:var(--label-secondary)">' + escapeHtml(formatDisplayDate(d.date)) + '</div></div>'
+        + '<button type="button" class="v-btn" aria-label="Close event form" onclick="closeModal(\'calendarEventModal\')">✕</button></div>'
+        + '<label class="v-field"><span class="v-label">What is happening?</span><input id="ce-title" class="v-input" type="text" maxlength="' + CAL_EVENT_LIMITS.title + '" value="' + escapeHtml(d.title) + '" placeholder="e.g. Interview at Infosys" oninput="calEventDraft.title=this.value"></label>'
+        + '<label class="v-field"><span class="v-label">Time (optional)</span><input id="ce-time" class="v-input" type="time" value="' + escapeHtml(d.time) + '" oninput="calEventDraft.time=this.value" onchange="calEventDraft.time=this.value"></label>'
+        + '<label class="v-field"><span class="v-label">Notes (optional, supports **bold**, *italic*, `code` and - bullets)</span><textarea id="ce-note" class="v-input" maxlength="' + CAL_EVENT_LIMITS.note + '" oninput="calEventDraft.note=this.value">' + escapeHtml(d.note) + '</textarea></label>'
+        + '<div class="v-form-error" role="alert" id="ce-error">' + escapeHtml(d.error || '') + '</div>'
+        + '<div class="v-form-actions"><button type="button" class="v-btn primary" onclick="saveCalendarEvent()">' + (d.id ? 'Save changes' : 'Add event') + '</button><button type="button" class="v-btn" onclick="closeModal(\'calendarEventModal\')">Cancel</button></div>';
+      if (focusSel) { const el = mount.querySelector(focusSel); if (el) el.focus(); }
+    }
+    function saveCalendarEvent() {
+      const d = calEventDraft;
+      if (!d) return;
+      const title = visionCleanText(d.title, CAL_EVENT_LIMITS.title);
+      if (!title) { d.error = 'Give the event a title.'; renderCalendarEventForm('#ce-title'); return; }
+      if (d.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)) { d.error = 'Pick a valid time or leave it empty.'; renderCalendarEventForm('#ce-time'); return; }
+      if (!appState.calendarEvents || typeof appState.calendarEvents !== 'object') appState.calendarEvents = {};
+      const before = JSON.stringify(appState.calendarEvents);
+      const list = appState.calendarEvents[d.date] || (appState.calendarEvents[d.date] = []);
+      const entry = { id: d.id || visionNewId('e'), title, time: d.time || '', note: String(d.note || '').trim().slice(0, CAL_EVENT_LIMITS.note) };
+      const idx = list.findIndex(e => e.id === entry.id);
+      if (idx >= 0) list[idx] = entry; else list.push(entry);
+      list.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+      const wasEdit = idx >= 0;
+      calEventDraft = null;
+      closeModal('calendarEventModal');
+      saveState(wasEdit ? 'Event updated' : 'Event added', () => {
+        appState.calendarEvents = JSON.parse(before);
+        saveState('Undone');
+        renderCalendarView();
+      });
+      renderCalendarView();
+    }
+    function deleteCalendarEvent(eventId) {
+      const dateStr = calendarState.selectedDateStr;
+      const list = calEventsFor(dateStr);
+      const idx = list.findIndex(e => e.id === eventId);
+      if (idx < 0) return;
+      const before = JSON.stringify(appState.calendarEvents);
+      list.splice(idx, 1);
+      if (!list.length) delete appState.calendarEvents[dateStr];
+      saveState('Event deleted', () => {
+        appState.calendarEvents = JSON.parse(before);
+        saveState('Event restored');
+        renderCalendarView();
+      });
+      renderCalendarView();
+    }
+
     window.IRONCLAN_CORE = {
+      sanitizeCalendarEvents,
+      renderMiniMarkdown,
       visionPlanImport,
       visionCleanDate,
       visionDueInfo,

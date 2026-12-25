@@ -343,4 +343,23 @@ assert(core.visionPlanImport([{ title: 'Keep me' }], existing, 'add').error, 'al
 assert.strictEqual(core.visionPlanImport(Array.from({ length: 60 }, (_, i) => ({ title: 'n' + i })), existing, 'add').goals.length, 40, 'capped at 40 goals');
 console.log('TEST 11 (Vision deadlines & JSON import) PASSED');
 
+// 12. Calendar events + mini markdown
+const evs = core.sanitizeCalendarEvents({
+  '2027-03-31': [{ id: 'a', title: 'Late', time: '18:00' }, { id: 'a', title: 'Early <b>', time: '09:30', note: 'x'.repeat(900) }, { title: '', time: '10:00' }, { title: 'Bad time', time: '25:99' }, null],
+  '2027-02-30': [{ title: 'impossible date' }], 'junk': [{ title: 'x' }], '2027-04-01': 'nope' });
+assert.deepStrictEqual(Object.keys(evs), ['2027-03-31'], 'only valid dates kept');
+const day = evs['2027-03-31'];
+assert.strictEqual(day.length, 3); assert.strictEqual(day[0].title, 'Early <b>', 'sorted by time');
+assert.strictEqual(day[0].note.length, 500, 'note capped'); assert.strictEqual(day[2].time, '', 'invalid time cleared');
+assert.strictEqual(new Set(day.map(e => e.id)).size, 3, 'event ids unique'); day.forEach(e => assert(SAFE_ID.test(e.id)));
+assert.strictEqual(JSON.stringify(core.sanitizeCalendarEvents(null)), '{}');
+assert.strictEqual(JSON.stringify(core.sanitizeCalendarEvents([1])), '{}');
+assert.strictEqual(Object.keys(core.migrateAppState({}).calendarEvents).length, 0);
+assert.strictEqual(core.migrateAppState({ calendarEvents: { '2027-01-01': [{ title: 'NY' }] } }).calendarEvents['2027-01-01'][0].title, 'NY');
+assert.strictEqual(core.renderMiniMarkdown('**b** and *i* and `c`'), '<p><strong>b</strong> and <em>i</em> and <code>c</code></p>');
+assert.strictEqual(core.renderMiniMarkdown('- one\n- two'), '<ul><li>one</li><li>two</li></ul>');
+const xss = core.renderMiniMarkdown('<img src=x onerror=alert(1)> **<script>alert(1)</script>** [a](javascript:alert(1))');
+assert(!/<img|<script/i.test(xss), 'markdown output never contains raw tags: ' + xss);
+console.log('TEST 12 (Calendar events & mini markdown) PASSED');
+
 console.log('\nALL UNIT TESTS PASSED.');
