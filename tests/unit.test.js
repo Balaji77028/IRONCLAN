@@ -307,4 +307,40 @@ assert.strictEqual(core.migrateAppState({ vision: { goals: [{ id: 'k', title: 'K
 assert.strictEqual(core.migrateAppState({ activeView: 'vision' }).activeView, 'vision');
 console.log('TEST 10 (Vision board points, levels & sanitization) PASSED');
 
+// 11. Vision deadlines + JSON import
+assert.strictEqual(core.visionCleanDate('2027-03-31'), '2027-03-31');
+['2027-02-30', '2027-13-01', '27-03-31', '', null, '1999-01-01', '2101-01-01', '2027-3-1', '<b>'].forEach(v => assert.strictEqual(core.visionCleanDate(v), '', 'bad date rejected: ' + v));
+assert.strictEqual(core.sanitizeVision({ goals: [{ title: 'a', due: '2027-06-30' }, { title: 'b', deadline: '2027-07-01' }, { title: 'c', due: 'tomorrow' }] }).goals.map(g => g.due).join('|'), '2027-06-30|2027-07-01|');
+assert.strictEqual(core.visionDaysUntil('2027-01-10', '2027-01-01'), 9);
+assert.strictEqual(core.visionDaysUntil('2026-12-31', '2027-01-01'), -1);
+const dg = { title: 't', bonus: 0, due: '2027-01-10', steps: [{ pts: 1, times: 2, done: 0 }] };
+assert.strictEqual(core.visionDueInfo(dg, '2027-01-01').text, '9 days left');
+assert(core.visionDueInfo(dg, '2027-01-01').soon && !core.visionDueInfo(dg, '2027-01-01').overdue);
+assert.strictEqual(core.visionDueInfo(dg, '2027-01-10').text, 'Due today');
+assert(core.visionDueInfo(dg, '2027-01-12').overdue && core.visionDueInfo(dg, '2027-01-12').text === 'Overdue by 2 days');
+dg.steps[0].done = 2;
+assert.strictEqual(core.visionDueInfo(dg, '2027-03-01').text, 'Complete'); assert(!core.visionDueInfo(dg, '2027-03-01').overdue, 'complete goals are never overdue');
+assert.strictEqual(core.visionDueInfo({ due: '', steps: [] }), null);
+const existing = core.sanitizeVision({ goals: [{ id: 'g1', title: 'Keep me', steps: [{ text: 'x', pts: 1, times: 1, done: 1 }] }] });
+const incoming = { goals: [
+  { id: 'g1', title: 'New one', due: '2027-05-05', bonus: 50, steps: [{ text: 's', pts: 5, times: 2 }] },
+  { title: 'keep ME', steps: [{ text: 'dupe', pts: 1, times: 1 }] },
+  { title: '', steps: [] }, 7, { title: 'Evil <img onerror=1>', id: "x');alert(1)//", steps: [{ text: 'ok', pts: 1, times: 1 }] }] };
+const addPlan = core.visionPlanImport(incoming, existing, 'add');
+assert.strictEqual(addPlan.added, 2); assert.strictEqual(addPlan.dupes, 1); assert.strictEqual(addPlan.skippedInvalid, 2);
+assert.strictEqual(addPlan.goals.length, 3); assert.strictEqual(addPlan.goals[0].title, 'Keep me', 'existing goals untouched');
+assert.strictEqual(addPlan.goals[0].steps[0].done, 1, 'existing progress untouched');
+assert.strictEqual(new Set(addPlan.goals.map(g => g.id)).size, 3, 'imported ids never collide with existing');
+addPlan.goals.forEach(g => assert(SAFE_ID.test(g.id)));
+assert.strictEqual(addPlan.goals[1].due, '2027-05-05');
+assert.strictEqual(existing.goals.length, 1, 'planning does not mutate the board');
+const repPlan = core.visionPlanImport(incoming, existing, 'replace');
+assert.strictEqual(repPlan.goals.length, 3); assert(!repPlan.goals.some(g => g.title === 'Keep me'));
+assert.strictEqual(core.visionPlanImport([{ title: 'Bare list', steps: [{ text: 'a' }] }], existing, 'add').added, 1, 'bare array accepted');
+assert.strictEqual(core.visionPlanImport({ vision: { goals: [{ title: 'From backup', steps: [] }] } }, existing, 'add').added, 1, 'full backup object accepted');
+assert(core.visionPlanImport({ nope: 1 }, existing, 'add').error, 'no goals -> error');
+assert(core.visionPlanImport([{ title: 'Keep me' }], existing, 'add').error, 'all duplicates -> nothing new');
+assert.strictEqual(core.visionPlanImport(Array.from({ length: 60 }, (_, i) => ({ title: 'n' + i })), existing, 'add').goals.length, 40, 'capped at 40 goals');
+console.log('TEST 11 (Vision deadlines & JSON import) PASSED');
+
 console.log('\nALL UNIT TESTS PASSED.');
