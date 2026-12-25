@@ -247,4 +247,119 @@ assert.strictEqual(keptDays.find(d => d.shortLabel === 'MON').warmup[0].name, 'C
 assert.strictEqual(keptDays.find(d => d.shortLabel === 'TUE').warmup.length, 0, 'other days default to no warm-up');
 console.log('TEST 9 (Warm-up catalog & sanitization) PASSED');
 
+// 10. Vision board: points maths, bonus, levels, sanitizer
+const mk = (bonus, steps) => ({ id: 'g1', title: 'T', why: '', art: 'drop', bonus, order: 0, steps: steps.map((x, i) => ({ id: 's' + i, text: 'S' + i, pts: x[0], times: x[1], done: x[2] })) });
+let vg = mk(500, [[10, 60, 0], [25, 10, 0], [40, 6, 0]]);
+let vs = core.visionGoalStats(vg);
+assert.strictEqual(vs.possible, 10 * 60 + 25 * 10 + 40 * 6, 'possible points');
+assert.strictEqual(vs.points, 0); assert.strictEqual(vs.pct, 0); assert(!vs.complete);
+vg.steps[0].done = 3; vg.steps[1].done = 2;
+vs = core.visionGoalStats(vg);
+assert.strictEqual(vs.points, 3 * 10 + 2 * 25, 'goal points = sum(done x pts)');
+assert.strictEqual(vs.bonusEarned, 0, 'no bonus before completion');
+vg.steps[0].done = 60; vg.steps[1].done = 10; vg.steps[2].done = 5;
+vs = core.visionGoalStats(vg);
+assert(!vs.complete && vs.pct <= 99, 'never 100% while a step is open, got ' + vs.pct);
+assert.strictEqual(vs.points, 600 + 250 + 200);
+vg.steps[2].done = 6;
+vs = core.visionGoalStats(vg);
+assert(vs.complete && vs.pct === 100, '100% only when complete');
+assert.strictEqual(vs.points, 600 + 250 + 240 + 500, 'bonus added on completion');
+vg.steps[2].done = 5;
+vs = core.visionGoalStats(vg);
+assert.strictEqual(vs.points, 600 + 250 + 200, 'undo removes the bonus');
+// A goal with a nearly-complete ratio never rounds up to 100
+const near = mk(0, [[1, 1000, 999]]);
+assert.strictEqual(core.visionGoalStats(near).pct, 99);
+// Totals + levels
+assert.strictEqual(core.visionTotalPoints({ goals: [mk(100, [[10, 1, 1]]), mk(0, [[5, 2, 2]])] }), 10 + 100 + 10);
+assert.strictEqual(core.visionTotalPoints(null), 0);
+const lv = t => core.visionLevelInfo(t).current.name;
+assert.deepStrictEqual(JSON.parse(JSON.stringify(core.VISION_LEVELS.map(l => [l.name, l.min]))), [['Drop', 0], ['Ripple', 300], ['Current', 1000], ['Wave', 2200], ['Tide', 4000], ['Tsunami', 6000]]);
+assert.strictEqual(lv(0), 'Drop'); assert.strictEqual(lv(299), 'Drop'); assert.strictEqual(lv(300), 'Ripple');
+assert.strictEqual(lv(999), 'Ripple'); assert.strictEqual(lv(1000), 'Current'); assert.strictEqual(lv(2200), 'Wave');
+assert.strictEqual(lv(4000), 'Tide'); assert.strictEqual(lv(5999), 'Tide'); assert.strictEqual(lv(6000), 'Tsunami'); assert.strictEqual(lv(99999), 'Tsunami');
+assert.strictEqual(core.visionLevelInfo(150).toNext, 150); assert.strictEqual(core.visionLevelInfo(6000).next, null);
+// Sanitizer: junk in, safe out
+const evilV = core.sanitizeVision({ goals: [
+  { id: 'a'.repeat(90) + "');alert(1);//", title: '<img src=x onerror=alert(1)>', why: 'w'.repeat(999), art: '__proto__', bonus: -5,
+    steps: [{ id: 'x', text: 'ok', pts: 'NaN', times: 1e9, done: 1e9 }, { id: 'x', text: 'dup', pts: 5.9, times: 3, done: -4 }, { text: '   ' }, null] },
+  { id: 'a'.repeat(90) + "');alert(1);//", title: 'second', steps: [] },
+  { title: '' }, 'junk', null
+] });
+assert.strictEqual(evilV.goals.length, 2, 'blank/invalid goals dropped');
+evilV.goals.forEach(g => {
+  assert(SAFE_ID.test(g.id), 'goal id safe: ' + g.id);
+  assert(g.title.length <= 80 && g.why.length <= 240, 'text capped');
+  assert.strictEqual(g.art, 'drop', 'unknown art falls back'); assert(g.bonus >= 0, 'bonus clamped');
+  g.steps.forEach(st => assert(SAFE_ID.test(st.id) && st.pts >= 1 && st.pts <= 10000 && st.times >= 1 && st.times <= 1000 && st.done >= 0 && st.done <= st.times, 'step clamped'));
+});
+assert.notStrictEqual(evilV.goals[0].id, evilV.goals[1].id, 'goal ids de-duplicated');
+assert.strictEqual(evilV.goals[0].steps.length, 2);
+assert.notStrictEqual(evilV.goals[0].steps[0].id, evilV.goals[0].steps[1].id, 'step ids de-duplicated');
+assert.strictEqual(evilV.goals[0].steps[1].pts, 5); assert.strictEqual(evilV.goals[0].steps[1].done, 0);
+assert.strictEqual(JSON.stringify(core.sanitizeVision(undefined)), '{"v":1,"goals":[]}', 'missing board -> empty board (nothing seeded)');
+assert.strictEqual(JSON.stringify(core.sanitizeVision({ goals: 'x' })), '{"v":1,"goals":[]}');
+assert.strictEqual(core.sanitizeVision({ goals: Array.from({ length: 80 }, (_, i) => ({ title: 'g' + i })) }).goals.length, 40, 'goal count capped');
+// The state migration keeps the board and never invents one
+assert.strictEqual(core.migrateAppState({}).vision.goals.length, 0);
+assert.strictEqual(core.migrateAppState({ vision: { goals: [{ id: 'k', title: 'Kept', steps: [{ text: 'a', pts: 1, times: 2, done: 1 }] }] } }).vision.goals[0].steps[0].done, 1);
+assert.strictEqual(core.migrateAppState({ activeView: 'vision' }).activeView, 'vision');
+console.log('TEST 10 (Vision board points, levels & sanitization) PASSED');
+
+// 11. Vision deadlines + JSON import
+assert.strictEqual(core.visionCleanDate('2027-03-31'), '2027-03-31');
+['2027-02-30', '2027-13-01', '27-03-31', '', null, '1999-01-01', '2101-01-01', '2027-3-1', '<b>'].forEach(v => assert.strictEqual(core.visionCleanDate(v), '', 'bad date rejected: ' + v));
+assert.strictEqual(core.sanitizeVision({ goals: [{ title: 'a', due: '2027-06-30' }, { title: 'b', deadline: '2027-07-01' }, { title: 'c', due: 'tomorrow' }] }).goals.map(g => g.due).join('|'), '2027-06-30|2027-07-01|');
+assert.strictEqual(core.visionDaysUntil('2027-01-10', '2027-01-01'), 9);
+assert.strictEqual(core.visionDaysUntil('2026-12-31', '2027-01-01'), -1);
+const dg = { title: 't', bonus: 0, due: '2027-01-10', steps: [{ pts: 1, times: 2, done: 0 }] };
+assert.strictEqual(core.visionDueInfo(dg, '2027-01-01').text, '9 days left');
+assert(core.visionDueInfo(dg, '2027-01-01').soon && !core.visionDueInfo(dg, '2027-01-01').overdue);
+assert.strictEqual(core.visionDueInfo(dg, '2027-01-10').text, 'Due today');
+assert(core.visionDueInfo(dg, '2027-01-12').overdue && core.visionDueInfo(dg, '2027-01-12').text === 'Overdue by 2 days');
+dg.steps[0].done = 2;
+assert.strictEqual(core.visionDueInfo(dg, '2027-03-01').text, 'Complete'); assert(!core.visionDueInfo(dg, '2027-03-01').overdue, 'complete goals are never overdue');
+assert.strictEqual(core.visionDueInfo({ due: '', steps: [] }), null);
+const existing = core.sanitizeVision({ goals: [{ id: 'g1', title: 'Keep me', steps: [{ text: 'x', pts: 1, times: 1, done: 1 }] }] });
+const incoming = { goals: [
+  { id: 'g1', title: 'New one', due: '2027-05-05', bonus: 50, steps: [{ text: 's', pts: 5, times: 2 }] },
+  { title: 'keep ME', steps: [{ text: 'dupe', pts: 1, times: 1 }] },
+  { title: '', steps: [] }, 7, { title: 'Evil <img onerror=1>', id: "x');alert(1)//", steps: [{ text: 'ok', pts: 1, times: 1 }] }] };
+const addPlan = core.visionPlanImport(incoming, existing, 'add');
+assert.strictEqual(addPlan.added, 2); assert.strictEqual(addPlan.dupes, 1); assert.strictEqual(addPlan.skippedInvalid, 2);
+assert.strictEqual(addPlan.goals.length, 3); assert.strictEqual(addPlan.goals[0].title, 'Keep me', 'existing goals untouched');
+assert.strictEqual(addPlan.goals[0].steps[0].done, 1, 'existing progress untouched');
+assert.strictEqual(new Set(addPlan.goals.map(g => g.id)).size, 3, 'imported ids never collide with existing');
+addPlan.goals.forEach(g => assert(SAFE_ID.test(g.id)));
+assert.strictEqual(addPlan.goals[1].due, '2027-05-05');
+assert.strictEqual(existing.goals.length, 1, 'planning does not mutate the board');
+const repPlan = core.visionPlanImport(incoming, existing, 'replace');
+assert.strictEqual(repPlan.goals.length, 3); assert(!repPlan.goals.some(g => g.title === 'Keep me'));
+assert.strictEqual(core.visionPlanImport([{ title: 'Bare list', steps: [{ text: 'a' }] }], existing, 'add').added, 1, 'bare array accepted');
+assert.strictEqual(core.visionPlanImport({ vision: { goals: [{ title: 'From backup', steps: [] }] } }, existing, 'add').added, 1, 'full backup object accepted');
+assert(core.visionPlanImport({ nope: 1 }, existing, 'add').error, 'no goals -> error');
+assert(core.visionPlanImport([{ title: 'Keep me' }], existing, 'add').error, 'all duplicates -> nothing new');
+assert.strictEqual(core.visionPlanImport(Array.from({ length: 60 }, (_, i) => ({ title: 'n' + i })), existing, 'add').goals.length, 40, 'capped at 40 goals');
+console.log('TEST 11 (Vision deadlines & JSON import) PASSED');
+
+// 12. Calendar events + mini markdown
+const evs = core.sanitizeCalendarEvents({
+  '2027-03-31': [{ id: 'a', title: 'Late', time: '18:00' }, { id: 'a', title: 'Early <b>', time: '09:30', note: 'x'.repeat(900) }, { title: '', time: '10:00' }, { title: 'Bad time', time: '25:99' }, null],
+  '2027-02-30': [{ title: 'impossible date' }], 'junk': [{ title: 'x' }], '2027-04-01': 'nope' });
+assert.deepStrictEqual(Object.keys(evs), ['2027-03-31'], 'only valid dates kept');
+const day = evs['2027-03-31'];
+assert.strictEqual(day.length, 3); assert.strictEqual(day[0].title, 'Early <b>', 'sorted by time');
+assert.strictEqual(day[0].note.length, 500, 'note capped'); assert.strictEqual(day[2].time, '', 'invalid time cleared');
+assert.strictEqual(new Set(day.map(e => e.id)).size, 3, 'event ids unique'); day.forEach(e => assert(SAFE_ID.test(e.id)));
+assert.strictEqual(JSON.stringify(core.sanitizeCalendarEvents(null)), '{}');
+assert.strictEqual(JSON.stringify(core.sanitizeCalendarEvents([1])), '{}');
+assert.strictEqual(Object.keys(core.migrateAppState({}).calendarEvents).length, 0);
+assert.strictEqual(core.migrateAppState({ calendarEvents: { '2027-01-01': [{ title: 'NY' }] } }).calendarEvents['2027-01-01'][0].title, 'NY');
+assert.strictEqual(core.renderMiniMarkdown('**b** and *i* and `c`'), '<p><strong>b</strong> and <em>i</em> and <code>c</code></p>');
+assert.strictEqual(core.renderMiniMarkdown('- one\n- two'), '<ul><li>one</li><li>two</li></ul>');
+const xss = core.renderMiniMarkdown('<img src=x onerror=alert(1)> **<script>alert(1)</script>** [a](javascript:alert(1))');
+assert(!/<img|<script/i.test(xss), 'markdown output never contains raw tags: ' + xss);
+console.log('TEST 12 (Calendar events & mini markdown) PASSED');
+
 console.log('\nALL UNIT TESTS PASSED.');

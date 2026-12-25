@@ -835,15 +835,15 @@
 
     .bottom-tab-bar {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      padding: 6px 10px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px 8px;
     }
 
     .bottom-tab-btn {
       position: relative;
       min-height: 50px;
-      padding: 5px 4px 7px;
+      padding: 5px 2px 7px;
       border-radius: 20px;
       display: flex;
       flex-direction: column;
@@ -2123,6 +2123,183 @@
     .svg-anim-leglift { transform-box: fill-box; transform-origin: 15% 50%; animation: animLegLift 2.3s ease-in-out infinite; will-change: transform; }
     .svg-anim-core { transform-box: fill-box; transform-origin: center; animation: animPulseCore 1.8s ease-in-out infinite; will-change: transform, opacity; }
     .svg-anim-cardio { animation: animCardioStride 1.1s ease-in-out infinite; will-change: transform; }
+    /* ===== VISION TAB (scoped; uses the app's own theme tokens, light + dark) ===== */
+    :root {
+      --vc-03141b: #BFE6E8; --vc-1b0a30: #DDF3F4; --vc-5a0f4a: #F0FBFB;
+      --vc-1fe5e3: #4DB8BD; --vc-d2fffb: #FFFFFF; --vc-ff3d8b: #85CED1; --vc-ff7ab0: #D2F0F1;
+      --vc-061c26: #8FCDD1; --vc-14505d: #5FB3B8; --vc-2a0a33: #D2EEF0; --vc-07414d: #1D999E;
+      --vc-win: #FFFFFF; --vc-star: #FFFFFF;
+    }
+    html.dark {
+      --vc-03141b: #03141b; --vc-1b0a30: #082a30; --vc-5a0f4a: #0d4a50;
+      --vc-1fe5e3: #5BB8BC; --vc-d2fffb: #CFEFF0; --vc-ff3d8b: #85CED1; --vc-ff7ab0: #B6E4E6;
+      --vc-061c26: #06191c; --vc-14505d: #1D686D; --vc-2a0a33: #0a3a40; --vc-07414d: #0c4a52;
+      --vc-win: #85CED1; --vc-star: #CFEFF0;
+    }
+    .vision-scope { font-family: var(--font-sans); color: var(--label-primary); }
+    .vision-scope h2, .vision-scope h3 { font-family: var(--font-sans); letter-spacing: -0.02em; }
+    #visionViewContainer { min-width: 0; overflow-x: hidden; }
+    #visionViewContainer *, .v-sheet * { box-sizing: border-box; }
+    #visionViewContainer button, .v-sheet button, .v-sheet input, .v-sheet textarea { font-family: inherit; }
+
+    .v-cut-card { background-color: var(--bg-grouped); backdrop-filter: blur(10px) saturate(160%); -webkit-backdrop-filter: blur(10px) saturate(160%);
+      border: 1px solid var(--glass-border); border-radius: 26px; box-shadow: var(--shadow-ios), var(--card-specular);
+      transition: border-color 0.24s ease, box-shadow 0.26s ease; }
+    .v-cut-card > .v-card-in { padding: 20px; height: 100%; }
+    .v-cut-card.is-complete { border-color: rgba(133, 206, 209, 0.62); box-shadow: 0 12px 32px rgba(133, 206, 209, 0.14), var(--card-specular); }
+    .v-cut-card.v-pulse { animation: vPulse 0.8s ease-out; }
+    @keyframes vPulse { 0% { box-shadow: 0 0 0 4px var(--brand-soft), var(--shadow-ios); } 100% { box-shadow: var(--shadow-ios), var(--card-specular); } }
+
+    .v-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; min-width: 46px; padding: 10px 16px; border-radius: 14px; cursor: pointer;
+      font-size: 14.5px; font-weight: 700; color: var(--label-primary); background-color: var(--bg-fill); border: 1px solid var(--subcard-border);
+      transition: background-color 0.2s ease, transform 0.18s var(--ease-spring), opacity 0.2s ease; -webkit-tap-highlight-color: transparent; }
+    .v-btn:hover { background-color: var(--bg-fill-strong); }
+    .v-btn:active { transform: scale(0.96); }
+    .v-btn:focus-visible, .v-input:focus-visible, .v-art-opt:focus-visible, .v-due:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .v-btn.primary { background: linear-gradient(135deg, var(--brand), var(--brand-alt)); color: var(--brand-ink); border-color: transparent; box-shadow: 0 6px 18px rgba(133, 206, 209, 0.22); letter-spacing: -0.01em; }
+    .v-btn.primary:hover { opacity: 0.94; }
+    .v-btn.pink { background: var(--sys-red); color: #fff; border-color: transparent; }
+    .v-btn.danger { background-color: var(--sys-red-soft); color: var(--sys-red); border: 1px solid rgba(255, 69, 58, 0.22); }
+    .v-btn[disabled] { opacity: 0.42; cursor: not-allowed; transform: none; }
+
+    /* hero */
+    .v-hero { position: relative; height: 264px; margin-bottom: 8px; overflow: hidden; border-radius: 26px; border: 1px solid var(--glass-border); box-shadow: var(--shadow-ios), var(--card-specular); background: var(--vc-03141b); }
+    .v-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .v-hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg-elevated) 0%, transparent 52%); opacity: 0.55; pointer-events: none; }
+    .v-hero-top { position: absolute; left: 18px; top: 16px; right: 18px; z-index: 2; }
+    .v-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: var(--brand); }
+    .v-total { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+    .v-total-num { font-family: var(--font-rounded); font-weight: 800; font-size: 44px; line-height: 1.05; letter-spacing: -0.03em; color: var(--label-primary); font-variant-numeric: tabular-nums; }
+    .v-total-unit { font-size: 16px; font-weight: 700; color: var(--brand); }
+    .v-level-chip { display: inline-block; margin-top: 4px; padding: 5px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      background: linear-gradient(135deg, var(--brand), var(--brand-alt)); color: var(--brand-ink); }
+    .v-hero-bottom { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; padding: 10px 14px; border-radius: 18px; background: var(--bg-elevated);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--glass-border); }
+    .v-bar { height: 10px; border-radius: 999px; background: var(--bg-fill-strong); overflow: hidden; }
+    .v-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), var(--brand-alt)); transition: width 0.7s var(--ease-spring); }
+    .v-bar-label { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--label-secondary); display: flex; justify-content: space-between; gap: 8px; }
+    .v-water-lvl { transition: transform 1.3s var(--ease-spring); }
+    .v-wave-a { animation: vWaveSlide 9s linear infinite; }
+    .v-wave-b { animation: vWaveSlide 14s linear infinite reverse; }
+    @keyframes vWaveSlide { from { transform: translateX(0); } to { transform: translateX(-200px); } }
+    .v-twinkle { animation: vTwinkle 3.2s ease-in-out infinite; }
+    @keyframes vTwinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+    .v-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 20px 0 12px; flex-wrap: wrap; }
+    .v-section-head h2 { margin: 0; font-size: 22px; font-weight: 800; }
+    .v-head-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .v-goals { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    @media (min-width: 760px) { .v-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .v-goal-top { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .v-art { width: 76px; height: 76px; display: block; }
+    .v-art .v-sil { fill: var(--bg-fill-strong); }
+    .v-art .v-outline { fill: none; stroke: var(--brand); stroke-width: 1.6; stroke-linejoin: round; opacity: 0.9; }
+    .v-art .v-wfill { transition: transform 0.9s var(--ease-spring); }
+    .v-goal-title { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+    .v-goal-why { margin: 4px 0 0; font-size: 14px; line-height: 1.35; color: var(--label-secondary); overflow-wrap: anywhere; }
+    .v-pct { display: inline-block; margin-top: 8px; padding: 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: var(--brand-soft); color: var(--brand); border: 1px solid rgba(133, 206, 209, 0.28); }
+    .v-pct.done { background: linear-gradient(135deg, var(--brand), var(--brand-alt)); color: var(--brand-ink); border-color: transparent; }
+    .v-due { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 4px 0; border: 0; background: none; cursor: pointer; text-align: left;
+      font-weight: 700; font-size: 13px; color: var(--label-secondary); overflow-wrap: anywhere; }
+    .v-due.soon { color: var(--brand); }
+    .v-due.late { color: var(--sys-red); }
+    .v-steps { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--separator); }
+    .v-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--separator); }
+    .v-step-text { font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+    .v-step.is-done .v-step-text { color: var(--brand); }
+    .v-step-meta { margin-top: 2px; font-size: 12.5px; color: var(--label-secondary); font-variant-numeric: tabular-nums; }
+    .v-step-ctl { display: flex; gap: 6px; align-items: center; }
+    .v-plus { min-width: 72px; }
+    .v-goal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .v-goal-pts { font-family: var(--font-rounded); font-weight: 800; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .v-goal-pts small { font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; color: var(--label-secondary); margin-left: 5px; letter-spacing: 0; }
+    .v-bonus-tag { font-size: 12.5px; font-weight: 700; color: var(--label-secondary); }
+    .v-bonus-tag.on { color: var(--brand); }
+
+    .v-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .v-level { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 16px; min-height: 52px; border-radius: 18px;
+      background-color: var(--bg-fill); border: 1px solid var(--subcard-border); }
+    .v-level-no { font-family: var(--font-rounded); font-weight: 800; font-size: 16px; color: var(--label-tertiary); }
+    .v-level-name { font-weight: 800; font-size: 16px; }
+    .v-level-min { font-size: 13px; font-weight: 600; color: var(--label-secondary); font-variant-numeric: tabular-nums; }
+    .v-level.reached .v-level-no { color: var(--brand); }
+    .v-level.current { background-color: var(--brand-soft); border-color: var(--brand-alt); box-shadow: 0 0 0 1px var(--brand-alt); }
+    .v-level.current .v-level-no, .v-level.current .v-level-name { color: var(--brand); }
+
+    .v-state { padding: 26px 18px; text-align: center; }
+    .v-state h3 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+    .v-state p { margin: 0 0 16px; color: var(--label-secondary); font-size: 14.5px; }
+    .v-skel { height: 120px; border-radius: 26px; background: linear-gradient(90deg, var(--bg-fill) 25%, var(--bg-fill-strong) 50%, var(--bg-fill) 75%); background-size: 200% 100%; animation: vSkel 1.2s linear infinite; margin-bottom: 14px; }
+    @keyframes vSkel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    .v-banner { margin: 0 0 12px; padding: 12px 14px; border-radius: 18px; border: 1px solid rgba(255, 69, 58, 0.3); background: var(--sys-red-soft); color: var(--label-primary); font-size: 13.5px; font-weight: 600;
+      display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+    /* sheets reuse .ios-sheet (see markup) */
+    .v-sheet { max-width: 560px; }
+    .v-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .v-sheet-head h3 { margin: 0; font-size: 22px; font-weight: 800; }
+    .v-field { display: block; margin-bottom: 14px; }
+    .v-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--label-secondary); }
+    .v-input { width: 100%; min-height: 48px; padding: 12px 14px; font-size: 16px; font-weight: 500; color: var(--label-primary); background-color: var(--bg-fill); border: 1.5px solid var(--subcard-border); border-radius: 16px; }
+    .v-input:focus { outline: none; border-color: var(--brand); background-color: var(--bg-elevated); box-shadow: 0 0 0 3px var(--brand-soft); }
+    textarea.v-input { min-height: 76px; resize: vertical; }
+    .v-art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+    .v-art-opt { min-height: 52px; padding: 6px; background: var(--bg-fill); border: 1.5px solid var(--subcard-border); border-radius: 14px; cursor: pointer; display: grid; place-items: center; }
+    .v-art-opt svg { width: 28px; height: 28px; fill: var(--label-tertiary); }
+    .v-art-opt[aria-checked="true"] { border-color: var(--brand); background: var(--brand-soft); }
+    .v-art-opt[aria-checked="true"] svg { fill: var(--brand); }
+    .v-step-edit { padding: 12px; margin-bottom: 8px; border-radius: 18px; background: var(--bg-fill); border: 1px solid var(--subcard-border); }
+    .v-step-edit-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 8px; margin-top: 8px; align-items: end; }
+    .v-mini { font-size: 12px; font-weight: 700; color: var(--label-secondary); display: block; margin-bottom: 3px; }
+    .v-form-error { min-height: 20px; margin: 4px 0 8px; color: var(--sys-red); font-size: 13.5px; font-weight: 700; }
+    .v-form-error.ok { color: var(--brand); }
+    .v-form-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .v-confirm { margin-top: 12px; padding: 14px; border-radius: 18px; border: 1px solid rgba(255, 69, 58, 0.3); background: var(--sys-red-soft); }
+    .v-confirm p { margin: 0 0 10px; font-size: 14.5px; font-weight: 600; }
+    .v-sheet input[type="date"], .v-sheet input[type="file"] { color-scheme: light dark; }
+
+    #visionFx { position: fixed; inset: 0; pointer-events: none; z-index: 10001; overflow: hidden; }
+    .v-drop { position: absolute; width: 9px; height: 12px; margin: -6px 0 0 -4.5px; background: radial-gradient(circle at 35% 30%, #ffffff, var(--brand-alt) 60%, var(--brand)); border-radius: 50% 50% 55% 55% / 62% 62% 38% 38%; opacity: 0; will-change: transform, opacity; }
+    .v-drop.pink { background: radial-gradient(circle at 35% 30%, #ffffff, var(--aqua-200) 60%, var(--aqua-400)); }
+    .v-ring { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border: 2px solid var(--brand-alt); border-radius: 50%; opacity: 0; }
+
+    /* calendar link */
+    .cal-day-btn { position: relative; }
+    .cal-goal-dot { position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 2px var(--bg-elevated); }
+    .cal-goal-list { display: grid; gap: 6px; margin-top: 8px; }
+    .cal-goal-list.hidden { display: none; }
+    .cal-goal-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 48px; padding: 8px 14px; text-align: left; cursor: pointer;
+      border: 1px solid rgba(133, 206, 209, 0.4); border-radius: 16px; background: var(--brand-soft); color: var(--label-primary); }
+    .cal-goal-row strong { display: block; font-size: 14.5px; overflow-wrap: anywhere; }
+    .cal-goal-row small { display: block; font-size: 12px; font-weight: 600; color: var(--label-secondary); }
+    .cal-goal-flag { color: var(--brand); font-weight: 800; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .vision-scope *, .v-sheet * { animation: none !important; transition: none !important; }
+      #visionFx { display: none; }
+    }
+    @media (max-width: 380px) {
+      .v-total-num { font-size: 38px; }
+      .v-goal-top { grid-template-columns: 64px minmax(0, 1fr); }
+      .v-art { width: 64px; height: 64px; }
+    }
+    /* calendar events */
+    .cal-ev-dot { position: absolute; top: 5px; left: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--sys-orange); box-shadow: 0 0 0 2px var(--bg-elevated); }
+    .cal-ev-wrap { margin-top: 12px; }
+    .cal-ev-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 800; color: var(--label-secondary); letter-spacing: 0.02em; }
+    .cal-ev-add { min-height: 44px; padding: 8px 14px; }
+    .cal-ev-empty { margin-top: 6px; font-size: 14px; color: var(--label-tertiary); }
+    .cal-ev-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+    .cal-ev { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 12px 14px; border-radius: 16px; background: var(--bg-fill); border: 1px solid var(--subcard-border); }
+    .cal-ev-title { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+    .cal-ev-time { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--sys-orange-soft); color: var(--sys-orange); }
+    .cal-ev-note { margin-top: 4px; font-size: 13.5px; color: var(--label-secondary); overflow-wrap: anywhere; }
+    .cal-ev-note p { margin: 2px 0; } .cal-ev-note ul { margin: 2px 0; padding-left: 18px; } .cal-ev-note code { padding: 0 4px; border-radius: 5px; background: var(--bg-fill-strong); font-size: 12.5px; }
+    .cal-ev-ctl { display: flex; gap: 6px; }
+    .cal-ev-btn { min-height: 44px; min-width: 44px; padding: 6px 12px; }
+    /* ===== END VISION TAB ===== */
+
   </style>
 </head>
 <body>
@@ -2453,6 +2630,8 @@
           <div>
             <div style="font-size:13px; font-weight:700; color:var(--label-secondary);">Selected Date</div>
             <h3 id="selectedDateHeading" style="margin:3px 0 0; font-size:20px; font-weight:800;">Today</h3>
+            <div id="selectedDateGoalDeadlines" class="cal-goal-list hidden"></div>
+            <div id="selectedDateEvents" class="cal-ev-wrap"></div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;">
               <button type="button" id="selectedDateLinkedWorkoutBtn" onclick="jumpFromCalendarToWorkoutDay()" class="btn-ios-tinted hidden" style="min-height:30px; padding:4px 10px; font-size:12px;">Open Workout ↗</button>
               <span id="selectedDateSleepPill" class="hidden num-rounded" style="padding:4px 10px; border-radius:999px; background:var(--sys-indigo-soft); color:var(--sys-indigo); font-size:12px; font-weight:700;"></span>
@@ -2678,6 +2857,8 @@
     <!-- ===================================================================
          VIEW 3: APPLE HEALTH NUTRITION & SAFE PROTEIN PLANNER
          =================================================================== -->
+    <div id="visionViewContainer" class="hidden vision-scope" aria-label="Vision 2027 board"></div>
+
     <div id="dietViewContainer" class="hidden">
       <div class="ios-section-header">
         <h2 class="ios-section-title">Weekly Meal Plan</h2>
@@ -2948,8 +3129,27 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
           <span>Nutrition</span>
         </button>
+        <button type="button" id="navVisionTab" class="bottom-tab-btn" onclick="switchMainView('vision')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7c3.5 4.1 6 7.2 6 10.6a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-10.6z"></path></svg>
+          <span>Vision</span>
+        </button>
       </nav>
     </div>
+  </div>
+
+  <!-- VISION TAB: add / edit goal -->
+  <div id="visionGoalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="visionFormTitle" onclick="handleBackdropClick(event, 'visionGoalModal')">
+    <div id="visionFormMount" class="ios-sheet v-sheet vision-scope" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- CALENDAR: add / edit event -->
+  <div id="calendarEventModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="calEventTitle" onclick="handleBackdropClick(event, 'calendarEventModal')">
+    <div id="calendarEventMount" class="ios-sheet v-sheet" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- VISION TAB: JSON import -->
+  <div id="visionImportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="visionImportTitle" onclick="handleBackdropClick(event, 'visionImportModal')">
+    <div id="visionImportMount" class="ios-sheet v-sheet vision-scope" onclick="event.stopPropagation()"></div>
   </div>
 
   <!-- SHEET 0: APPLE WALLET GYM MEMBERSHIP PASS -->
@@ -4420,7 +4620,9 @@
       dietPlan: getDefaultDietPlan(),
       customPlans: [],
       weeklyRepeat: { enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 },
-      setsWeekKey: ''
+      setsWeekKey: '',
+      vision: { v: 1, goals: [] },
+      calendarEvents: {}
     };
 
     const nowInit = new Date();
@@ -4675,7 +4877,7 @@
         schemaVersion: CURRENT_SCHEMA_VERSION,
         theme: parsed.theme === 'light' ? 'light' : 'dark',
         weatherMode: ['snow', 'rain', 'autumn', 'summer', 'none'].includes(parsed.weatherMode) ? parsed.weatherMode : 'none',
-        activeView: ['workout', 'calendar', 'sleep', 'diet'].includes(parsed.activeView) ? parsed.activeView : 'workout',
+        activeView: ['workout', 'calendar', 'sleep', 'diet', 'vision'].includes(parsed.activeView) ? parsed.activeView : 'workout',
         days: sanitizeDaysArray(parsed.days),
         lastOpenedDate: typeof parsed.lastOpenedDate === 'string' ? parsed.lastOpenedDate : '',
         lastSavedAt: typeof parsed.lastSavedAt === 'string' ? parsed.lastSavedAt : '',
@@ -4693,6 +4895,8 @@
         dietPlan: Object.assign(baseDiet, parsed.dietPlan || {}),
         customPlans: sanitizeCustomPlansArray(parsed.customPlans),
         setsWeekKey: /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.setsWeekKey || '')) ? String(parsed.setsWeekKey) : '',
+        vision: sanitizeVision(parsed.vision),
+        calendarEvents: sanitizeCalendarEvents(parsed.calendarEvents),
         weeklyRepeat: Object.assign({ enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 }, (parsed.weeklyRepeat && typeof parsed.weeklyRepeat === 'object') ? parsed.weeklyRepeat : {})
       };
       next.dietPlan.extraFoodsByDay = sanitizeExtraFoodsByDay(next.dietPlan.extraFoodsByDay);
@@ -4776,6 +4980,7 @@
       appState.schemaVersion = CURRENT_SCHEMA_VERSION;
       appState.lastSavedAt = new Date().toISOString();
       const ok = safeStorageSet(STORAGE_KEY, JSON.stringify(appState));
+      window.__ironclanLastSaveFailed = !ok;
       if (!ok) {
         showToast('Storage quota full or private mode — export backup soon');
         return;
@@ -5786,7 +5991,7 @@
     }
 
     function switchMainView(view, persist = true) {
-      const nextView = ['workout', 'calendar', 'sleep', 'diet'].includes(view) ? view : 'workout';
+      const nextView = ['workout', 'calendar', 'sleep', 'diet', 'vision'].includes(view) ? view : 'workout';
       const didChange = appState.activeView !== nextView;
       appState.activeView = nextView;
       document.body.setAttribute('data-active-tab', appState.activeView);
@@ -5794,7 +5999,8 @@
         workout: 'workoutViewContainer',
         calendar: 'calendarViewContainer',
         sleep: 'sleepViewContainer',
-        diet: 'dietViewContainer'
+        diet: 'dietViewContainer',
+        vision: 'visionViewContainer'
       };
       Object.keys(mapIds).forEach(k => {
         const el = document.getElementById(mapIds[k]);
@@ -5812,11 +6018,13 @@
       document.getElementById('navCalendarTab').classList.toggle('active', appState.activeView === 'calendar');
       document.getElementById('navSleepTab').classList.toggle('active', appState.activeView === 'sleep');
       document.getElementById('navDietTab').classList.toggle('active', appState.activeView === 'diet');
+      document.getElementById('navVisionTab').classList.toggle('active', appState.activeView === 'vision');
 
       if (appState.activeView === 'workout') renderActiveDayWorkout();
       if (appState.activeView === 'calendar') renderCalendarView();
       if (appState.activeView === 'sleep') renderSleepBarUI();
       if (appState.activeView === 'diet') renderDietView();
+      if (appState.activeView === 'vision') renderVisionView();
       renderRestTimerDisplay();
       if (persist) setTimeout(() => saveState(), 60);
     }
@@ -7820,7 +8028,7 @@
         view: 'workout',
         selector: '#bottomTabBar',
         title: 'Switch Between Sections',
-        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li><strong>Summary:</strong> Daily exercises, sets &amp; weights.</li><li><strong>Calendar:</strong> Gym check-ins, streaks &amp; busy workdays.</li><li><strong>Sleep:</strong> Track slept time, wake time &amp; sleep bar.</li><li><strong>Nutrition:</strong> Daily meal plans, calories &amp; swaps.</li></ul>',
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li><strong>Summary:</strong> Daily exercises, sets &amp; weights.</li><li><strong>Calendar:</strong> Gym check-ins, streaks &amp; busy workdays.</li><li><strong>Sleep:</strong> Track slept time, wake time &amp; sleep bar.</li><li><strong>Nutrition:</strong> Daily meal plans, calories &amp; swaps.</li><li><strong>Vision:</strong> 2027 goals, steps &amp; points.</li></ul>',
         hint: 'Tap any tab below or press Next →'
       },
       {
@@ -8285,7 +8493,7 @@
       }
       if (ySel) {
         const curY = nowCal.getFullYear();
-        const years = [curY - 2, curY - 1, curY, curY + 1];
+        const years = [curY - 2, curY - 1, curY, curY + 1, curY + 2];
         if (!years.includes(calendarState.year)) years.push(calendarState.year);
         years.sort();
         ySel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
@@ -8304,12 +8512,15 @@
         const rec = appState.attendance[dateStr];
         const status = rec ? rec.status : '';
         const iconSym = statusIconMap[status] || '';
+        const goalsDue = visionGoalsDueOn(dateStr);
+        const dayEvents = calEventsFor(dateStr);
         const subLabel = status === 'attended'
           ? (rec.checkInTime ? '✓ ' + rec.checkInTime.replace(/\s*(AM|PM)/i, '') : '✓ Done')
-          : (status === 'rest' ? '◐ Rest' : (status === 'busy' ? '▪ ' + (rec.busyLabel || 'Busy') : (status === 'missed' ? '! ' + (rec.missedReason || 'Missed') : '')));
+          : (status === 'rest' ? '◐ Rest' : (status === 'busy' ? '▪ ' + (rec.busyLabel || 'Busy') : (status === 'missed' ? '! ' + (rec.missedReason || 'Missed') : (goalsDue.length ? '⚑ Due' : (dayEvents.length ? (dayEvents.length === 1 ? '● 1 event' : '● ' + dayEvents.length + ' events') : '')))));
 
         html += `
-          <button type="button" class="cal-day-btn ${status} ${dateStr === todayStr ? 'today' : ''} ${dateStr === calendarState.selectedDateStr ? 'selected' : ''}" onclick="selectCalendarDate('${dateStr}')" title="${dateStr}${subLabel ? ' — ' + escapeHtml(subLabel) : ''}" aria-label="${formatDisplayDate(dateStr)}${status ? ', ' + status : ''}">
+          <button type="button" class="cal-day-btn ${status} ${dateStr === todayStr ? 'today' : ''} ${dateStr === calendarState.selectedDateStr ? 'selected' : ''}" onclick="selectCalendarDate('${dateStr}')" title="${dateStr}${subLabel ? ' — ' + escapeHtml(subLabel) : ''}" aria-label="${formatDisplayDate(dateStr)}${status ? ', ' + status : ''}${goalsDue.length ? ', goal deadline: ' + escapeHtml(goalsDue.map(g => g.title).join('; ')) : ''}${dayEvents.length ? ', ' + dayEvents.length + ' event' + (dayEvents.length === 1 ? '' : 's') + ': ' + escapeHtml(dayEvents.map(e => e.title).join('; ')) : ''}">
+            ${goalsDue.length ? '<span class="cal-goal-dot" aria-hidden="true"></span>' : ''}${dayEvents.length ? '<span class="cal-ev-dot" aria-hidden="true"></span>' : ''}
             <span style="line-height:1.15;">${dayNum}${rec && rec.edited ? ' *' : ''}</span>
             <span class="cal-day-sub">${subLabel ? escapeHtml(subLabel) : (iconSym || '&nbsp;')}</span>
           </button>
@@ -8465,6 +8676,21 @@
         const summary = r.status === 'attended' ? `IRON CLAN: ${r.splitTitle || 'Workout'}` : `IRON CLAN: ${r.status.toUpperCase()}`;
         lines.push('BEGIN:VEVENT', `UID:ironclan-${dStr}@local`, `DTSTART;VALUE=DATE:${ymd}`, `SUMMARY:${summary.replace(/[\r\n]/g, ' ')}`, 'END:VEVENT');
       });
+      Object.keys(appState.calendarEvents || {}).sort().forEach(dStr => {
+        (appState.calendarEvents[dStr] || []).forEach(e => {
+          const esc = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/[\r\n]+/g, '\\n');
+          const ymd = dStr.replace(/-/g, '');
+          const start = e.time ? `DTSTART:${ymd}T${e.time.replace(':', '')}00` : `DTSTART;VALUE=DATE:${ymd}`;
+          lines.push('BEGIN:VEVENT', `UID:ironclan-ev-${safeId(e.id, 'e')}-${ymd}@local`, start, `SUMMARY:${esc(e.title)}`, ...(e.note ? [`DESCRIPTION:${esc(e.note)}`] : []), 'END:VEVENT');
+        });
+      });
+      ((appState.vision && appState.vision.goals) || []).forEach(g => {
+        if (!g.due) return;
+        const esc = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/[\r\n]+/g, ' ');
+        const st = visionGoalStats(g);
+        lines.push('BEGIN:VEVENT', `UID:ironclan-goal-${safeId(g.id, 'g')}@local`, `DTSTART;VALUE=DATE:${g.due.replace(/-/g, '')}`,
+          `SUMMARY:${esc('GOAL DEADLINE: ' + g.title)}`, `DESCRIPTION:${esc(st.pct + '% done in IRON CLAN Vision' + (g.why ? ' - ' + g.why : ''))}`, 'END:VEVENT');
+      });
       lines.push('END:VCALENDAR');
       const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -8500,6 +8726,8 @@
 
     function renderSelectedDateInspector() {
       const dateStr = calendarState.selectedDateStr;
+      renderVisionDeadlinesForDate(dateStr);
+      renderSelectedDateEvents(dateStr);
       const rec = appState.attendance[dateStr];
       const status = rec ? rec.status : 'clear';
       const isFuture = isFutureDateStr(dateStr);
@@ -11099,7 +11327,906 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
       location.reload();
     }
 
+
+    // =====================================================================
+    // VISION TAB — 2027 vision board with a point system.
+    // Data lives in appState.vision (localStorage, same save/backup/import path as everything else).
+    // Totals are always computed from the saved step counts; nothing derived is stored.
+    // =====================================================================
+    const VISION_LEVELS = [
+      { name: 'Drop', min: 0 }, { name: 'Ripple', min: 300 }, { name: 'Current', min: 1000 },
+      { name: 'Wave', min: 2200 }, { name: 'Tide', min: 4000 }, { name: 'Tsunami', min: 6000 }
+    ];
+    const VISION_LIMITS = { goals: 40, steps: 30, title: 80, why: 240, stepText: 100, pts: 10000, times: 1000, bonus: 100000 };
+    const VISION_ART = {
+      drop: { label: 'Drop', d: 'M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2Z' },
+      shield: { label: 'Shield', d: 'M12 2 20 5v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5Z' },
+      flag: { label: 'Flag', d: 'M5 2h2v1h11l-3 6 3 6H7v7H5Z' },
+      cap: { label: 'Graduation cap', d: 'M12 3 1 9l11 6 9-4.9V17h2V9ZM5 13.2v4c0 1.8 3.1 3.8 7 3.8s7-2 7-3.8v-4L12 17Z' },
+      phone: { label: 'Phone', d: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z' },
+      code: { label: 'Code', d: 'M8.5 6 2.5 12l6 6L10 16.5 5.5 12 10 7.5ZM15.5 6 14 7.5l4.5 4.5-4.5 4.5 1.5 1.5 6-6Z' },
+      bug: { label: 'Bug', d: 'M12 7c-3 0-4 2-4 4v4c0 3 2 5 4 5s4-2 4-5v-4c0-2-1-4-4-4ZM9 6l1.5-2h3L15 6ZM3 10h5v1.5H3ZM16 10h5v1.5h-5ZM3 16h5v1.5H3ZM16 16h5v1.5h-5Z' },
+      bolt: { label: 'Bolt', d: 'M13 2 4 14h7l-1 8 10-13h-7Z' },
+      mountain: { label: 'Mountain', d: 'M2 20 9 7l4 7 3-5 6 11Z' },
+      star: { label: 'Star', d: 'm12 2 2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7Z' },
+      heart: { label: 'Heart', d: 'M12 21C4 14.5 2 11 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 3-2 6.5-10 13Z' },
+      book: { label: 'Book', d: 'M5 3h14v14H7a2 2 0 0 0-2 2ZM7 18.5h12V21H7a1.25 1.25 0 0 1 0-2.5Z' }
+    };
+    let visionSaveFailed = false;
+    let visionDraft = null;
+    let visionConfirmDelete = false;
+    let visionReady = false;
+    let visionLoadingStarted = false;
+    let visionPrevFill = { hero: null, goals: {} };
+    let visionIdSeq = 0;
+
+    function visionCleanText(value, max) {
+      return String(value == null ? '' : value).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+    }
+    function visionClampInt(value, min, max, fallback) {
+      const n = Math.floor(Number(value));
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+    // Base + counter suffix (never safeId(id + i), which can collide again after truncation).
+    function visionUniqueId(base, used) {
+      const root = String(base || 'x').slice(0, 56);
+      let id = root;
+      let n = 2;
+      while (used.has(id)) { id = root + '-' + n; n++; }
+      used.add(id);
+      return id;
+    }
+    function visionNewId(prefix) {
+      visionIdSeq += 1;
+      return safeId(prefix + Date.now().toString(36) + visionIdSeq.toString(36) + Math.floor(Math.random() * 1296).toString(36), prefix + visionIdSeq);
+    }
+
+    function visionCleanDate(value) {
+      const str = String(value == null ? '' : value).trim();
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+      if (!m) return '';
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      if (y < 2000 || y > 2100) return '';
+      const dt = new Date(y, mo - 1, d);
+      return (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) ? str : '';
+    }
+    function visionDaysUntil(dueStr, todayStr) {
+      const a = parseLocalDateStr(dueStr);
+      const b = parseLocalDateStr(todayStr || getTodayDateStr());
+      if (!a || !b) return null;
+      return Math.round((a - b) / 86400000);
+    }
+    function visionDueInfo(goal, todayStr) {
+      if (!goal.due) return null;
+      const days = visionDaysUntil(goal.due, todayStr);
+      if (days == null) return null;
+      const done = visionGoalStats(goal).complete;
+      let text;
+      if (done) text = 'Complete';
+      else if (days < 0) text = 'Overdue by ' + (-days) + (days === -1 ? ' day' : ' days');
+      else if (days === 0) text = 'Due today';
+      else if (days === 1) text = '1 day left';
+      else text = days + ' days left';
+      return { days, done, overdue: !done && days < 0, soon: !done && days >= 0 && days <= 14, text };
+    }
+    function visionGoalsDueOn(dateStr) {
+      return ((appState.vision && appState.vision.goals) || []).filter(g => g.due === dateStr);
+    }
+
+    function sanitizeVision(raw) {
+      const out = { v: 1, goals: [] };
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.goals)) return out;
+      const used = new Set();
+      raw.goals.slice(0, VISION_LIMITS.goals).forEach((g, gi) => {
+        if (!g || typeof g !== 'object') return;
+        const title = visionCleanText(g.title, VISION_LIMITS.title);
+        if (!title) return;
+        const stepUsed = new Set();
+        const steps = [];
+        (Array.isArray(g.steps) ? g.steps.slice(0, VISION_LIMITS.steps) : []).forEach((s, si) => {
+          if (!s || typeof s !== 'object') return;
+          const text = visionCleanText(s.text, VISION_LIMITS.stepText);
+          if (!text) return;
+          const times = visionClampInt(s.times, 1, VISION_LIMITS.times, 1);
+          steps.push({
+            id: visionUniqueId(safeId(s.id, 's' + (si + 1)), stepUsed),
+            text,
+            pts: visionClampInt(s.pts, 1, VISION_LIMITS.pts, 1),
+            times,
+            done: visionClampInt(s.done, 0, times, 0)
+          });
+        });
+        out.goals.push({
+          id: visionUniqueId(safeId(g.id, 'g' + (gi + 1)), used),
+          title,
+          why: visionCleanText(g.why, VISION_LIMITS.why),
+          art: Object.prototype.hasOwnProperty.call(VISION_ART, g.art) ? g.art : 'drop',
+          bonus: visionClampInt(g.bonus, 0, VISION_LIMITS.bonus, 0),
+          due: visionCleanDate(g.due !== undefined ? g.due : g.deadline),
+          order: visionClampInt(g.order, -1000000, 1000000, gi),
+          steps
+        });
+      });
+      out.goals.sort((a, b) => a.order - b.order);
+      out.goals.forEach((g, i) => { g.order = i; });
+      return out;
+    }
+
+    // ---- points maths (pure; everything is derived from saved counts) ----
+    function visionGoalStats(goal) {
+      let earned = 0;
+      let possible = 0;
+      goal.steps.forEach(s => { earned += s.pts * s.done; possible += s.pts * s.times; });
+      const complete = goal.steps.length > 0 && goal.steps.every(s => s.done >= s.times);
+      const bonusEarned = complete ? goal.bonus : 0;
+      const ratio = complete ? 1 : (possible > 0 ? Math.min(earned / possible, 0.99) : 0);
+      return {
+        earned, possible, complete, bonusEarned,
+        points: earned + bonusEarned,
+        ratio,
+        pct: complete ? 100 : Math.min(99, Math.floor(ratio * 100))
+      };
+    }
+    function visionTotalPoints(vision) {
+      return ((vision && vision.goals) || []).reduce((sum, g) => sum + visionGoalStats(g).points, 0);
+    }
+    function visionLevelInfo(total) {
+      let idx = 0;
+      VISION_LEVELS.forEach((l, i) => { if (total >= l.min) idx = i; });
+      const cur = VISION_LEVELS[idx];
+      const next = VISION_LEVELS[idx + 1] || null;
+      const progress = next ? (total - cur.min) / (next.min - cur.min) : 1;
+      return { idx, current: cur, next, progress: Math.max(0, Math.min(1, progress)), toNext: next ? next.min - total : 0 };
+    }
+
+    // ---- small helpers ----
+    function visionReducedMotion() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+    function visionFmt(n) {
+      return Number(n || 0).toLocaleString('en-US');
+    }
+    function visionFindGoal(id) {
+      return appState.vision.goals.find(g => g.id === id) || null;
+    }
+    function visionCommit(msg, undoFn) {
+      saveState(msg, undoFn);
+      visionSaveFailed = !!window.__ironclanLastSaveFailed;
+      renderVisionView();
+    }
+    function visionRetrySave() {
+      saveState('Saved');
+      visionSaveFailed = !!window.__ironclanLastSaveFailed;
+      renderVisionView();
+    }
+
+    // ---- water droplets ----
+    function visionFxHost() {
+      let host = document.getElementById('visionFx');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'visionFx';
+        host.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(host);
+      }
+      return host;
+    }
+    function visionBurst(x, y, big) {
+      if (visionReducedMotion()) return;
+      const host = visionFxHost();
+      const count = big ? 28 : 9;
+      for (let i = 0; i < count; i++) {
+        const d = document.createElement('span');
+        d.className = 'v-drop' + (big && i % 3 === 0 ? ' pink' : '');
+        d.style.left = x + 'px';
+        d.style.top = y + 'px';
+        host.appendChild(d);
+        if (typeof d.animate !== 'function') { d.remove(); continue; }
+        const spread = big ? Math.PI * 1.8 : Math.PI * 1.1;
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * spread;
+        const dist = (big ? 90 : 44) + Math.random() * (big ? 120 : 46);
+        const dx = Math.cos(ang) * dist;
+        const dy = Math.sin(ang) * dist;
+        const anim = d.animate([
+          { transform: 'translate(0,0) scale(0.6)', opacity: 1 },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)', opacity: 1, offset: 0.55 },
+          { transform: 'translate(' + (dx * 1.2) + 'px,' + (dy + (big ? 130 : 64)) + 'px) scale(0.7)', opacity: 0 }
+        ], { duration: 620 + Math.random() * 380, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' });
+        anim.onfinish = () => d.remove();
+      }
+      if (big && typeof host.animate === 'function') {
+        const ring = document.createElement('span');
+        ring.className = 'v-ring';
+        ring.style.left = x + 'px';
+        ring.style.top = y + 'px';
+        host.appendChild(ring);
+        const a = ring.animate([{ transform: 'scale(0.4)', opacity: 0.9 }, { transform: 'scale(9)', opacity: 0 }], { duration: 800, easing: 'ease-out' });
+        a.onfinish = () => ring.remove();
+      }
+      setTimeout(() => { host.querySelectorAll('.v-drop,.v-ring').forEach(n => { if (!n.getAnimations || !n.getAnimations().length) n.remove(); }); }, 1800);
+    }
+
+    // ---- illustrations (inline SVG) ----
+    function visionSceneSvg(total, ratio) {
+      const waterY = 196 - ratio * 100;
+      const prev = visionPrevFill.hero;
+      const startY = prev == null ? waterY : 196 - prev * 100;
+      const splashScale = (0.5 + 0.7 * ratio).toFixed(2);
+      let seed = 7;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      let sky = '';
+      for (let i = 0; i < 30; i++) {
+        sky += '<circle class="v-twinkle" style="fill:var(--vc-star);animation-delay:' + (rnd() * 3).toFixed(2) + 's" cx="' + (8 + rnd() * 704).toFixed(0) + '" cy="' + (6 + rnd() * 90).toFixed(0) + '" r="' + (0.6 + rnd() * 0.9).toFixed(1) + '"/>';
+      }
+      let city = '';
+      let x = -4;
+      while (x < 724) {
+        const w = 18 + Math.floor(rnd() * 22);
+        const h = 34 + Math.floor(rnd() * 78);
+        const y = 200 - h;
+        city += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" style="fill:var(--vc-061c26)"/>';
+        city += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="1.5" style="fill:var(--vc-' + (rnd() > 0.5 ? '1fe5e3' : 'ff3d8b') + ')" opacity="0.8"/>';
+        if (rnd() > 0.55) city += '<rect x="' + (x + w / 2 - 0.7) + '" y="' + (y - 12) + '" width="1.4" height="12" style="fill:var(--vc-14505d)"/>';
+        for (let wy = y + 6; wy < 190; wy += 9) {
+          for (let wx = x + 4; wx < x + w - 4; wx += 7) {
+            const r = rnd();
+            if (r > 0.72) city += '<rect x="' + wx.toFixed(0) + '" y="' + wy + '" width="3" height="4" style="fill:var(--vc-' + (r > 0.9 ? 'ff3d8b' : 'win') + ')" opacity="' + (r > 0.9 ? 0.95 : 0.8) + '"/>';
+          }
+        }
+        x += w + 2 + Math.floor(rnd() * 4);
+      }
+      let w2 = 'M0 8 Q25 0 50 8';
+      for (let i = 2; i <= 20; i++) w2 += ' T' + (i * 50) + ' 8';
+      w2 += ' V140 H0Z';
+      return '<svg class="v-scene" viewBox="0 0 720 252" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Neon city skyline with a water level that rises with your total points">'
+        + '<defs>'
+        + '<linearGradient id="vSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--vc-03141b)"/><stop offset="0.55" style="stop-color:var(--vc-1b0a30)"/><stop offset="1" style="stop-color:var(--vc-5a0f4a)"/></linearGradient>'
+        + '<linearGradient id="vSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--vc-ff7ab0)"/><stop offset="1" style="stop-color:var(--vc-ff3d8b)"/></linearGradient>'
+        + '<linearGradient id="vWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--vc-1fe5e3)" stop-opacity="0.92"/><stop offset="1" style="stop-color:var(--vc-07414d)" stop-opacity="0.96"/></linearGradient>'
+        + '</defs>'
+        + '<rect width="720" height="252" fill="url(#vSky)"/>' + sky
+        + '<g transform="translate(180 0)"><circle cx="262" cy="112" r="46" fill="url(#vSun)"/>'
+        + '<rect x="210" y="118" width="104" height="3" style="fill:var(--vc-2a0a33)"/><rect x="210" y="130" width="104" height="4" style="fill:var(--vc-2a0a33)"/><rect x="210" y="144" width="104" height="5" style="fill:var(--vc-2a0a33)"/></g>'
+        + city
+        + '<g class="v-water-lvl" data-t="' + waterY.toFixed(2) + '" style="transform:translateY(' + startY.toFixed(2) + 'px)">'
+        +   '<g transform="translate(180 0)"><g style="transform-box:fill-box;transform-origin:50% 100%;transform:scale(1,' + splashScale + ')" opacity="0.95">'
+        +     '<path d="M146 8C148-12 156-28 164-34 162-22 166-14 170-10 170-30 176-54 186-70 190-50 192-34 192-12 198-20 204-34 216-40 214-24 210-10 214 8Z" style="fill:var(--vc-1fe5e3)"/>'
+        +     '<path d="M160 6C162-6 166-14 170-18 172-8 176-2 180 6ZM198 6C200-4 204-10 210-14 210-6 212 0 214 6Z" style="fill:var(--vc-d2fffb)" opacity="0.8"/>'
+        +     '<circle cx="158" cy="-40" r="3" style="fill:var(--vc-d2fffb)"/><circle cx="214" cy="-56" r="2.6" style="fill:var(--vc-1fe5e3)"/><circle cx="200" cy="-76" r="2" style="fill:var(--vc-d2fffb)"/><circle cx="172" cy="-62" r="2.2" style="fill:var(--vc-1fe5e3)"/><circle cx="226" cy="-30" r="1.8" style="fill:var(--vc-ff3d8b)"/>'
+        +   '</g></g>'
+        +   '<g class="v-wave-b" opacity="0.55"><path d="' + w2 + '" transform="translate(-30 -4)" style="fill:var(--vc-d2fffb)"/></g>'
+        +   '<g class="v-wave-a"><path d="' + w2 + '" transform="translate(0 0)" fill="url(#vWater)"/></g>'
+        +   '<rect x="-10" y="40" width="740" height="260" style="fill:var(--vc-07414d)" opacity="0.96"/>'
+        + '</g>'
+        + '</svg>';
+    }
+    function visionArtSvg(goal, stats) {
+      const art = VISION_ART[goal.art] || VISION_ART.drop;
+      const cid = 'vclip-' + safeId(goal.id, 'g');
+      const prev = visionPrevFill.goals[goal.id];
+      const startRatio = prev == null ? stats.ratio : prev;
+      return '<svg class="v-art" viewBox="0 0 24 24" role="img" aria-label="' + escapeHtml(art.label + ' picture, ' + stats.pct + '% filled') + '">'
+        + '<defs><clipPath id="' + cid + '"><path d="' + art.d + '"/></clipPath></defs>'
+        + '<path class="v-sil" d="' + art.d + '"/>'
+        + '<g clip-path="url(#' + cid + ')"><g class="v-wfill" data-t="' + ((1 - stats.ratio) * 24).toFixed(2) + '" style="transform:translateY(' + ((1 - startRatio) * 24).toFixed(2) + 'px)">'
+        + '<rect x="-1" y="0" width="26" height="30" style="fill:var(--vc-1fe5e3)"/><rect x="-1" y="0" width="26" height="1.1" style="fill:var(--vc-d2fffb)"/></g></g>'
+        + '<path class="v-outline" d="' + art.d + '"/></svg>';
+    }
+
+    // ---- main render ----
+    function visionHeroHtml(total, info) {
+      const ratio = Math.min(1, total / VISION_LEVELS[VISION_LEVELS.length - 1].min);
+      const label = info.next
+        ? '<span>' + visionFmt(info.toNext) + ' pts to ' + escapeHtml(info.next.name) + '</span><span>' + visionFmt(total) + ' / ' + visionFmt(info.next.min) + '</span>'
+        : '<span>Top level reached</span><span>' + visionFmt(total) + ' pts</span>';
+      return '<section class="v-hero" aria-label="Vision summary">'
+        + visionSceneSvg(total, ratio)
+        + '<div class="v-hero-scrim"></div>'
+        + '<div class="v-hero-top"><div class="v-kicker">VISION 2027</div>'
+        + '<div class="v-total"><span class="v-total-num">' + visionFmt(total) + '</span><span class="v-total-unit">pts</span></div>'
+        + '<span class="v-level-chip">Level ' + (info.idx + 1) + ' · ' + escapeHtml(info.current.name) + '</span></div>'
+        + '<div class="v-hero-bottom"><div class="v-bar" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(info.progress * 100) + '"><i style="width:' + (info.progress * 100).toFixed(1) + '%"></i></div>'
+        + '<div class="v-bar-label">' + label + '</div></div>'
+        + '</section>';
+    }
+
+    function visionGoalCardHtml(goal) {
+      const st = visionGoalStats(goal);
+      const gid = safeId(goal.id, 'g');
+      const steps = goal.steps.map(s => {
+        const sid = safeId(s.id, 's');
+        const full = s.done >= s.times;
+        const key = gid + ':' + sid;
+        return '<li class="v-step' + (full ? ' is-done' : '') + '">'
+          + '<div><div class="v-step-text">' + escapeHtml(s.text) + '</div>'
+          + '<div class="v-step-meta">' + s.done + ' of ' + s.times + ' · ' + visionFmt(s.pts) + ' pts each</div></div>'
+          + '<div class="v-step-ctl">'
+          + '<button type="button" class="v-btn" data-vk="' + key + ':-" aria-label="' + escapeHtml('Remove one: ' + s.text) + '"' + (s.done <= 0 ? ' disabled' : '') + ' onclick="visionLog(\'' + gid + '\',\'' + sid + '\',-1,this)">−</button>'
+          + '<button type="button" class="v-btn primary v-plus" data-vk="' + key + ':+" aria-label="' + escapeHtml((full ? 'All done: ' : 'Log one: ') + s.text + ', ' + s.pts + ' points') + '"' + (full ? ' disabled' : '') + ' onclick="visionLog(\'' + gid + '\',\'' + sid + '\',1,this)">' + (full ? '✓ Done' : '+' + visionFmt(s.pts)) + '</button>'
+          + '</div></li>';
+      }).join('');
+      const bonusLine = goal.bonus > 0
+        ? '<div class="v-bonus-tag' + (st.complete ? ' on' : '') + '">' + (st.complete ? 'Bonus earned +' : 'Bonus +') + visionFmt(goal.bonus) + (st.complete ? '' : ' when all steps are done') + '</div>'
+        : '';
+      const due = visionDueInfo(goal);
+      const dueHtml = due
+        ? '<button type="button" class="v-due' + (due.overdue ? ' late' : (due.soon ? ' soon' : '')) + '" onclick="visionShowInCalendar(\'' + goal.due + '\')" aria-label="' + escapeHtml('Deadline ' + formatDisplayDate(goal.due) + ', ' + due.text + '. Show in calendar') + '">⚑ ' + escapeHtml(formatDisplayDate(goal.due).replace(/^\w+, /, '')) + ' · ' + escapeHtml(due.text) + '</button>'
+        : '';
+      return '<li style="list-style:none"><article id="vgoal-' + gid + '" class="v-cut-card' + (st.complete ? ' is-complete' : '') + '" aria-label="' + escapeHtml(goal.title) + '"><div class="v-card-in">'
+        + '<div class="v-goal-top">' + visionArtSvg(goal, st)
+        + '<div><h3 class="v-goal-title">' + escapeHtml(goal.title) + '</h3>'
+        + (goal.why ? '<p class="v-goal-why">' + escapeHtml(goal.why) + '</p>' : '')
+        + '<span class="v-pct' + (st.complete ? ' done' : '') + '">' + st.pct + '%' + (st.complete ? ' · Complete' : '') + '</span>' + dueHtml + '</div></div>'
+        + '<ul class="v-steps">' + steps + '</ul>'
+        + '<div class="v-goal-foot"><div><span class="v-goal-pts">' + visionFmt(st.points) + '<small>pts earned</small></span>' + bonusLine + '</div>'
+        + '<button type="button" class="v-btn" aria-label="' + escapeHtml('Edit goal: ' + goal.title) + '" onclick="visionOpenForm(\'' + gid + '\')">Edit</button></div>'
+        + '</div></article></li>';
+    }
+
+    function visionLevelsHtml(info) {
+      return '<ol class="v-levels">' + VISION_LEVELS.map((l, i) => {
+        const cls = i === info.idx ? ' current' : (i < info.idx ? ' reached' : '');
+        return '<li class="v-level' + cls + '"' + (i === info.idx ? ' aria-current="true"' : '') + '>'
+          + '<span class="v-level-no">' + (i + 1) + '</span><span class="v-level-name">' + escapeHtml(l.name) + (i === info.idx ? ' · You are here' : '') + '</span>'
+          + '<span class="v-level-min">' + visionFmt(l.min) + ' pts</span></li>';
+      }).join('') + '</ol>';
+    }
+
+    function renderVisionView() {
+      const root = document.getElementById('visionViewContainer');
+      if (!root) return;
+      if (!visionReady) {
+        root.innerHTML = '<div role="status" aria-label="Loading your vision board"><div class="v-skel" style="height:252px"></div><div class="v-skel"></div><div class="v-skel"></div></div>';
+        if (!visionLoadingStarted) {
+          visionLoadingStarted = true;
+          const done = () => { visionReady = true; renderVisionView(); };
+          let fired = false;
+          const once = () => { if (!fired) { fired = true; done(); } };
+          setTimeout(once, 700);
+          try {
+            if (document.fonts && document.fonts.load) document.fonts.load('700 16px "Chakra Petch"').then(once, once);
+            else once();
+          } catch (e) { once(); }
+        }
+        return;
+      }
+      const activeKey = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('data-vk') : null;
+      const vision = appState.vision;
+      const total = visionTotalPoints(vision);
+      const info = visionLevelInfo(total);
+      let html = '';
+      if (visionSaveFailed) {
+        html += '<div class="v-banner" role="alert"><span>Could not save to this device — storage may be full or blocked. Your changes are only on screen right now.</span>'
+          + '<span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="v-btn" onclick="visionRetrySave()">Try again</button><button type="button" class="v-btn" onclick="openModal(\'backupModal\')">Back up</button></span></div>';
+      }
+      html += visionHeroHtml(total, info);
+      html += '<div class="v-section-head"><h2>Goals</h2><div class="v-head-actions">'
+        + '<button type="button" class="v-btn" onclick="visionOpenImport()">Import</button>'
+        + (vision.goals.length ? '<button type="button" class="v-btn" onclick="visionExportBoard()">Export</button><button type="button" class="v-btn primary" onclick="visionOpenForm(\'\')">+ Add goal</button>' : '')
+        + '</div></div>';
+      if (!vision.goals.length) {
+        html += '<div class="v-cut-card"><div class="v-card-in v-state"><h3>Your 2027 board is empty</h3><p>Add a goal, break it into steps, and earn points every time you log one.</p>'
+          + '<div class="v-form-actions" style="justify-content:center"><button type="button" class="v-btn primary" onclick="visionOpenForm(\'\')">Add your first goal</button><button type="button" class="v-btn" onclick="visionOpenImport()">Import from JSON</button></div></div></div>';
+      } else {
+        html += '<ul class="v-goals" style="list-style:none;margin:0;padding:0">' + vision.goals.map(visionGoalCardHtml).join('') + '</ul>';
+      }
+      html += '<div class="v-section-head"><h2>Levels</h2></div>' + visionLevelsHtml(info);
+      root.innerHTML = html;
+      // Animate water to its new level from where it was before this render.
+      const newGoals = {};
+      vision.goals.forEach(g => { newGoals[g.id] = visionGoalStats(g).ratio; });
+      const hero = Math.min(1, total / VISION_LEVELS[VISION_LEVELS.length - 1].min);
+      requestAnimationFrame(() => {
+        root.querySelectorAll('.v-wfill[data-t]').forEach(el => { el.style.transform = 'translateY(' + el.getAttribute('data-t') + 'px)'; });
+        root.querySelectorAll('.v-water-lvl[data-t]').forEach(el => { el.style.transform = 'translateY(' + el.getAttribute('data-t') + 'px)'; });
+      });
+      visionPrevFill = { hero, goals: newGoals };
+      if (activeKey) {
+        const el = Array.from(root.querySelectorAll('[data-vk]')).find(e => e.getAttribute('data-vk') === activeKey);
+        if (el && !el.disabled) el.focus({ preventScroll: true });
+      }
+    }
+
+    // ---- logging points ----
+    function visionLog(goalId, stepId, delta, btn) {
+      const goal = visionFindGoal(goalId);
+      const step = goal && goal.steps.find(s => s.id === stepId);
+      if (!step) return;
+      const before = step.done;
+      const after = Math.min(step.times, Math.max(0, before + (delta > 0 ? 1 : -1)));
+      if (after === before) return;
+      const wasComplete = visionGoalStats(goal).complete;
+      const levelBefore = visionLevelInfo(visionTotalPoints(appState.vision)).idx;
+      let bx = window.innerWidth / 2;
+      let by = window.innerHeight / 2;
+      if (btn && btn.getBoundingClientRect) {
+        const r = btn.getBoundingClientRect();
+        bx = r.left + r.width / 2;
+        by = r.top + r.height / 2;
+      }
+      step.done = after;
+      const stats = visionGoalStats(goal);
+      const levelAfter = visionLevelInfo(visionTotalPoints(appState.vision)).idx;
+      const justCompleted = stats.complete && !wasComplete;
+      const short = step.text.length > 36 ? step.text.slice(0, 35) + '…' : step.text;
+      let msg;
+      if (delta > 0) {
+        msg = justCompleted ? 'Goal complete! +' + visionFmt(step.pts + goal.bonus) + ' pts' : '+' + visionFmt(step.pts) + ' pts · ' + short;
+        if (levelAfter > levelBefore) msg += ' · Level up: ' + VISION_LEVELS[levelAfter].name;
+      } else {
+        msg = '−' + visionFmt(step.pts) + ' pts' + (wasComplete && !stats.complete ? ' (bonus removed)' : '') + ' · ' + short;
+      }
+      const undo = () => {
+        const g2 = visionFindGoal(goalId);
+        const s2 = g2 && g2.steps.find(s => s.id === stepId);
+        if (!s2) { showToast('Nothing to undo'); return; }
+        s2.done = Math.min(s2.times, Math.max(0, before));
+        visionCommit('Undone');
+      };
+      if (delta > 0) visionBurst(bx, by, justCompleted);
+      visionCommit(msg, undo);
+    }
+
+    // ---- add / edit / delete goal form ----
+    function visionDraftFromGoal(goal) {
+      if (!goal) {
+        return { id: '', title: '', why: '', art: 'drop', bonus: '100', due: '', steps: [{ id: visionNewId('s'), text: '', pts: '10', times: '1', done: 0 }], error: '' };
+      }
+      return {
+        id: goal.id, title: goal.title, why: goal.why, art: goal.art, bonus: String(goal.bonus), due: goal.due || '', error: '',
+        steps: goal.steps.map(s => ({ id: s.id, text: s.text, pts: String(s.pts), times: String(s.times), done: s.done }))
+      };
+    }
+    function visionOpenForm(goalId) {
+      const goal = goalId ? visionFindGoal(goalId) : null;
+      if (goalId && !goal) return;
+      if (!goal && appState.vision.goals.length >= VISION_LIMITS.goals) { showToast('Goal limit reached (' + VISION_LIMITS.goals + ')'); return; }
+      visionDraft = visionDraftFromGoal(goal);
+      visionConfirmDelete = false;
+      renderVisionForm();
+      openModal('visionGoalModal');
+    }
+    function renderVisionForm(focusSelector) {
+      const mount = document.getElementById('visionFormMount');
+      const d = visionDraft;
+      if (!mount || !d) return;
+      const editing = !!d.id;
+      const arts = Object.keys(VISION_ART).map(k =>
+        '<button type="button" class="v-art-opt" role="radio" aria-checked="' + (d.art === k) + '" aria-label="' + escapeHtml(VISION_ART[k].label) + '" onclick="visionDraftArt(\'' + k + '\')">'
+        + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + VISION_ART[k].d + '"/></svg></button>').join('');
+      const steps = d.steps.map((s, i) =>
+        '<div class="v-step-edit"><label class="v-mini" for="vfs-text-' + i + '">Step ' + (i + 1) + '</label>'
+        + '<input id="vfs-text-' + i + '" class="v-input" type="text" maxlength="' + VISION_LIMITS.stepText + '" value="' + escapeHtml(s.text) + '" placeholder="What is one action?" oninput="visionDraftStep(' + i + ',\'text\',this.value)">'
+        + '<div class="v-step-edit-row"><div><label class="v-mini" for="vfs-pts-' + i + '">Points each</label>'
+        + '<input id="vfs-pts-' + i + '" class="v-input" type="number" inputmode="numeric" min="1" max="' + VISION_LIMITS.pts + '" value="' + escapeHtml(s.pts) + '" oninput="visionDraftStep(' + i + ',\'pts\',this.value)"></div>'
+        + '<div><label class="v-mini" for="vfs-times-' + i + '">Times</label>'
+        + '<input id="vfs-times-' + i + '" class="v-input" type="number" inputmode="numeric" min="1" max="' + VISION_LIMITS.times + '" value="' + escapeHtml(s.times) + '" oninput="visionDraftStep(' + i + ',\'times\',this.value)"></div>'
+        + '<button type="button" class="v-btn danger" style="padding:0" aria-label="Remove step ' + (i + 1) + '" onclick="visionRemoveStep(' + i + ')">✕</button></div></div>').join('');
+      mount.innerHTML =
+        '<div class="v-sheet-head"><h3 id="visionFormTitle">' + (editing ? 'Edit goal' : 'New goal') + '</h3>'
+        + '<button type="button" class="v-btn" aria-label="Close goal form" onclick="closeModal(\'visionGoalModal\')">✕</button></div>'
+        + '<label class="v-field"><span class="v-label">Title</span><input id="vf-title" class="v-input" type="text" maxlength="' + VISION_LIMITS.title + '" value="' + escapeHtml(d.title) + '" placeholder="e.g. Run a half marathon" oninput="visionDraftSet(\'title\',this.value)"></label>'
+        + '<label class="v-field"><span class="v-label">Why it matters</span><textarea id="vf-why" class="v-input" maxlength="' + VISION_LIMITS.why + '" placeholder="Your reason, in a line" oninput="visionDraftSet(\'why\',this.value)">' + escapeHtml(d.why) + '</textarea></label>'
+        + '<div class="v-field"><span class="v-label" id="vf-art-label">Picture</span><div class="v-art-grid" role="radiogroup" aria-labelledby="vf-art-label">' + arts + '</div></div>'
+        + '<label class="v-field"><span class="v-label">Achieve by (optional)</span><input id="vf-due" class="v-input" type="date" min="2000-01-01" max="2100-12-31" value="' + escapeHtml(d.due || '') + '" oninput="visionDraftSet(\'due\',this.value)" onchange="visionDraftSet(\'due\',this.value)"></label>'
+        + '<label class="v-field"><span class="v-label">Bonus when every step is done</span><input id="vf-bonus" class="v-input" type="number" inputmode="numeric" min="0" max="' + VISION_LIMITS.bonus + '" value="' + escapeHtml(d.bonus) + '" oninput="visionDraftSet(\'bonus\',this.value)"></label>'
+        + '<div class="v-field"><span class="v-label">Steps</span>' + steps
+        + '<button type="button" class="v-btn" style="width:100%" onclick="visionAddStep()"' + (d.steps.length >= VISION_LIMITS.steps ? ' disabled' : '') + '>+ Add step</button></div>'
+        + '<div class="v-form-error" role="alert" id="vf-error">' + escapeHtml(d.error || '') + '</div>'
+        + (visionConfirmDelete
+          ? '<div class="v-confirm" role="alertdialog" aria-label="Confirm delete"><p>Delete this goal and all its progress?</p><div class="v-form-actions"><button type="button" class="v-btn" onclick="visionCancelDelete()">Keep it</button><button type="button" class="v-btn pink" onclick="visionDeleteGoal()">Yes, delete</button></div></div>'
+          : '<div class="v-form-actions"><button type="button" class="v-btn primary" onclick="visionSaveGoal()">' + (editing ? 'Save changes' : 'Add goal') + '</button>'
+            + '<button type="button" class="v-btn" onclick="closeModal(\'visionGoalModal\')">Cancel</button>'
+            + (editing ? '<button type="button" class="v-btn danger" style="margin-left:auto" onclick="visionAskDelete()">Delete goal</button>' : '') + '</div>');
+      if (focusSelector) { const el = mount.querySelector(focusSelector); if (el) el.focus(); }
+    }
+    function visionDraftSet(key, value) { if (visionDraft) visionDraft[key] = value; }
+    function visionDraftStep(i, key, value) { if (visionDraft && visionDraft.steps[i]) visionDraft.steps[i][key] = value; }
+    function visionDraftArt(key) {
+      if (!visionDraft || !VISION_ART[key]) return;
+      visionDraft.art = key;
+      renderVisionForm('.v-art-opt[aria-checked="true"]');
+    }
+    function visionAddStep() {
+      if (!visionDraft || visionDraft.steps.length >= VISION_LIMITS.steps) return;
+      visionDraft.steps.push({ id: visionNewId('s'), text: '', pts: '10', times: '1', done: 0 });
+      renderVisionForm('#vfs-text-' + (visionDraft.steps.length - 1));
+    }
+    function visionRemoveStep(i) {
+      if (!visionDraft) return;
+      if (visionDraft.steps.length <= 1) { visionDraft.error = 'A goal needs at least one step.'; renderVisionForm(); return; }
+      visionDraft.steps.splice(i, 1);
+      visionDraft.error = '';
+      renderVisionForm();
+    }
+    function visionAskDelete() { visionConfirmDelete = true; renderVisionForm(); }
+    function visionCancelDelete() { visionConfirmDelete = false; renderVisionForm(); }
+
+    function visionBuildGoalFromDraft(d, existing) {
+      const title = visionCleanText(d.title, VISION_LIMITS.title);
+      if (!title) return { error: 'Give your goal a title.' };
+      const bonusRaw = String(d.bonus).trim() === '' ? 0 : Number(d.bonus);
+      if (!Number.isInteger(bonusRaw) || bonusRaw < 0 || bonusRaw > VISION_LIMITS.bonus) return { error: 'Bonus must be a whole number from 0 to ' + visionFmt(VISION_LIMITS.bonus) + '.' };
+      const due = String(d.due || '').trim();
+      if (due && !visionCleanDate(due)) return { error: 'Pick a valid achieve-by date.' };
+      if (!d.steps.length) return { error: 'Add at least one step.' };
+      const steps = [];
+      for (let i = 0; i < d.steps.length; i++) {
+        const s = d.steps[i];
+        const text = visionCleanText(s.text, VISION_LIMITS.stepText);
+        if (!text) return { error: 'Step ' + (i + 1) + ' needs a description.' };
+        const pts = Number(s.pts);
+        const times = Number(s.times);
+        if (!Number.isInteger(pts) || pts < 1 || pts > VISION_LIMITS.pts) return { error: 'Step ' + (i + 1) + ': points must be a whole number from 1 to ' + visionFmt(VISION_LIMITS.pts) + '.' };
+        if (!Number.isInteger(times) || times < 1 || times > VISION_LIMITS.times) return { error: 'Step ' + (i + 1) + ': times must be a whole number from 1 to ' + visionFmt(VISION_LIMITS.times) + '.' };
+        const prior = existing ? existing.steps.find(p => p.id === s.id) : null;
+        steps.push({ id: safeId(s.id, visionNewId('s')), text, pts, times, done: prior ? Math.min(prior.done, times) : 0 });
+      }
+      return {
+        goal: {
+          id: existing ? existing.id : visionNewId('g'),
+          title,
+          why: visionCleanText(d.why, VISION_LIMITS.why),
+          art: Object.prototype.hasOwnProperty.call(VISION_ART, d.art) ? d.art : 'drop',
+          bonus: bonusRaw,
+          due,
+          order: existing ? existing.order : appState.vision.goals.length,
+          steps
+        }
+      };
+    }
+    function visionSaveGoal() {
+      const d = visionDraft;
+      if (!d) return;
+      const existing = d.id ? visionFindGoal(d.id) : null;
+      if (d.id && !existing) { closeModal('visionGoalModal'); return; }
+      const built = visionBuildGoalFromDraft(d, existing);
+      if (built.error) { d.error = built.error; renderVisionForm('#vf-error'); const el = document.getElementById('vf-error'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); return; }
+      const goals = appState.vision.goals;
+      if (existing) {
+        const idx = goals.indexOf(existing);
+        const snapshot = JSON.parse(JSON.stringify(existing));
+        goals[idx] = built.goal;
+        closeModal('visionGoalModal');
+        visionCommit('Goal updated', () => {
+          const i2 = appState.vision.goals.findIndex(g => g.id === snapshot.id);
+          if (i2 >= 0) appState.vision.goals[i2] = snapshot;
+          visionCommit('Edit undone');
+        });
+      } else {
+        goals.push(built.goal);
+        const newId = built.goal.id;
+        closeModal('visionGoalModal');
+        visionCommit('Goal added', () => {
+          appState.vision.goals = appState.vision.goals.filter(g => g.id !== newId);
+          appState.vision.goals.forEach((g, i) => { g.order = i; });
+          visionCommit('Goal removed');
+        });
+      }
+      visionDraft = null;
+    }
+    function visionDeleteGoal() {
+      const d = visionDraft;
+      const goals = appState.vision.goals;
+      const idx = d ? goals.findIndex(g => g.id === d.id) : -1;
+      if (idx < 0) { closeModal('visionGoalModal'); return; }
+      const removed = goals.splice(idx, 1)[0];
+      goals.forEach((g, i) => { g.order = i; });
+      visionConfirmDelete = false;
+      visionDraft = null;
+      closeModal('visionGoalModal');
+      visionCommit('Goal deleted', () => {
+        const list = appState.vision.goals;
+        list.splice(Math.min(idx, list.length), 0, removed);
+        list.forEach((g, i) => { g.order = i; });
+        visionCommit('Goal restored');
+      });
+    }
+
+
+    // ---- JSON import / export ----
+    let visionImportPending = null;
+    // Pure: turn pasted/uploaded JSON into a new goal list. mode: 'add' (append, skip same titles) or 'replace'.
+    function visionPlanImport(raw, existingVision, mode) {
+      let src = raw;
+      if (src && !Array.isArray(src) && typeof src === 'object') {
+        if (Array.isArray(src.goals)) src = src.goals;
+        else if (src.vision && Array.isArray(src.vision.goals)) src = src.vision.goals;
+      }
+      if (!Array.isArray(src)) return { error: 'This JSON has no goals. Expect {"goals":[...]} or a list of goals.' };
+      const parsed = sanitizeVision({ goals: src.map((g, i) => (g && typeof g === 'object') ? Object.assign({}, g, { order: i }) : g) }).goals;
+      const skippedInvalid = src.length - parsed.length;
+      const base = mode === 'replace' ? [] : ((existingVision && existingVision.goals) || []).map(g => JSON.parse(JSON.stringify(g)));
+      const titles = new Set(base.map(g => g.title.toLowerCase()));
+      const used = new Set(base.map(g => g.id));
+      let added = 0, dupes = 0, capped = 0;
+      parsed.forEach(g => {
+        if (mode !== 'replace' && titles.has(g.title.toLowerCase())) { dupes++; return; }
+        if (base.length >= VISION_LIMITS.goals) { capped++; return; }
+        let id = g.id;
+        if (used.has(id)) id = visionUniqueId(id, used); else used.add(id);
+        g.id = id;
+        titles.add(g.title.toLowerCase());
+        base.push(g);
+        added++;
+      });
+      base.forEach((g, i) => { g.order = i; });
+      return { goals: base, added, dupes, capped, skippedInvalid, steps: parsed.reduce((n, g) => n + g.steps.length, 0), error: added ? '' : 'Nothing new to import.' + (dupes ? ' (' + dupes + ' already on your board)' : '') };
+    }
+    function visionOpenImport() {
+      visionImportPending = null;
+      renderVisionImport('');
+      openModal('visionImportModal');
+    }
+    function renderVisionImport(note, noteIsError, confirmReplace) {
+      const mount = document.getElementById('visionImportMount');
+      if (!mount) return;
+      const pend = visionImportPending;
+      const sample = '{"goals":[{"title":"Run a half marathon","why":"Be fit","art":"bolt","bonus":200,"due":"2027-06-30","steps":[{"text":"Long run","pts":20,"times":12}]}]}';
+      mount.innerHTML =
+        '<div class="v-sheet-head"><h3 id="visionImportTitle">Import goals</h3><button type="button" class="v-btn" aria-label="Close import" onclick="closeModal(\'visionImportModal\')">✕</button></div>'
+        + '<p style="margin:0 0 10px;font-size:14px;color:var(--v-muted)">Load goals from a JSON file, or paste JSON below. Fields: <b>title</b>, why, art, bonus, <b>due</b> (YYYY-MM-DD) and steps with <b>text</b>, pts, times (and optional done).</p>'
+        + '<label class="v-field"><span class="v-label">JSON file</span><input id="vi-file" class="v-input" type="file" accept=".json,application/json" onchange="visionImportFile(this)"></label>'
+        + '<label class="v-field"><span class="v-label">Or paste JSON</span><textarea id="vi-text" class="v-input" style="min-height:120px;font-family:monospace;font-size:13px" placeholder="' + escapeHtml(sample) + '" oninput="visionImportText(this.value)"></textarea></label>'
+        + '<div class="v-form-error' + (noteIsError ? '' : ' ok') + '" role="status" id="vi-note">' + escapeHtml(note || '') + '</div>'
+        + (confirmReplace
+          ? '<div class="v-confirm" role="alertdialog" aria-label="Confirm replace"><p>Replace your whole board with these goals? Your current goals and progress are removed (you can Undo right after).</p><div class="v-form-actions"><button type="button" class="v-btn" onclick="renderVisionImport(visionImportNote,false,false)">Keep my board</button><button type="button" class="v-btn pink" onclick="visionRunImport(\'replace\')">Yes, replace</button></div></div>'
+          : '<div class="v-form-actions"><button type="button" class="v-btn primary" onclick="visionRunImport(\'add\')"' + (pend ? '' : ' disabled') + '>Add to my board</button>'
+            + '<button type="button" class="v-btn danger" onclick="renderVisionImport(visionImportNote,false,true)"' + (pend ? '' : ' disabled') + '>Replace my board</button>'
+            + '<button type="button" class="v-btn" onclick="closeModal(\'visionImportModal\')">Cancel</button></div>');
+    }
+    let visionImportNote = '';
+    function visionImportText(text) {
+      visionImportPending = null;
+      const t = String(text || '').trim();
+      const note = document.getElementById('vi-note');
+      const setNote = (msg, err) => { visionImportNote = msg; if (note) { note.textContent = msg; note.className = 'v-form-error' + (err ? '' : ' ok'); } };
+      const btns = () => document.querySelectorAll('#visionImportMount .v-form-actions .v-btn.primary, #visionImportMount .v-form-actions .v-btn.danger');
+      const setBtns = on => btns().forEach(b => { b.disabled = !on; });
+      if (!t) { setNote('', false); setBtns(false); return; }
+      if (t.length > 500000) { setNote('That is too large to import (500 KB max).', true); setBtns(false); return; }
+      let obj;
+      try { obj = JSON.parse(t); } catch (e) { setNote('This is not valid JSON.', true); setBtns(false); return; }
+      const plan = visionPlanImport(obj, appState.vision, 'add');
+      if (plan.error && !plan.added) {
+        // Allow "replace" to still work even when everything is a duplicate of the current board.
+        const rp = visionPlanImport(obj, appState.vision, 'replace');
+        if (rp.added) { visionImportPending = obj; setNote('Found ' + rp.added + ' goal' + (rp.added === 1 ? '' : 's') + ', but all are already on your board. Use Replace to overwrite.', false); setBtns(true); const addBtn = document.querySelector('#visionImportMount .v-form-actions .v-btn.primary'); if (addBtn) addBtn.disabled = true; return; }
+        setNote(plan.error, true); setBtns(false); return;
+      }
+      visionImportPending = obj;
+      let msg = 'Ready: ' + plan.added + ' new goal' + (plan.added === 1 ? '' : 's') + '.';
+      if (plan.dupes) msg += ' ' + plan.dupes + ' already on your board will be skipped.';
+      if (plan.skippedInvalid) msg += ' ' + plan.skippedInvalid + ' invalid entr' + (plan.skippedInvalid === 1 ? 'y' : 'ies') + ' ignored.';
+      if (plan.capped) msg += ' ' + plan.capped + ' over the ' + VISION_LIMITS.goals + '-goal limit ignored.';
+      setNote(msg, false); setBtns(true);
+    }
+    function visionImportFile(input) {
+      const f = input && input.files && input.files[0];
+      if (!f) return;
+      if (f.size > 500000) { visionImportPending = null; const n = document.getElementById('vi-note'); if (n) { n.textContent = 'That file is too large (500 KB max).'; n.className = 'v-form-error'; } return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const ta = document.getElementById('vi-text');
+        if (ta) ta.value = String(reader.result || '');
+        visionImportText(String(reader.result || ''));
+      };
+      reader.onerror = () => { const n = document.getElementById('vi-note'); if (n) { n.textContent = 'Could not read that file.'; n.className = 'v-form-error'; } };
+      reader.readAsText(f);
+    }
+    function visionRunImport(mode) {
+      if (!visionImportPending) return;
+      const plan = visionPlanImport(visionImportPending, appState.vision, mode);
+      if (!plan.added) { renderVisionImport(plan.error, true, false); return; }
+      const snapshot = JSON.parse(JSON.stringify(appState.vision));
+      appState.vision = { v: 1, goals: plan.goals };
+      visionImportPending = null;
+      closeModal('visionImportModal');
+      visionCommit('Imported ' + plan.added + ' goal' + (plan.added === 1 ? '' : 's'), () => {
+        appState.vision = snapshot;
+        visionCommit('Import undone');
+      });
+    }
+    function visionExportBoard() {
+      const data = { v: 1, goals: appState.vision.goals.map(g => ({ title: g.title, why: g.why, art: g.art, bonus: g.bonus, due: g.due || '', steps: g.steps.map(s => ({ text: s.text, pts: s.pts, times: s.times, done: s.done })) })) };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'ironclan-vision-board-' + getTodayDateStr() + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Vision board exported');
+    }
+
+    // ---- calendar link ----
+    function visionShowInCalendar(dateStr) {
+      const d = parseLocalDateStr(visionCleanDate(dateStr));
+      if (!d) return;
+      calendarState.year = d.getFullYear();
+      calendarState.month = d.getMonth();
+      calendarState.selectedDateStr = dateStr;
+      switchMainView('calendar');
+    }
+    function openVisionGoal(goalId) {
+      const id = safeId(goalId, '');
+      switchMainView('vision');
+      let tries = 0;
+      const go = () => {
+        const el = document.getElementById('vgoal-' + id);
+        if (el) {
+          el.scrollIntoView({ block: 'start', behavior: visionReducedMotion() ? 'auto' : 'smooth' });
+          el.classList.remove('v-pulse'); void el.offsetWidth; el.classList.add('v-pulse');
+        } else if (tries++ < 10) setTimeout(go, 120);
+      };
+      go();
+    }
+    function visionCalendarMarker(dateStr) {
+      const due = visionGoalsDueOn(dateStr);
+      return due.length ? due : null;
+    }
+    function renderVisionDeadlinesForDate(dateStr) {
+      const el = document.getElementById('selectedDateGoalDeadlines');
+      if (!el) return;
+      const due = visionGoalsDueOn(dateStr);
+      if (!due.length) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      el.innerHTML = due.map(g => {
+        const st = visionGoalStats(g);
+        const info = visionDueInfo(g);
+        return '<button type="button" class="cal-goal-row" onclick="openVisionGoal(\'' + safeId(g.id, '') + '\')" aria-label="' + escapeHtml('Goal deadline: ' + g.title + ', ' + st.pct + '% done. Open in Vision') + '">'
+          + '<span class="cal-goal-flag" aria-hidden="true">⚑</span><span class="cal-goal-main"><strong>' + escapeHtml(g.title) + '</strong>'
+          + '<small>Goal deadline · ' + st.pct + '% · ' + escapeHtml(info ? info.text : '') + '</small></span><span aria-hidden="true">›</span></button>';
+      }).join('');
+    }
+
+
+    // =====================================================================
+    // CALENDAR EVENTS — jot down events on any day (shown on the Calendar tab).
+    // appState.calendarEvents = { 'YYYY-MM-DD': [ { id, title, time:'HH:MM'|'', note } ] }
+    // =====================================================================
+    const CAL_EVENT_LIMITS = { perDay: 20, days: 1000, title: 80, note: 500 };
+    let calEventDraft = null;
+
+    function sanitizeCalendarEvents(raw) {
+      const out = {};
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+      let days = 0;
+      Object.keys(raw).sort().forEach(dateStr => {
+        if (days >= CAL_EVENT_LIMITS.days) return;
+        const date = visionCleanDate(dateStr);
+        if (!date || !Array.isArray(raw[dateStr])) return;
+        const used = new Set();
+        const list = [];
+        raw[dateStr].slice(0, CAL_EVENT_LIMITS.perDay).forEach((e, i) => {
+          if (!e || typeof e !== 'object') return;
+          const title = visionCleanText(e.title, CAL_EVENT_LIMITS.title);
+          if (!title) return;
+          const t = String(e.time == null ? '' : e.time).trim();
+          const tm = /^([01]\d|2[0-3]):([0-5]\d)$/.test(t) ? t : '';
+          const note = String(e.note == null ? '' : e.note).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, CAL_EVENT_LIMITS.note);
+          list.push({ id: visionUniqueId(safeId(e.id, 'e' + (i + 1)), used), title, time: tm, note });
+        });
+        if (list.length) {
+          list.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+          out[date] = list;
+          days++;
+        }
+      });
+      return out;
+    }
+    function calEventsFor(dateStr) {
+      return (appState.calendarEvents && appState.calendarEvents[dateStr]) || [];
+    }
+    // Tiny, safe markdown: text is escaped first, then **bold**, *italic*, `code`, and "- " bullets.
+    function renderMiniMarkdown(text) {
+      const inline = line => escapeHtml(line)
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+      const out = [];
+      let inList = false;
+      String(text || '').split('\n').forEach(line => {
+        const m = /^\s*[-*]\s+(.*)$/.exec(line);
+        if (m) { if (!inList) { out.push('<ul>'); inList = true; } out.push('<li>' + inline(m[1]) + '</li>'); return; }
+        if (inList) { out.push('</ul>'); inList = false; }
+        if (line.trim()) out.push('<p>' + inline(line) + '</p>');
+      });
+      if (inList) out.push('</ul>');
+      return out.join('');
+    }
+    function formatEventTime(t) {
+      const m = /^(\d{2}):(\d{2})$/.exec(t || '');
+      return m ? format12HourTime(Number(m[1]), Number(m[2])) : '';
+    }
+    function renderSelectedDateEvents(dateStr) {
+      const el = document.getElementById('selectedDateEvents');
+      if (!el) return;
+      const list = calEventsFor(dateStr);
+      const items = list.map(e => {
+        const id = safeId(e.id, '');
+        return '<li class="cal-ev"><div class="cal-ev-main"><div class="cal-ev-title">' + (e.time ? '<span class="cal-ev-time">' + escapeHtml(formatEventTime(e.time)) + '</span>' : '') + escapeHtml(e.title) + '</div>'
+          + (e.note ? '<div class="cal-ev-note">' + renderMiniMarkdown(e.note) + '</div>' : '') + '</div>'
+          + '<div class="cal-ev-ctl"><button type="button" class="btn-ios-fill cal-ev-btn" aria-label="' + escapeHtml('Edit event: ' + e.title) + '" onclick="openCalendarEventForm(\'' + id + '\')">Edit</button>'
+          + '<button type="button" class="btn-ios-red-soft cal-ev-btn" aria-label="' + escapeHtml('Delete event: ' + e.title) + '" onclick="deleteCalendarEvent(\'' + id + '\')">✕</button></div></li>';
+      }).join('');
+      el.innerHTML = '<div class="cal-ev-head"><span>Events</span><button type="button" class="btn-ios-tinted cal-ev-add" onclick="openCalendarEventForm(\'\')">+ Add event</button></div>'
+        + (items ? '<ul class="cal-ev-list">' + items + '</ul>' : '<div class="cal-ev-empty">Nothing marked for this day.</div>');
+    }
+    function openCalendarEventForm(eventId) {
+      const dateStr = calendarState.selectedDateStr;
+      const ev = eventId ? calEventsFor(dateStr).find(e => e.id === eventId) : null;
+      if (eventId && !ev) return;
+      if (!ev && calEventsFor(dateStr).length >= CAL_EVENT_LIMITS.perDay) { showToast('Limit of ' + CAL_EVENT_LIMITS.perDay + ' events per day'); return; }
+      calEventDraft = { id: ev ? ev.id : '', date: dateStr, title: ev ? ev.title : '', time: ev ? ev.time : '', note: ev ? ev.note : '', error: '' };
+      renderCalendarEventForm();
+      openModal('calendarEventModal');
+    }
+    function renderCalendarEventForm(focusSel) {
+      const mount = document.getElementById('calendarEventMount');
+      const d = calEventDraft;
+      if (!mount || !d) return;
+      mount.innerHTML =
+        '<div class="v-sheet-head"><div><h3 id="calEventTitle">' + (d.id ? 'Edit event' : 'New event') + '</h3><div style="font-size:13px;font-weight:600;color:var(--label-secondary)">' + escapeHtml(formatDisplayDate(d.date)) + '</div></div>'
+        + '<button type="button" class="v-btn" aria-label="Close event form" onclick="closeModal(\'calendarEventModal\')">✕</button></div>'
+        + '<label class="v-field"><span class="v-label">What is happening?</span><input id="ce-title" class="v-input" type="text" maxlength="' + CAL_EVENT_LIMITS.title + '" value="' + escapeHtml(d.title) + '" placeholder="e.g. Interview at Infosys" oninput="calEventDraft.title=this.value"></label>'
+        + '<label class="v-field"><span class="v-label">Time (optional)</span><input id="ce-time" class="v-input" type="time" value="' + escapeHtml(d.time) + '" oninput="calEventDraft.time=this.value" onchange="calEventDraft.time=this.value"></label>'
+        + '<label class="v-field"><span class="v-label">Notes (optional, supports **bold**, *italic*, `code` and - bullets)</span><textarea id="ce-note" class="v-input" maxlength="' + CAL_EVENT_LIMITS.note + '" oninput="calEventDraft.note=this.value">' + escapeHtml(d.note) + '</textarea></label>'
+        + '<div class="v-form-error" role="alert" id="ce-error">' + escapeHtml(d.error || '') + '</div>'
+        + '<div class="v-form-actions"><button type="button" class="v-btn primary" onclick="saveCalendarEvent()">' + (d.id ? 'Save changes' : 'Add event') + '</button><button type="button" class="v-btn" onclick="closeModal(\'calendarEventModal\')">Cancel</button></div>';
+      if (focusSel) { const el = mount.querySelector(focusSel); if (el) el.focus(); }
+    }
+    function saveCalendarEvent() {
+      const d = calEventDraft;
+      if (!d) return;
+      const title = visionCleanText(d.title, CAL_EVENT_LIMITS.title);
+      if (!title) { d.error = 'Give the event a title.'; renderCalendarEventForm('#ce-title'); return; }
+      if (d.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)) { d.error = 'Pick a valid time or leave it empty.'; renderCalendarEventForm('#ce-time'); return; }
+      if (!appState.calendarEvents || typeof appState.calendarEvents !== 'object') appState.calendarEvents = {};
+      const before = JSON.stringify(appState.calendarEvents);
+      const list = appState.calendarEvents[d.date] || (appState.calendarEvents[d.date] = []);
+      const entry = { id: d.id || visionNewId('e'), title, time: d.time || '', note: String(d.note || '').trim().slice(0, CAL_EVENT_LIMITS.note) };
+      const idx = list.findIndex(e => e.id === entry.id);
+      if (idx >= 0) list[idx] = entry; else list.push(entry);
+      list.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+      const wasEdit = idx >= 0;
+      calEventDraft = null;
+      closeModal('calendarEventModal');
+      saveState(wasEdit ? 'Event updated' : 'Event added', () => {
+        appState.calendarEvents = JSON.parse(before);
+        saveState('Undone');
+        renderCalendarView();
+      });
+      renderCalendarView();
+    }
+    function deleteCalendarEvent(eventId) {
+      const dateStr = calendarState.selectedDateStr;
+      const list = calEventsFor(dateStr);
+      const idx = list.findIndex(e => e.id === eventId);
+      if (idx < 0) return;
+      const before = JSON.stringify(appState.calendarEvents);
+      list.splice(idx, 1);
+      if (!list.length) delete appState.calendarEvents[dateStr];
+      saveState('Event deleted', () => {
+        appState.calendarEvents = JSON.parse(before);
+        saveState('Event restored');
+        renderCalendarView();
+      });
+      renderCalendarView();
+    }
+
     window.IRONCLAN_CORE = {
+      sanitizeCalendarEvents,
+      renderMiniMarkdown,
+      visionPlanImport,
+      visionCleanDate,
+      visionDueInfo,
+      visionDaysUntil,
+      sanitizeVision,
+      visionGoalStats,
+      visionTotalPoints,
+      visionLevelInfo,
+      VISION_LEVELS,
       sanitizeWarmupList,
       sanitizeDaysArray,
       WARMUP_CATALOG,
