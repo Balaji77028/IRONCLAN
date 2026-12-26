@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ironclan-offline-v4';
-const PRECACHE_URLS = ['./', './manifest.json', './coach-plan.html'];
+const CACHE_NAME = 'ironclan-offline-v5';
+const PRECACHE_URLS = ['./', './manifest.json', './coach-plan.html', './ic3d.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

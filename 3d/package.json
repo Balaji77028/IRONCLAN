@@ -1,0 +1,17 @@
+{
+  "name": "ironclan-3d",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "esbuild ic3d.src.js --bundle --minify --format=iife --target=es2019 --outfile=../ic3d.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  },
+  "private": true
+}

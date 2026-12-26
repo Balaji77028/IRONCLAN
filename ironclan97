@@ -2301,8 +2301,32 @@
     /* ===== END VISION TAB ===== */
 
   </style>
+
+  <script src="ic3d.js" defer></script>
+  <style id="ic3d-style">
+    /* ===== 3D EDITION (local build) ===== */
+    .ic3d-hero { position: relative; height: 176px; margin: 0 0 12px; overflow: hidden; border-radius: 26px; border: 1px solid var(--glass-border);
+      background: radial-gradient(90% 120% at 50% 0%, var(--brand-soft), transparent 70%), var(--bg-grouped); box-shadow: var(--shadow-ios), var(--card-specular); }
+    .ic3d-hero.hidden { display: none; }
+    .ic3d-hero::after { content: attr(data-caption); position: absolute; left: 16px; top: 12px; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand); pointer-events: none; }
+    .ic3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; touch-action: pan-y; }
+    .v-hero.ic3d-on .v-scene { display: none; }
+    .v-hero.ic3d-on { background: linear-gradient(180deg, var(--vc-03141b), var(--vc-5a0f4a)); }
+    .v-hero-scrim { z-index: 1; }
+
+    .view-entering { animation: ic3dViewEnter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both !important; transform-origin: 50% 0; }
+    @keyframes ic3dViewEnter { from { opacity: 0; transform: perspective(900px) rotateX(10deg) translateY(22px) scale(0.985); } to { opacity: 1; transform: perspective(900px) rotateX(0) translateY(0) scale(1); } }
+    .ios-card, .v-cut-card { transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.26s ease, border-color 0.24s ease; }
+    .bottom-tab-btn.active svg { animation: ic3dPop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    @keyframes ic3dPop { 0% { transform: perspective(200px) rotateY(0) scale(0.8); } 60% { transform: perspective(200px) rotateY(180deg) scale(1.2); } 100% { transform: perspective(200px) rotateY(360deg) scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .view-entering, .bottom-tab-btn.active svg { animation: none !important; }
+    }
+  </style>
 </head>
 <body>
+
+  </div>
 
   <!-- INTERACTIVE TOUCH-RESPONSIVE AMBIENT BACKGROUND -->
   <canvas id="interactiveBgCanvas" aria-hidden="true"></canvas>
