@@ -27,7 +27,7 @@
         document.documentElement.classList.toggle('dark', !isLight);
         document.documentElement.classList.add('app-hydrating');
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', isLight ? '#EBF5F6' : '#000000');
+        if (m) m.setAttribute('content', isLight ? '#FAF8F5' : '#000000');
       } catch (e) {}
     })();
   </script>
@@ -2302,7 +2302,11 @@
 
   </style>
 
+  <link rel="stylesheet" href="planner.css" />
   <script src="ic3d.js" defer></script>
+  <script src="aurora.js" defer></script>
+  <script src="muscles.js"></script>
+  <script src="planner.js"></script>
   <style id="ic3d-style">
     /* ===== 3D EDITION (local build) ===== */
     .ic3d-hero { position: relative; height: 176px; margin: 0 0 12px; overflow: hidden; border-radius: 26px; border: 1px solid var(--glass-border);
@@ -2321,6 +2325,7 @@
   </div>
 
   <!-- INTERACTIVE TOUCH-RESPONSIVE AMBIENT BACKGROUND -->
+  <canvas id="auroraCanvas" aria-hidden="true"></canvas>
   <canvas id="interactiveBgCanvas" aria-hidden="true"></canvas>
   <canvas id="weatherSurfaceCanvas" aria-hidden="true"></canvas>
 
@@ -2417,7 +2422,6 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sys-blue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
               <span id="phoneGuideDot" class="phone-guide-dot hidden"></span>
             </button>
-            <button type="button" id="phoneGuideHintPill" class="phone-guide-hint hidden" onclick="openPhoneGuideModal()">Tap Guide ↑</button>
           </div>
           <button type="button" id="backupVaultBtn" class="ios-circle-btn" onclick="openModal('backupModal')" title="Backup &amp; Restore" aria-label="Backup Vault" style="position:relative;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -2484,6 +2488,8 @@
     <!-- ===================================================================
          VIEW 1: WORKOUT SUMMARY & LARGE SET TRACKER
          =================================================================== -->
+    <div id="todayViewContainer" class="pl hidden"></div>
+    <div id="planViewContainer" class="pl hidden"></div>
     <div id="workoutViewContainer">
       <div class="workout-form-grid">
         <div class="workout-left-col">
@@ -2562,9 +2568,12 @@
               </div>
             </div>
           </section>
+          <div id="bodyPanel" class="pl stackv"></div>
         </div>
 
         <div class="workout-right-col">
+          <div id="setLogger" class="pl"></div>
+          <div id="restSlot"></div>
           <div id="warmupContainer" style="margin-bottom:14px;"></div>
           <div class="ios-section-header" style="margin-bottom:14px;">
             <h2 class="ios-section-title">Exercises</h2>
@@ -3099,7 +3108,6 @@
 
   <!-- UNIFIED BOTTOM CHROME: STATIONARY REST TIMER + BOTTOM MAIN TABS BAR -->
   <div id="bottomChromeDock" class="bottom-chrome-dock">
-    <div class="bottom-chrome-inner">
       <!-- Stationary Rest Timer Bar (Flush Above Tabs Bar, Workout Tab Only) -->
       <div id="restTimerBar" class="rest-dock-strip">
         <div class="rest-progress-track">
@@ -3124,11 +3132,21 @@
         </div>
       </div>
 
+    <div class="bottom-chrome-inner">
+      <div class="rail-brand" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 64 64" fill="none" stroke-width="6"><circle cx="32" cy="32" r="26" stroke="var(--brand)"/><circle cx="32" cy="32" r="16" stroke="var(--brand-alt)"/><circle cx="32" cy="32" r="6" fill="var(--brand)" stroke="none"/></svg>IRON CLAN</div>
       <!-- Bottom Main Navigation Bar -->
       <nav id="bottomTabBar" class="bottom-tab-bar" aria-label="Main Navigation">
+        <button type="button" id="navTodayTab" class="bottom-tab-btn" onclick="switchMainView('today')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.500 10v9h13v-9"/></svg>
+          <span>Today</span>
+        </button>
         <button type="button" id="navWorkoutTab" class="bottom-tab-btn active" onclick="switchMainView('workout')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
-          <span>Summary</span>
+          <span>Workout</span>
+        </button>
+        <button type="button" id="navPlanTab" class="bottom-tab-btn" onclick="switchMainView('plan')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="m3.500 6 1 1 2-2"/><path d="m3.500 12 1 1 2-2"/><path d="m3.500 18 1 1 2-2"/></svg>
+          <span>Plan</span>
         </button>
         <button type="button" id="navCalendarTab" class="bottom-tab-btn" onclick="switchMainView('calendar')">
           <span class="bottom-tab-icon-wrap">
@@ -3148,6 +3166,10 @@
         <button type="button" id="navVisionTab" class="bottom-tab-btn" onclick="switchMainView('vision')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7c3.5 4.1 6 7.2 6 10.6a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-10.6z"></path></svg>
           <span>Vision</span>
+        </button>
+        <button type="button" id="navMoreTab" class="bottom-tab-btn" aria-expanded="false" onclick="toggleMoreTabs()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+          <span>More</span>
         </button>
       </nav>
     </div>
@@ -3313,6 +3335,7 @@
       </div>
 
       <div id="instrIllustrationContainer" class="ios-subcard" style="margin-bottom:16px; text-align:center;"></div>
+      <div id="instrMuscles" class="pl ios-subcard" style="margin-bottom:16px;"></div>
 
       <div class="field-block">
         <label class="field-label">Step-by-Step Form</label>
@@ -3638,7 +3661,8 @@
       </div>
 
       <p style="font-size:15px; color:var(--label-secondary); line-height:1.5; margin-top:0;">
-        Your workouts, sets, attendance calendar, exercise logs, sleep logs, diet preferences, and Gym Wallet Pass are stored privately on this device.
+        Your workouts, sets, attendance calendar, exercise logs, sleep logs, diet preferences, planner, and Gym Wallet Pass are stored privately on this device.
+        <span style="display:block; margin-top:4px; font-size:13px; color:var(--label-tertiary);">IRON CLAN version 5</span>
       </p>
 
       <div id="backupReminderCallout" class="ios-subcard hidden" style="margin-bottom:12px; border-color:rgba(255, 159, 10, 0.45); background:var(--sys-orange-soft); color:var(--sys-orange); font-size:13px; font-weight:700;"></div>
@@ -4893,7 +4917,7 @@
         schemaVersion: CURRENT_SCHEMA_VERSION,
         theme: parsed.theme === 'light' ? 'light' : 'dark',
         weatherMode: ['snow', 'rain', 'autumn', 'summer', 'none'].includes(parsed.weatherMode) ? parsed.weatherMode : 'none',
-        activeView: ['workout', 'calendar', 'sleep', 'diet', 'vision'].includes(parsed.activeView) ? parsed.activeView : 'workout',
+        activeView: ['today', 'plan', 'workout', 'calendar', 'sleep', 'diet', 'vision'].includes(parsed.activeView) ? parsed.activeView : 'workout',
         days: sanitizeDaysArray(parsed.days),
         lastOpenedDate: typeof parsed.lastOpenedDate === 'string' ? parsed.lastOpenedDate : '',
         lastSavedAt: typeof parsed.lastSavedAt === 'string' ? parsed.lastSavedAt : '',
@@ -4913,6 +4937,7 @@
         setsWeekKey: /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.setsWeekKey || '')) ? String(parsed.setsWeekKey) : '',
         vision: sanitizeVision(parsed.vision),
         calendarEvents: sanitizeCalendarEvents(parsed.calendarEvents),
+        planner: window.ICPlanner ? ICPlanner.fromSaved(parsed.planner) : (parsed.planner || null),
         weeklyRepeat: Object.assign({ enabled: false, activePlanId: '', activePlanName: '', lastResetWeekKey: '', cyclesCompleted: 0 }, (parsed.weeklyRepeat && typeof parsed.weeklyRepeat === 'object') ? parsed.weeklyRepeat : {})
       };
       next.dietPlan.extraFoodsByDay = sanitizeExtraFoodsByDay(next.dietPlan.extraFoodsByDay);
@@ -5002,6 +5027,7 @@
         return;
       }
       updateSaveAndBackupIndicators();
+      if (window.ICPlanner) ICPlanner.changed();
       const rankUpgradeMsg = updatePointsCircleUI(true);
       if (rankUpgradeMsg && !undoCallback) showToast(rankUpgradeMsg);
       else if (toastMsg) showToast(toastMsg, undoCallback);
@@ -5040,6 +5066,7 @@
 
       loadState();
       if (hadExistingStorage) appState.tourCompleted = true;
+      if (window.ICPlanner) ICPlanner.boot(hadExistingStorage);
       applyTheme(appState.theme || 'dark', false);
       initInteractiveBackground();
       initAnalogClockInteractions();
@@ -6006,12 +6033,26 @@
       }, 720));
     }
 
+    // Phone only: swaps the tab bar to Calendar / Sleep / Vision and back
+    function toggleMoreTabs(open) {
+      const inner = document.querySelector('.bottom-chrome-inner');
+      const btn = document.getElementById('navMoreTab');
+      if (!inner || !btn) return;
+      const next = typeof open === 'boolean' ? open : !inner.classList.contains('more');
+      inner.classList.toggle('more', next);
+      btn.setAttribute('aria-expanded', String(next));
+      const label = btn.querySelector('span');
+      if (label) label.textContent = next ? 'Back' : 'More';
+    }
+
     function switchMainView(view, persist = true) {
-      const nextView = ['workout', 'calendar', 'sleep', 'diet', 'vision'].includes(view) ? view : 'workout';
+      const nextView = ['today', 'plan', 'workout', 'calendar', 'sleep', 'diet', 'vision'].includes(view) ? view : 'workout';
       const didChange = appState.activeView !== nextView;
       appState.activeView = nextView;
       document.body.setAttribute('data-active-tab', appState.activeView);
       const mapIds = {
+        today: 'todayViewContainer',
+        plan: 'planViewContainer',
         workout: 'workoutViewContainer',
         calendar: 'calendarViewContainer',
         sleep: 'sleepViewContainer',
@@ -6030,6 +6071,10 @@
         }
       });
 
+      document.getElementById('navTodayTab').classList.toggle('active', appState.activeView === 'today');
+      document.getElementById('navPlanTab').classList.toggle('active', appState.activeView === 'plan');
+      document.getElementById('navMoreTab').classList.toggle('active', ['calendar', 'sleep', 'vision'].includes(appState.activeView));
+      toggleMoreTabs(false);
       document.getElementById('navWorkoutTab').classList.toggle('active', appState.activeView === 'workout');
       document.getElementById('navCalendarTab').classList.toggle('active', appState.activeView === 'calendar');
       document.getElementById('navSleepTab').classList.toggle('active', appState.activeView === 'sleep');
@@ -6041,6 +6086,8 @@
       if (appState.activeView === 'sleep') renderSleepBarUI();
       if (appState.activeView === 'diet') renderDietView();
       if (appState.activeView === 'vision') renderVisionView();
+      if (window.ICPlanner) ICPlanner.render(didChange);
+      if (didChange) window.scrollTo(0, 0);
       renderRestTimerDisplay();
       if (persist) setTimeout(() => saveState(), 60);
     }
@@ -6051,7 +6098,7 @@
       const btn = document.getElementById('phoneGuideBtn');
       const dot = document.getElementById('phoneGuideDot');
       const hint = document.getElementById('phoneGuideHintPill');
-      if (btn) btn.classList.toggle('first-time-glow', shouldGlow);
+      if (btn) btn.classList.remove('first-time-glow');
       if (dot) dot.classList.toggle('hidden', !shouldGlow);
       if (hint) hint.classList.toggle('hidden', !shouldGlow);
     }
@@ -6382,6 +6429,7 @@
 
       renderWorkoutCalendarSyncBar(day, slotDate ? slotDate.dateStr : getTodayDateStr());
       renderWarmupSection(day);
+      if (window.ICPlanner && appState.activeView === 'workout') ICPlanner.changed();
 
       const container = document.getElementById('exercisesContainer');
       if (day.exercises.length === 0) {
@@ -7478,6 +7526,7 @@
       document.getElementById('instrStepsList').innerHTML = guide.steps.map(s => `<li style="margin-bottom:6px;">${escapeHtml(s)}</li>`).join('');
       document.getElementById('instrBreathingText').textContent = guide.breathing;
       document.getElementById('instrMistakeText').textContent = guide.mistake;
+      if (window.ICPlanner) ICPlanner.guideFigure(ex);
       openModal('instructionsModal');
     }
 
@@ -7804,6 +7853,7 @@
       if (disp) disp.textContent = formatted;
       if (btn) btn.textContent = restTimerState.running ? 'Pause' : 'Start';
       if (bar) bar.classList.toggle('running', restTimerState.running);
+      if (window.ICPlanner) ICPlanner.placeRest();
       if (jumpBtn) {
         const showJump = restTimerState.running && appState.activeView !== 'workout';
         jumpBtn.classList.toggle('hidden', !showJump);
@@ -8037,14 +8087,14 @@
         view: 'workout',
         selector: '#phoneGuideBtn',
         title: 'Start with the Guide Icon',
-        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li>Tap the glowing <strong>Phone</strong> icon anytime for all instructions.</li><li>Includes quick tips, this interactive tour, and phone install steps.</li></ul>',
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li>Tap the <strong>Phone</strong> icon anytime for all instructions.</li><li>Includes quick tips, this interactive tour, and phone install steps.</li></ul>',
         hint: 'Tap the Phone icon anytime, or press Next →'
       },
       {
         view: 'workout',
         selector: '#bottomTabBar',
         title: 'Switch Between Sections',
-        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li><strong>Summary:</strong> Daily exercises, sets &amp; weights.</li><li><strong>Calendar:</strong> Gym check-ins, streaks &amp; busy workdays.</li><li><strong>Sleep:</strong> Track slept time, wake time &amp; sleep bar.</li><li><strong>Nutrition:</strong> Daily meal plans, calories &amp; swaps.</li><li><strong>Vision:</strong> 2027 goals, steps &amp; points.</li></ul>',
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li><strong>Today &amp; Plan:</strong> Your day in one line, tasks, meals, notes &amp; money.</li><li><strong>Workout:</strong> Daily exercises, sets &amp; weights.</li><li><strong>Calendar:</strong> Gym check-ins, streaks &amp; busy workdays.</li><li><strong>Sleep:</strong> Track slept time, wake time &amp; sleep bar.</li><li><strong>Nutrition:</strong> Daily meal plans, calories &amp; swaps.</li><li><strong>Vision:</strong> 2027 goals, steps &amp; points.</li></ul>',
         hint: 'Tap any tab below or press Next →'
       },
       {
@@ -10484,6 +10534,7 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
         if ((!appState.weeklyRepeat || !appState.weeklyRepeat.enabled) && incoming.weeklyRepeat && incoming.weeklyRepeat.enabled) {
           appState.weeklyRepeat = clonePlain(incoming.weeklyRepeat);
         }
+        if (window.ICPlanner) appState.planner = ICPlanner.merge(appState.planner, incoming.planner);
         saveState('Backup Merged Cleanly');
       } else {
         appState = incoming;

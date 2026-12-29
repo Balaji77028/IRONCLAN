@@ -74,26 +74,6 @@ function buildMoon() {
   return api;
 }
 
-function buildApple() {
-  const g = new THREE.Group();
-  const unripe = new THREE.Color(0x9fc46a), ripe = new THREE.Color(0xd8362f);
-  const prof = [[0, -0.95], [0.45, -0.92], [0.85, -0.6], [1.0, 0.05], [0.9, 0.62], [0.52, 0.93], [0.16, 0.8], [0, 0.72]].map(([x, y]) => new THREE.Vector2(x, y));
-  const curve = new THREE.SplineCurve(prof).getPoints(40);
-  const body = new THREE.Mesh(new THREE.LatheGeometry(curve, 64), new THREE.MeshPhysicalMaterial({ color: 0xd8362f, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.18 }));
-  g.add(body);
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.42, 12), new THREE.MeshStandardMaterial({ color: 0x5b3a22, roughness: 0.9 })); stem.position.set(0.03, 0.98, 0); stem.rotation.z = -0.18; g.add(stem);
-  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 16), new THREE.MeshStandardMaterial({ color: brandAlt(), roughness: 0.5 })); leaf.scale.set(1, 0.14, 0.52); leaf.position.set(0.34, 1.08, 0); leaf.rotation.z = 0.5; g.add(leaf);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.012, 8, 96), new THREE.MeshBasicMaterial({ color: brandAlt(), transparent: true, opacity: 0.55 })); ring.rotation.x = Math.PI / 2.4; g.add(ring);
-  const orbit = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshBasicMaterial({ color: brandAlt() })); g.add(orbit);
-  const api = { group: g, p: 0, shown: 0, camera: [32, 0, 0.3, 6.6, 0.05], update(t, dt, st) {
-    api.shown += (api.p - api.shown) * Math.min(1, dt * 4); body.material.color.copy(unripe).lerp(ripe, Math.min(1, api.shown)); const gs = 0.55 + 0.45 * Math.min(1, api.shown); body.scale.setScalar(gs); body.position.y = (gs - 1) * 0.9; ring.material.opacity = 0.25 + 0.4 * api.shown;
-    body.rotation.y += dt * 0.7; stem.rotation.y = body.rotation.y; leaf.rotation.y = body.rotation.y;
-    g.position.y = Math.sin(t * 1.3) * 0.08; g.rotation.x = 0.18 + st.py * 0.25; g.rotation.z = st.px * 0.18;
-    orbit.position.set(Math.cos(t * 1.1) * 1.55, Math.sin(t * 1.1) * 1.55 * Math.sin(Math.PI / 2.4) * 0.0 + Math.sin(t * 1.1) * 0.6, Math.sin(t * 1.1) * 1.55 * 0.74);
-  } };
-  return api;
-}
-
 function buildWater() {
   const g = new THREE.Group();
   const W = 16, D = 8, sx = 110, sz = 44;
@@ -124,7 +104,7 @@ function buildWater() {
   }, dispose() { dropGeo.dispose(); dropMat.dispose(); } };
 }
 
-const BUILDERS = { workout: buildDumbbell, sleep: buildMoon, diet: buildApple, vision: buildWater };
+const BUILDERS = { workout: buildDumbbell, sleep: buildMoon, vision: buildWater };
 
 // ------------------------------------------------------------------ one shared renderer, cached scenes
 const shared = { renderer: null, canvas: null, env: null };
@@ -190,7 +170,7 @@ class Stage {
 
 // build + compile every scene during idle time so tab switches never hitch
 function prewarm() {
-  const names = ['workout', 'sleep', 'diet', 'vision']; let i = 0;
+  const names = ['workout', 'sleep', 'vision']; let i = 0;
   const idle = window.requestIdleCallback || (f => setTimeout(f, 250));
   (function next() { if (i >= names.length) return; idle(() => { try { const sc = getScene(names[i]); getShared().renderer.compile(sc.scene, sc.camera); } catch (e) {} i++; next(); }, { timeout: 3000 }); })();
 }
@@ -202,7 +182,7 @@ function webglOk() {
 // ------------------------------------------------------------------ tab wiring (no changes to the app's own logic)
 let stage = null;
 let heroSlot = null;
-const SLOT_TABS = { workout: 'workout', sleep: 'sleep', diet: 'diet' };
+const SLOT_TABS = { workout: 'workout', sleep: 'sleep' };
 
 function ensureSlot() {
   if (heroSlot) return heroSlot;
@@ -211,7 +191,7 @@ function ensureSlot() {
   first.parentNode.insertBefore(heroSlot, first);
   return heroSlot;
 }
-const CAPTIONS = { workout: 'Train', sleep: 'Rest', diet: 'Fuel' };
+const CAPTIONS = { workout: 'Train', sleep: 'Rest' };
 
 function syncStage() {
   const tab = document.body.getAttribute('data-active-tab') || 'workout';
@@ -249,11 +229,6 @@ function readProgress(name) {
     if (name === 'workout') {
       const d = parseInt(document.getElementById('setsDoneCount').textContent, 10) || 0, t = parseInt(document.getElementById('setsTotalCount').textContent, 10) || 0;
       return { p: t ? Math.min(1, d / t) : 0, cap: 'Train · ' + d + ' of ' + t + ' sets' };
-    }
-    if (name === 'diet') {
-      const m = /([\d,]+)\s*\/\s*([\d,]+)\s*kcal/.exec(document.getElementById('dietLoggedSummary').textContent || '');
-      const e = m ? parseInt(m[1].replace(/,/g, ''), 10) : 0, g = m ? parseInt(m[2].replace(/,/g, ''), 10) : 0;
-      return { p: g ? Math.min(1, e / g) : 0, cap: 'Fuel · ' + e.toLocaleString() + ' of ' + g.toLocaleString() + ' kcal' };
     }
   } catch (e) {}
   return null;
