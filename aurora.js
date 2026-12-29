@@ -61,10 +61,10 @@ void main(){
   c+=(h2(gl_FragCoord.xy+T)-.5)/255.;
   gl_FragColor=vec4(pow(max(c,0.),vec3(.92)),1.);
 }`;
-  let gl, cv, uR, uT, uM, raf = 0, last = 0, clock = 40, calm = 1, ok = false;
+  let gl, cv, uR, uT, uM, raf = 0, last = 0, clock = 40, calm = 1, ok = false, hold = 0, later = 0;   // hold: stay still while a tab is opening
   const still = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dark = () => document.documentElement.classList.contains('dark');
-  const live = () => dark() && !document.hidden && !still() && document.body.getAttribute('data-active-tab') === 'today' && scrollY < innerHeight;
+  const live = () => performance.now() >= hold && dark() && !document.hidden && !still() && document.body.getAttribute('data-active-tab') === 'today' && scrollY < innerHeight;
 
   function init() {
     cv = document.getElementById('auroraCanvas');
@@ -90,7 +90,7 @@ void main(){
     };
     addEventListener('resize', size); size();
     document.addEventListener('visibilitychange', wake); addEventListener('scroll', wake, { passive: true });
-    new MutationObserver(() => { calm = document.body.getAttribute('data-active-tab') === 'today' ? 0 : 1; draw(); wake(); }).observe(document.body, { attributes: true, attributeFilter: ['data-active-tab'] });
+    new MutationObserver(() => { calm = document.body.getAttribute('data-active-tab') === 'today' ? 0 : 1; draw(); hold = performance.now() + 600; clearTimeout(later); later = setTimeout(wake, 620); }).observe(document.body, { attributes: true, attributeFilter: ['data-active-tab'] });
     new MutationObserver(() => { draw(); wake(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     calm = document.body.getAttribute('data-active-tab') === 'today' ? 0 : 1; draw(); wake();
   }

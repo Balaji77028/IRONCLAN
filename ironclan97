@@ -1,14 +1,14 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="IRON CLAN — Privacy-first workout tracker, check-in calendar, sleep recovery bar, and nutrition planner stored locally on your device." />
-  <meta property="og:title" content="IRON CLAN — Fitness &amp; Nutrition" />
+  <meta property="og:title" content="IRON CLAN — Train. Plan. Recover." />
   <meta property="og:description" content="Track workouts, gym check-ins, sleep recovery, streaks, and daily nutrition in a fast offline-ready web app." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
-  <title>IRON CLAN — Fitness &amp; Nutrition</title>
+  <title>IRON CLAN — Train. Plan. Recover.</title>
   <link rel="manifest" href="manifest.json" />
 
   <!-- iOS Safari Web App ("Add to Home Screen") Meta Tags -->
@@ -2230,8 +2230,6 @@
     .v-state { padding: 26px 18px; text-align: center; }
     .v-state h3 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
     .v-state p { margin: 0 0 16px; color: var(--label-secondary); font-size: 14.5px; }
-    .v-skel { height: 120px; border-radius: 26px; background: linear-gradient(90deg, var(--bg-fill) 25%, var(--bg-fill-strong) 50%, var(--bg-fill) 75%); background-size: 200% 100%; animation: vSkel 1.2s linear infinite; margin-bottom: 14px; }
-    @keyframes vSkel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
     .v-banner { margin: 0 0 12px; padding: 12px 14px; border-radius: 18px; border: 1px solid rgba(255, 69, 58, 0.3); background: var(--sys-red-soft); color: var(--label-primary); font-size: 13.5px; font-weight: 600;
       display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 
@@ -2434,7 +2432,7 @@
         <div>
           <h1 class="ios-large-title">IRON CLAN</h1>
           <div id="headerGymSubname" style="font-size:15px; color:var(--label-secondary); font-weight:500; margin-top:4px;">
-            Fitness &amp; Nutrition
+            Train. Plan. Recover.
           </div>
         </div>
 
@@ -3039,7 +3037,7 @@
               <div style="font-size:12px; font-weight:700; color:var(--sys-green); text-transform:uppercase;">Body Weight Trend</div>
               <div id="weightTrendSummary" class="num-rounded" style="font-size:18px; font-weight:800; margin-top:2px;">70.0 kg</div>
             </div>
-            <button type="button" class="btn-ios-orange-soft" style="min-height:44px; padding:6px 12px; font-size:13px;" onclick="openGroceryListModal()">Grocery List</button>
+            <button type="button" class="btn-ios-orange-soft" style="min-height:44px; padding:6px 12px; font-size:13px;" onclick="openGroceryListModal()">Meal ingredients</button>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <input type="number" id="quickWeightLogInput" min="30" max="250" step="0.1" inputmode="decimal" aria-label="Log body weight in kg" class="ios-input num-rounded" style="flex:1; padding:10px 12px; min-height:44px;" placeholder="70.0 kg" />
@@ -3136,9 +3134,9 @@
       <div class="rail-brand" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 64 64" fill="none" stroke-width="6"><circle cx="32" cy="32" r="26" stroke="var(--brand)"/><circle cx="32" cy="32" r="16" stroke="var(--brand-alt)"/><circle cx="32" cy="32" r="6" fill="var(--brand)" stroke="none"/></svg>IRON CLAN</div>
       <!-- Bottom Main Navigation Bar -->
       <nav id="bottomTabBar" class="bottom-tab-bar" aria-label="Main Navigation">
-        <button type="button" id="navTodayTab" class="bottom-tab-btn" onclick="switchMainView('today')">
+        <button type="button" id="navTodayTab" class="bottom-tab-btn" aria-label="Home" onclick="switchMainView('today')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.500 10v9h13v-9"/></svg>
-          <span>Today</span>
+          <span>Home</span>
         </button>
         <button type="button" id="navWorkoutTab" class="bottom-tab-btn active" onclick="switchMainView('workout')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
@@ -3166,10 +3164,6 @@
         <button type="button" id="navVisionTab" class="bottom-tab-btn" onclick="switchMainView('vision')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7c3.5 4.1 6 7.2 6 10.6a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-10.6z"></path></svg>
           <span>Vision</span>
-        </button>
-        <button type="button" id="navMoreTab" class="bottom-tab-btn" aria-expanded="false" onclick="toggleMoreTabs()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
-          <span>More</span>
         </button>
       </nav>
     </div>
@@ -3266,6 +3260,38 @@
         </div>
 
         <button type="submit" class="btn-ios-blue" style="width:100%; margin-top:6px;">Save Pass</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- WELCOME: asks a new user for a name and gym details, and saves them in the Gym Pass -->
+  <div id="welcomeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="ios-sheet" style="max-width:440px;">
+      <h3 id="welcomeTitle" class="sheet-title">Welcome to IRON CLAN</h3>
+      <p style="margin:6px 0 16px; font-size:14px; color:var(--label-secondary);">Saved in your Gym Pass on this device. You can change it there anytime.</p>
+      <form onsubmit="saveWelcome(event)">
+        <div class="field-block">
+          <label for="welNameInput" class="field-label">Your name</label>
+          <input type="text" id="welNameInput" class="ios-input" style="width:100%;" maxlength="60" autocomplete="name" enterkeyhint="next" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1.3fr 0.7fr; gap:12px;" class="field-block">
+          <div>
+            <label for="welGymInput" class="field-label">Gym (optional)</label>
+            <input type="text" id="welGymInput" class="ios-input" style="width:100%;" maxlength="60" placeholder="Gym name" />
+          </div>
+          <div>
+            <label for="welIdInput" class="field-label">Member ID</label>
+            <input type="text" id="welIdInput" class="ios-input num-rounded" style="width:100%;" maxlength="30" placeholder="e.g. 101" />
+          </div>
+        </div>
+        <div class="field-block">
+          <label for="welEndInput" class="field-label">Membership ends (optional)</label>
+          <input type="date" id="welEndInput" class="ios-input" style="width:100%;" />
+        </div>
+        <div class="wel-act">
+          <button type="button" class="btn-ios-fill" onclick="closeWelcome()">Skip for now</button>
+          <button type="submit" class="btn-ios-green">Save</button>
+        </div>
       </form>
     </div>
   </div>
@@ -3662,7 +3688,7 @@
 
       <p style="font-size:15px; color:var(--label-secondary); line-height:1.5; margin-top:0;">
         Your workouts, sets, attendance calendar, exercise logs, sleep logs, diet preferences, planner, and Gym Wallet Pass are stored privately on this device.
-        <span style="display:block; margin-top:4px; font-size:13px; color:var(--label-tertiary);">IRON CLAN version 5</span>
+        <span style="display:block; margin-top:4px; font-size:13px; color:var(--label-tertiary);">IRON CLAN version 5.2</span>
       </p>
 
       <div id="backupReminderCallout" class="ios-subcard hidden" style="margin-bottom:12px; border-color:rgba(255, 159, 10, 0.45); background:var(--sys-orange-soft); color:var(--sys-orange); font-size:13px; font-weight:700;"></div>
@@ -3920,10 +3946,10 @@
   <div id="groceryListModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="groceryListTitle" onclick="handleBackdropClick(event, 'groceryListModal')">
     <div class="ios-sheet" style="max-width:500px;" onclick="event.stopPropagation()">
       <div class="sheet-header">
-        <h3 id="groceryListTitle" class="sheet-title">Weekly Grocery List</h3>
-        <button type="button" class="ios-circle-btn" aria-label="Close Grocery List" onclick="closeModal('groceryListModal')">✕</button>
+        <h3 id="groceryListTitle" class="sheet-title">Meal ingredients this week</h3>
+        <button type="button" class="ios-circle-btn" aria-label="Close meal ingredients" onclick="closeModal('groceryListModal')">✕</button>
       </div>
-      <p style="font-size:13px; color:var(--label-secondary); margin-top:0;">Generated from your 7-day meal plan preferences and allergy filters.</p>
+      <p style="font-size:13px; color:var(--label-secondary); margin-top:0;">What your 7-day meal plan uses, with your allergies left out. Your own shopping list is in Plan, under Groceries.</p>
       <div id="groceryListItems" class="ios-stack" style="gap:8px; max-height:56vh; overflow-y:auto;"></div>
     </div>
   </div>
@@ -5092,9 +5118,11 @@
 
       syncPhoneGuideFirstTimeGlow(!hadExistingStorage);
 
-      if (!hadExistingStorage && !hasSeenTourStorage && !appState.tourCompleted) {
-        setTimeout(() => startInteractiveTour(true), 280);
-      }
+      // First visit: ask for a name, then show the tour. Someone who already uses the app without a name is asked once.
+      const startTour = !hadExistingStorage && !hasSeenTourStorage && !appState.tourCompleted ? () => startInteractiveTour(true) : null;
+      const hasName = Boolean((appState.membership && appState.membership.memberName) || (appState.planner && appState.planner.name));
+      if (!hasName && safeStorageGet(WELCOME_SEEN_KEY) !== '1') setTimeout(() => openWelcome(startTour), 280);
+      else if (startTour) setTimeout(startTour, 280);
 
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
@@ -5907,7 +5935,8 @@
 
         if (!isReduced) requestAnimationFrame(renderFrame);
       };
-      requestAnimationFrame(renderFrame);
+      // the aurora replaced this canvas: when it is hidden, do not spend time drawing it
+      if (!window.getComputedStyle || window.getComputedStyle(canvas).display !== 'none') requestAnimationFrame(renderFrame);
     }
 
     let isThemeTransitioning = false;
@@ -6033,16 +6062,25 @@
       }, 720));
     }
 
-    // Phone only: swaps the tab bar to Calendar / Sleep / Vision and back
-    function toggleMoreTabs(open) {
-      const inner = document.querySelector('.bottom-chrome-inner');
-      const btn = document.getElementById('navMoreTab');
-      if (!inner || !btn) return;
-      const next = typeof open === 'boolean' ? open : !inner.classList.contains('more');
-      inner.classList.toggle('more', next);
-      btn.setAttribute('aria-expanded', String(next));
-      const label = btn.querySelector('span');
-      if (label) label.textContent = next ? 'Back' : 'More';
+    let viewSaveTimer = 0;
+    // Every tab opens the same way: each card on the screen fades up by itself. Fading the whole page at once
+    // makes the browser redraw the frosted glass of every card, which is what looked slow.
+    function enterView(root) {
+      if (!root || !root.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      if (appState.activeView === 'today' || appState.activeView === 'plan') return; // planner.css animates these two
+      const vh = window.innerHeight, list = [];
+      const walk = (el, depth) => {
+        const r = el.getBoundingClientRect();
+        if (!r.height || r.top > vh || r.bottom < 0) return;
+        if (depth < 4 && el.children.length && !/card|tile|hero|header|pill|banner/.test(el.className) && r.height > vh * 0.45) Array.from(el.children).forEach(c => walk(c, depth + 1));
+        else list.push(el);
+      };
+      Array.from(root.children).forEach(c => walk(c, 0));
+      const hero = document.getElementById('ic3dHero');
+      if (hero && (appState.activeView === 'workout' || appState.activeView === 'sleep')) list.unshift(hero);
+      list.slice(0, 24).forEach(el => el.animate(
+        [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
     }
 
     function switchMainView(view, persist = true) {
@@ -6064,17 +6102,10 @@
         if (!el) return;
         const hidden = appState.activeView !== k;
         el.classList.toggle('hidden', hidden);
-        if (!hidden && didChange) {
-          el.classList.remove('view-entering');
-          void el.offsetWidth;
-          el.classList.add('view-entering');
-        }
       });
 
       document.getElementById('navTodayTab').classList.toggle('active', appState.activeView === 'today');
       document.getElementById('navPlanTab').classList.toggle('active', appState.activeView === 'plan');
-      document.getElementById('navMoreTab').classList.toggle('active', ['calendar', 'sleep', 'vision'].includes(appState.activeView));
-      toggleMoreTabs(false);
       document.getElementById('navWorkoutTab').classList.toggle('active', appState.activeView === 'workout');
       document.getElementById('navCalendarTab').classList.toggle('active', appState.activeView === 'calendar');
       document.getElementById('navSleepTab').classList.toggle('active', appState.activeView === 'sleep');
@@ -6087,9 +6118,12 @@
       if (appState.activeView === 'diet') renderDietView();
       if (appState.activeView === 'vision') renderVisionView();
       if (window.ICPlanner) ICPlanner.render(didChange);
-      if (didChange) window.scrollTo(0, 0);
+      if (didChange) {
+        window.scrollTo(0, 0);
+        enterView(document.getElementById(mapIds[appState.activeView]));
+      }
       renderRestTimerDisplay();
-      if (persist) setTimeout(() => saveState(), 60);
+      if (persist) { clearTimeout(viewSaveTimer); viewSaveTimer = setTimeout(() => saveState(), 900); } // after the opening animation, never during it
     }
 
     function syncPhoneGuideFirstTimeGlow(isFirstTimeUser = false) {
@@ -6194,7 +6228,7 @@
     function updateMembershipHeaderUI() {
       const mem = appState.membership || getDefaultMembership();
       document.getElementById('headerGymPillText').textContent = mem.gymId ? `ID #${mem.gymId}` : 'Gym Pass';
-      document.getElementById('headerGymSubname').textContent = mem.gymName || 'Fitness & Nutrition';
+      document.getElementById('headerGymSubname').textContent = mem.gymName || 'Train. Plan. Recover.';
       const calEyebrow = document.getElementById('calendarEyebrowGym');
       if (calEyebrow) {
         calEyebrow.textContent = mem.gymName ? `Attendance • ${mem.gymName}` : 'Attendance Calendar';
@@ -6252,7 +6286,39 @@
       };
       updateMembershipHeaderUI();
       saveState('Gym Pass Saved');
+      if (window.ICPlanner) ICPlanner.render(true);
       closeModal('membershipModal');
+    }
+
+    const WELCOME_SEEN_KEY = 'ironclan_welcome_seen';
+    let afterWelcome = null;
+    function openWelcome(then) {
+      const mem = appState.membership || getDefaultMembership();
+      afterWelcome = typeof then === 'function' ? then : null;
+      document.getElementById('welNameInput').value = mem.memberName || '';
+      document.getElementById('welGymInput').value = mem.gymName || '';
+      document.getElementById('welIdInput').value = mem.gymId || '';
+      document.getElementById('welEndInput').value = mem.endDate || '';
+      openModal('welcomeModal');
+    }
+    function closeWelcome() {
+      safeStorageSet(WELCOME_SEEN_KEY, '1');
+      closeModal('welcomeModal');
+      const next = afterWelcome;
+      afterWelcome = null;
+      if (next) setTimeout(next, 320);
+    }
+    function saveWelcome(event) {
+      event.preventDefault();
+      const val = id => document.getElementById(id).value.trim();
+      if (!val('welNameInput')) { document.getElementById('welNameInput').focus(); return; }
+      appState.membership = Object.assign(getDefaultMembership(), appState.membership, {
+        memberName: val('welNameInput'), gymName: val('welGymInput'), gymId: val('welIdInput'), endDate: val('welEndInput')
+      });
+      updateMembershipHeaderUI();
+      saveState('Details saved');
+      if (window.ICPlanner) ICPlanner.render(true);
+      closeWelcome();
     }
 
     function copyMembershipId() {
@@ -6923,12 +6989,12 @@
 
       if (isFuture) {
         if (rec && rec.status === 'busy') {
-          dot.style.background = 'var(--sys-indigo)';
-          text.style.color = 'var(--sys-indigo)';
+          dot.style.background = 'var(--st-busy)';
+          text.style.color = 'var(--st-busy)';
           text.textContent = `Scheduled Busy (${rec.busyLabel || 'Work'}) • Calendar ↗`;
         } else if (rec && rec.status === 'rest') {
-          dot.style.background = 'var(--sys-teal)';
-          text.style.color = 'var(--sys-teal)';
+          dot.style.background = 'var(--st-rest)';
+          text.style.color = 'var(--st-rest)';
           text.textContent = 'Planned Rest Day • View Calendar ↗';
         } else {
           dot.style.background = 'var(--label-tertiary)';
@@ -6967,8 +7033,8 @@
         outBtn.textContent = `Out: ${rec.checkOutTime}`;
       } else {
         const metaMap = {
-          busy: ['var(--sys-indigo)', 'var(--sys-indigo)', `Scheduled Busy: ${rec && rec.busyLabel || 'Work'} • View ↗`],
-          rest: ['var(--sys-teal)', 'var(--sys-teal)', 'Calendar: Rest Day • View ↗'],
+          busy: ['var(--st-busy)', 'var(--st-busy)', `Scheduled Busy: ${rec && rec.busyLabel || 'Work'} • View ↗`],
+          rest: ['var(--st-rest)', 'var(--st-rest)', 'Calendar: Rest Day • View ↗'],
           missed: ['var(--sys-orange)', 'var(--sys-orange)', 'Calendar: Missed • View ↗']
         };
         const st = rec ? rec.status : '';
@@ -8094,7 +8160,7 @@
         view: 'workout',
         selector: '#bottomTabBar',
         title: 'Switch Between Sections',
-        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li><strong>Today &amp; Plan:</strong> Your day in one line, tasks, meals, notes &amp; money.</li><li><strong>Workout:</strong> Daily exercises, sets &amp; weights.</li><li><strong>Calendar:</strong> Gym check-ins, streaks &amp; busy workdays.</li><li><strong>Sleep:</strong> Track slept time, wake time &amp; sleep bar.</li><li><strong>Nutrition:</strong> Daily meal plans, calories &amp; swaps.</li><li><strong>Vision:</strong> 2027 goals, steps &amp; points.</li></ul>',
+        body: '<ul style="margin:0;padding-left:18px;line-height:1.55;"><li><strong>Home</strong> (middle button): your day at a glance.</li><li><strong>Plan:</strong> Tasks, groceries, checklists &amp; money.</li><li><strong>Workout:</strong> Daily exercises, sets &amp; weights.</li><li><strong>Calendar:</strong> Gym check-ins, streaks &amp; busy workdays.</li><li><strong>Sleep:</strong> Track slept time, wake time &amp; sleep bar.</li><li><strong>Nutrition:</strong> Daily meal plans, calories &amp; swaps.</li><li><strong>Vision:</strong> 2027 goals, steps &amp; points.</li></ul>',
         hint: 'Tap any tab below or press Next →'
       },
       {
@@ -8168,7 +8234,7 @@
       if (overlay) overlay.classList.add('hidden');
       safeStorageSet(TOUR_SEEN_KEY, '1');
       appState.tourCompleted = true;
-      if (appState.activeView !== 'workout') switchMainView('workout', false);
+      if (appState.activeView !== 'today') switchMainView('today', false);
       saveState('Ready to Train!');
     }
 
@@ -8666,8 +8732,8 @@
             </div>
             <div class="analytics-dist-track">
               ${att91 > 0 ? `<div style="width:${Math.max(4, wAtt)}%; border-radius:999px; background:var(--sys-green);"></div>` : ''}
-              ${rest91 > 0 ? `<div style="width:${Math.max(4, wRest)}%; border-radius:999px; background:var(--sys-teal);"></div>` : ''}
-              ${busy91 > 0 ? `<div style="width:${Math.max(4, wBusy)}%; border-radius:999px; background:var(--sys-indigo);"></div>` : ''}
+              ${rest91 > 0 ? `<div style="width:${Math.max(4, wRest)}%; border-radius:999px; background:var(--st-rest);"></div>` : ''}
+              ${busy91 > 0 ? `<div style="width:${Math.max(4, wBusy)}%; border-radius:999px; background:var(--st-busy);"></div>` : ''}
               ${miss91 > 0 ? `<div style="width:${Math.max(4, wMiss)}%; border-radius:999px; background:var(--sys-orange);"></div>` : ''}
             </div>
           </div>
@@ -10358,7 +10424,7 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
               <input type="checkbox" class="ios-check-circle" />
               <span>${escapeHtml(ing)}</span>
             </span>
-            <span class="ios-badge num-rounded" style="background:var(--sys-green-soft); color:var(--sys-green); font-size:12px;">${counts[ing]}× / wk</span>
+            <span class="ios-badge num-rounded" style="background:var(--sys-green-soft); color:var(--sys-green); font-size:12px; white-space:nowrap; flex:none;">${counts[ing]}× / wk</span>
           </label>
         `).join('');
       }
@@ -11422,8 +11488,6 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
     let visionSaveFailed = false;
     let visionDraft = null;
     let visionConfirmDelete = false;
-    let visionReady = false;
-    let visionLoadingStarted = false;
     let visionPrevFill = { hero: null, goals: {} };
     let visionIdSeq = 0;
 
@@ -11743,21 +11807,6 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
     function renderVisionView() {
       const root = document.getElementById('visionViewContainer');
       if (!root) return;
-      if (!visionReady) {
-        root.innerHTML = '<div role="status" aria-label="Loading your vision board"><div class="v-skel" style="height:252px"></div><div class="v-skel"></div><div class="v-skel"></div></div>';
-        if (!visionLoadingStarted) {
-          visionLoadingStarted = true;
-          const done = () => { visionReady = true; renderVisionView(); };
-          let fired = false;
-          const once = () => { if (!fired) { fired = true; done(); } };
-          setTimeout(once, 700);
-          try {
-            if (document.fonts && document.fonts.load) document.fonts.load('700 16px "Chakra Petch"').then(once, once);
-            else once();
-          } catch (e) { once(); }
-        }
-        return;
-      }
       const activeKey = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('data-vk') : null;
       const vision = appState.vision;
       const total = visionTotalPoints(vision);

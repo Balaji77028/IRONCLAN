@@ -113,7 +113,8 @@ function getShared() {
   if (shared.renderer) return shared;
   const canvas = document.createElement('canvas'); canvas.className = 'ic3d-canvas'; canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const phone = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = isDark() ? 1.05 : 1.15;
   const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromScene(new RoomEnvironment(), 0.04); pm.dispose();
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
@@ -156,6 +157,7 @@ class Stage {
     if (this.dead) return;
     this.raf = requestAnimationFrame(this.tick);
     if (document.hidden || !this.visible) { this.last = now; return; }
+    if (now - this.last < 30) return; // about 30 pictures a second is enough here and leaves time for scrolling
     const dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000)); this.last = now;
     if (reduceMotion()) { this.built.update(this.t, dt, this); this.renderer.render(this.scene, this.camera); return; }
     this.t += dt; this.sc.t = this.t;
@@ -172,7 +174,7 @@ class Stage {
 function prewarm() {
   const names = ['workout', 'sleep', 'vision']; let i = 0;
   const idle = window.requestIdleCallback || (f => setTimeout(f, 250));
-  (function next() { if (i >= names.length) return; idle(() => { try { const sc = getScene(names[i]); getShared().renderer.compile(sc.scene, sc.camera); } catch (e) {} i++; next(); }, { timeout: 3000 }); })();
+  (function next() { if (i >= names.length) return; idle(() => { try { const sc = getScene(names[i]); const r = getShared().renderer; r.compile(sc.scene, sc.camera); if (!stage) r.render(sc.scene, sc.camera); } catch (e) {} i++; next(); }, { timeout: 3000 }); })();
 }
 
 function webglOk() {
@@ -180,7 +182,8 @@ function webglOk() {
 }
 
 // ------------------------------------------------------------------ tab wiring (no changes to the app's own logic)
-let stage = null;
+let stage = null, starting = 0;
+const OPENING = 520; // ms: let the tab finish its opening animation before a 3D scene starts
 let heroSlot = null;
 const SLOT_TABS = { workout: 'workout', sleep: 'sleep' };
 
@@ -199,10 +202,18 @@ function syncStage() {
   if (SLOT_TABS[tab]) { name = SLOT_TABS[tab]; host = ensureSlot(); host.classList.remove('hidden'); host.setAttribute('aria-label', '3D model: ' + CAPTIONS[name]); host.setAttribute('data-caption', CAPTIONS[name]); setTimeout(syncData, 0); }
   else if (heroSlot) heroSlot.classList.add('hidden');
   if (tab === 'vision') { host = document.querySelector('#visionViewContainer .v-hero'); name = host ? 'vision' : null; if (host) host.classList.add('ic3d-on'); }
+  if (!name) clearTimeout(starting);
   if (!name || !host) { if (stage && tab !== 'vision') { stage.dispose(); stage = null; } else if (stage && stage.name === 'vision' && tab === 'vision') { /* waiting for render */ } return; }
   if (stage && stage.name === name) { if (stage.host !== host) stage.attach(host); return; }
   if (stage) { stage.dispose(); stage = null; }
-  try { stage = new Stage(name, host); } catch (e) { console.warn('3D disabled:', e && e.message); stage = null; if (host) host.classList.remove('ic3d-on'); return; }
+  clearTimeout(starting); starting = setTimeout(() => startStage(name), OPENING);
+}
+function startStage(name) {
+  const tab = document.body.getAttribute('data-active-tab');
+  const host = tab !== name ? null : name === 'vision' ? document.querySelector('#visionViewContainer .v-hero') : ensureSlot();
+  if (!host || stage) return;
+  host.classList.toggle('ic3d-on', name === 'vision');
+  try { stage = new Stage(name, host); stage.canvas.animate && stage.canvas.animate([{ opacity: 0 }, { opacity: 1 }], 350); syncData(); } catch (e) { console.warn('3D disabled:', e && e.message); stage = null; if (host) host.classList.remove('ic3d-on'); return; }
   document.body.classList.add('ic3d-active');
 }
 function visionLevel() {
@@ -247,7 +258,7 @@ function boot() {
   startVisionSync();
   new MutationObserver(syncStage).observe(document.body, { attributes: true, attributeFilter: ['data-active-tab'] });
   new MutationObserver(() => { if (stage) { stage.renderer.toneMappingExposure = isDark() ? 1.05 : 1.15; } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  syncStage(); syncData(); prewarm();
+  ensureSlot(); syncStage(); syncData(); setTimeout(prewarm, 1500);
   window.IC3D = { get stage() { return stage; }, input };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
