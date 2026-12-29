@@ -155,7 +155,7 @@ const sdots=(id,ks)=>`<span class="sd">${ks.map(k=>`<i class="${isDone(k,id)?'on
 const V={};
 /* the name comes from the Gym Pass */
 const who=()=>(String(appState.membership?.memberName||'').trim()||S.name||'').split(/\s+/)[0].slice(0,24);
-const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+const greet=()=>{const h=new Date().getHours();return h<5||h>=21?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
 const pc=p=>PRI.find(x=>x[0]===p)?.[1]||'stone';
 const tmeta=x=>`${x.pri&&x.pri!=='None'?dot(pc(x.pri)):''}${tm(x.time)}`;
 V.Tasks=()=>{
@@ -338,10 +338,18 @@ function woCard(){
   const back=sum(BODY.back,g=>t.main[g]||0)>sum(BODY.front,g=>t.main[g]||0)*1.15;
   return`<section class="card a2 wo"><div class="fig1">${body(back?'back':'front',t,top)}</div><div class="wt"><span class="soft">Workout</span><h3>${esc(h)}</h3><p class="soft sm">${esc(s)}</p><p class="sm">${c?`${c} of ${n} sets`:`${n} sets`}</p><button class="btn go" data-a="train">${c===0?'Start':c<n?'Continue':'Review'}</button>${a?.status==='attended'?`<span class="soft sm">${a.checkOutTime?'Checked out '+esc(a.checkOutTime):a.checkInTime?'Checked in '+esc(a.checkInTime):''}</span>`:'<button class="link" data-a="checkin">Check in</button>'}</div></section>`;
 }
-function waterCard(){
+/* one water card for Home and Nutrition: same number, same buttons */
+function waterCard(wide){
   const g=+appState.waterLogs[now()]||0,p=Math.min(100,g/WATER_GOAL*100);
-  return`<section class="card a3 wc"><button class="glass" data-a="water" data-v="1" aria-label="Add a glass of water"><span class="fill" style="height:${Math.max(p?6:0,p*.9)}%"><i></i></span></button><div><span class="soft">Water</span><div class="big mid">${+(g*.25).toFixed(2)}<small> L</small></div><p class="soft sm">of ${WATER_GOAL*.25} L</p><div class="mini"><button class="ic" data-a="water" data-v="-1" aria-label="Remove a glass">−</button><button class="ic" data-a="water" data-v="1" aria-label="Add a glass">+</button></div></div></section>`;
+  return`<section class="card a3 wc ${wide?'wcw':''}"><button class="glass" data-a="water" data-v="1" aria-label="Add a glass of water"><span class="fill" style="height:${Math.max(p?6:0,p*.9)}%"><i></i></span></button><div><span class="soft">Water</span><div class="big mid">${+(g*.25).toFixed(2)}<small> L</small></div><p class="soft sm">of ${WATER_GOAL*.25} L${wide?` · ${g} of ${WATER_GOAL} glasses`:''}</p><div class="mini"><button class="ic" data-a="water" data-v="-1" aria-label="Remove a glass">−</button><button class="ic" data-a="water" data-v="1" aria-label="Add a glass">+</button></div></div></section>`;
 }
+let poured=-1;
+function pour(){                                          // the water rises or falls to its new level instead of jumping
+  const e=$('#dietViewContainer:not(.hidden) .glass .fill')||$('#todayViewContainer .glass .fill');if(!e)return;
+  const to=parseFloat(e.style.height)||0,from=poured;poured=to;
+  if(from>=0&&from!==to&&e.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)e.animate([{height:from+'%'},{height:to+'%'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function dietWater(){const e=$('#dietWater');if(!e||!S)return;const a=document.activeElement,l=e.contains(a)?a.getAttribute('aria-label'):'';e.innerHTML=waterCard(true);if(l)e.querySelector(`[aria-label="${l}"]`)?.focus({preventScroll:true});if(appState.activeView==='diet')pour()}
 const habitCard=()=>{const T=now(),l7=[6,5,4,3,2,1,0].map(i=>add(T,-i));return`<section class="card a4"><div class="hd"><h2>Habits</h2><span class="sp"></span><span class="soft sm">${S.habits.filter(x=>isDone(T,x.id)).length} of ${S.habits.length}</span>${plus('habits',T,'Add a habit')}</div>${ul(S.habits.map(x=>row('habits',x,T,{meta:`${sdots(x.id,l7)} ${streak(x.id)}d`})),'Add a habit to build.')}</section>`};
 /* focus timer: keeps running across screens and reloads because only the end time is stored */
 const fz=()=>S.timer||(S.timer={mins:50,end:0,left:0});
@@ -449,7 +457,7 @@ const A={
   openDay(e,d){appState.activeDayId=d.id;switchMainView('workout');renderDayTabs();scrollTo(0,0)},
   checkin(){handleTodayClockCheckInAction();render()},
   rank(){openModal('pointsModal')},
-  water(e,d){own=true;adjustWaterGlasses(+d.v);own=false;render()},
+  water(e,d){own=true;adjustWaterGlasses(+d.v);own=false;keepCopy();if(appState.activeView==='diet')return;render();pour()},
   focus(){const t=fz();if(t.end){t.left=fleft();t.end=0}else{t.end=Date.now()+fleft()*1000;t.left=0}done()},
   fmin(e,d){const t=fz();t.mins=+d.v;t.end=0;t.left=0;done()},
   toWeek(e,d){go('Week');ui.date=d.d;render(true);scrollTo(0,0)},
@@ -563,20 +571,28 @@ function readCsv(text,mdy){
     if(C.debit>=0||C.credit>=0){const o=Math.abs(csvNum(g(r,'debit'))),n=Math.abs(csvNum(g(r,'credit')));if(o>0)v=o;else if(n>0){v=n;t='in'}else if(C.amount>=0)v=Math.abs(csvNum(g(r,'amount')))}
     else{v=signs[i];if(ty&&/^(cr|credit|income|deposit|money added|received)/.test(ty))t='in';else if(!ty&&neg&&plusN&&v>0)t='in';v=Math.abs(v)}
     if(/^transfer$/.test(ty)&&out.own)t='move';else if(ty==='bill'&&out.own)t='bill';else if(ty==='money taken out'&&out.own)t='takeout';
-    if(!date||!(v>0)){if(r.filter(Boolean).length>1&&!/total|balance/i.test(r.join(' ')))out.bad++;return}
+    if(!date||!(v>0)){if(r.filter(Boolean).length>1&&!/total|balance|^[*\-=_ ]+$/i.test(r.join(' ')))out.bad++;return}
     const c=g(r,'cat').toLowerCase(),cat=Object.keys(CATS).find(x=>x.toLowerCase()===c)||(GUESS.find(x=>x[0].test(c+' '+note))||[0,'Other'])[1];
     out.items.push({t,date,note,cat,acc:a,to:str(g(r,'to'),40),amount:Math.round(v*100)/100});
   });
   return out;
 }
-let csvPlan=null;
-function csvInBox(e){csvPlan=null;openPop(e,`<h3>Import money</h3><p class="soft sm" style="margin-bottom:12px">Choose a CSV you exported here, or a statement from your bank or another app. You will see a preview before anything is added.</p><label class="btn wide filebtn">Choose CSV file<input type="file" id="cf" accept=".csv,.txt,.tsv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain"></label><details><summary>Or paste the rows</summary><textarea class="in" id="ct" rows="5" placeholder="Date,Description,Amount" aria-label="CSV text"></textarea><div class="act" style="margin-top:8px"><button class="btn" data-a="csvRead">Preview</button></div></details>`);
+let csvPlan=null,csvSheets=null;
+/* Excel sheets go through the same reader as CSV. The sheet with the most money rows opens first */
+function sheetShow(list,name){
+  const q=x=>/[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;
+  csvSheets=list.map(s=>{const text='sep=,\n'+s.rows.map(r=>r.map(x=>q(String(x).replace(/\s*[\r\n]+\s*/g,' '))).join(',')).join('\n');return{name:s.name,text,n:readCsv(text).items.length}}).filter(s=>s.n);
+  if(!csvSheets.length)return csvFail('No rows with a date and an amount were found. The file needs those two columns.');
+  const top=csvSheets.reduce((a,b)=>b.n>a.n?b:a);csvShow(top.text,name);
+}
+function csvInBox(e){csvPlan=null;openPop(e,`<h3>Import money</h3><p class="soft sm" style="margin-bottom:12px">Choose an Excel or CSV file: one you exported here, or a statement from your bank or another app. It is read on this device only, and you see a preview before anything is added.</p><label class="btn wide filebtn">Choose Excel or CSV file<input type="file" id="cf" accept=".xlsx,.xls,.csv,.txt,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain"></label><details><summary>Or paste the rows</summary><textarea class="in" id="ct" rows="5" placeholder="Date,Description,Amount" aria-label="CSV text"></textarea><div class="act" style="margin-top:8px"><button class="btn" data-a="csvRead">Preview</button></div></details>`);
   $('#cf').addEventListener('change',async ev=>{const f=ev.target.files[0];if(!f)return;if(f.size>5e6)return csvFail('That file is over 5 MB. Export a shorter period and try again.');
-    try{const b=new Uint8Array(await f.arrayBuffer());if(b[0]===0x50&&b[1]===0x4b||b[0]===0xd0&&b[1]===0xcf||b[0]===0x25&&b[1]===0x50)return csvFail('That is an Excel or PDF file. Open it and save it as CSV first.');
+    try{const b=new Uint8Array(await f.arrayBuffer());if(b[0]===0x25&&b[1]===0x50)return csvFail('That is a PDF. Download the statement as Excel or CSV instead.');
+      csvSheets=null;if(ICExcel.kind(b))return sheetShow(await ICExcel.read(b),f.name);
       let t;if(b[0]===0xff&&b[1]===0xfe)t=new TextDecoder('utf-16le').decode(b);else if(b[0]===0xfe&&b[1]===0xff)t=new TextDecoder('utf-16be').decode(b);else try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}
-      csvShow(t,f.name)}catch{csvFail('That file could not be read. Try downloading it again.')}})}
+      ICExcel.isMarkup(t)?sheetShow(ICExcel.markup(t),f.name):csvShow(t,f.name)}catch(x){csvFail(x?.plain?x.message:'That file could not be read. Try downloading it again.')}})}
 const csvFail=m=>{let e=$('#cerr');if(!e){e=document.createElement('p');e.id='cerr';e.className='cerr';e.setAttribute('role','alert');pop.append(e)}e.textContent=m};
-const csvPaste=()=>{const t=$('#ct').value;t.trim()?csvShow(t,'Pasted rows'):bad('ct')};
+const csvPaste=()=>{const t=$('#ct').value;csvSheets=null;t.trim()?csvShow(t,'Pasted rows'):bad('ct')};
 const sig=(d,a,n)=>`${d}|${(+a).toFixed(2)}|${String(n||'').trim().toLowerCase()}`;
 /* rows already saved are skipped, but two equal rows inside one file both count */
 function csvFresh(items){
@@ -590,12 +606,14 @@ function csvShow(text,name,mdy){
   csvPlan={text,name,r,out};const plural=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
   pop.innerHTML=`<h3>${esc(name)}</h3><p style="margin-bottom:4px"><b>${[sp&&plural(sp,'expense'),inn&&plural(inn,'money-in row'),mv&&plural(mv,'transfer'),ac&&plural(ac,'new account')].filter(Boolean).join(', ')||'Nothing new'}</b></p><p class="soft sm" style="margin-bottom:12px">${dts.length?`${md(dts[0])} ${dts[0].slice(0,4)} to ${md(dts[dts.length-1])} ${dts[dts.length-1].slice(0,4)}. `:''}${dup?`${dup} already here, skipped. `:''}${r.bad?`${plural(r.bad,'row')} could not be read. `:''}</p>
    <ul class="cprev">${out.filter(x=>x.date).slice(0,4).map(x=>`<li class="row"><span class="t">${esc(x.note||x.cat)}<br><span class="soft sm">${md(x.date)} · ${x.t==='in'?'Money in':x.t==='out'||x.t==='bill'?esc(x.cat):'Transfer'}</span></span><span>${inr(x.amount)}</span></li>`).join('')}</ul>
+   ${csvSheets?.length>1?`<label>Sheet<select class="in" id="cs">${csvSheets.map((x,i)=>`<option value="${i}" ${x.text===text?'selected':''}>${esc(x.name)} (${x.n} rows)</option>`).join('')}</select></label>`:''}
    ${r.both?`<label>Dates in this file are<select class="in" id="cm"><option value="0" ${r.mdy?'':'selected'}>Day first (29/12/2026)</option><option value="1" ${r.mdy?'selected':''}>Month first (12/29/2026)</option></select></label>`:''}
    ${!hasA&&S.accounts.length?`<label>Which account is this?<select class="in" id="ca">${accOpts('')}</select></label>`:''}
    ${keep?`<label class="chk"><input type="checkbox" id="ck" checked>Keep today’s account balances as they are</label>`:''}
    ${inn&&!hasA?`<p class="soft sm" style="margin-bottom:12px">Money-in rows are added only if you choose an account.</p>`:''}
    <div class="act"><button class="out" data-a="close">Cancel</button><button class="btn" data-a="csvGo" ${out.length?'':'disabled'}>Import</button></div>`;
   if(!narrow())pop.style.top=Math.max(12,Math.min(parseFloat(pop.style.top)||12,innerHeight-pop.offsetHeight-12))+'px';
+  $('#cs')?.addEventListener('change',e=>csvShow(csvSheets[+e.target.value].text,name));
   $('#cm')?.addEventListener('change',e=>csvShow(text,name,e.target.value==='1'));
 }
 function csvGo(){
@@ -618,6 +636,7 @@ const mount=()=>appState.activeView==='today'?$('#todayViewContainer'):appState.
 function render(anim){
   S=appState.planner;const m=mount();if(appState.activeView==='workout'){logger();clearTimeout(bodyT);const p=document.getElementById('bodyPanel');if(anim&&p?.firstChild)bodyT=setTimeout(bodyPanel,520);else bodyPanel()}   // on a tab change refresh the muscle map after the opening animation
   for(const id of['todayViewContainer','planViewContainer']){const e=document.getElementById(id);if(e!==m&&e.firstChild){e.textContent='';drawn=''}}
+  if(appState.activeView==='diet')dietWater();
   if(!m)return;
   const ae=document.activeElement,ds=ae?.dataset,foc=ae&&m.contains(ae)?(ae.id?'#'+ae.id:ds.a?`[data-a="${ds.a}"]`+['k','id','d','v','n'].filter(x=>ds[x]).map(x=>`[data-${x}="${CSS.escape(ds[x])}"]`).join(''):null):null;
   const SC='.meals,.wk,.s14,.scrollx,.subnav',sc=[...m.querySelectorAll(SC)].map(e=>e.scrollLeft),view=appState.activeView+ui.tab;
@@ -737,7 +756,7 @@ function demoIron(){
 }
 function startFresh(){
   const u=snap(),p=S;for(const k of['tasks','meals','expenses','reminders','products','moves','pages'])p[k]=[];p.checks.forEach(c=>c.items.forEach(x=>x.done=false));p.days={};p.paid={};p.lists=[{id:uid(),name:rel0(now()),date:now(),items:[]}];p.sample=false;
-  Object.assign(appState,{attendance:{},exerciseHistory:{},sleepLogs:{},waterLogs:{},calendarEvents:{},vision:{v:1,goals:[]}});appState.days.forEach(d=>d.exercises.forEach(e=>e.sets.forEach(s=>s.done=false)));
+  Object.assign(appState,{attendance:{},exerciseHistory:{},sleepLogs:{},sleepingSince:'',waterLogs:{},calendarEvents:{},vision:{v:1,goals:[]}});appState.days.forEach(d=>d.exercises.forEach(e=>e.sets.forEach(s=>s.done=false)));
   save();renderAll();toast('Ready for you',back(u));
 }
 
@@ -749,6 +768,7 @@ function boot(existing){
   pop=document.createElement('div');pop.id='plPop';pop.className='pl';pop.setAttribute('role','dialog');pop.hidden=true;document.body.append(pop);
   setInterval(tickFocus,500);
   setInterval(()=>{if(appState.activeView==='today'&&!document.hidden&&document.activeElement?.tagName!=='INPUT'&&pop.hidden)render()},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&appState.activeView==='today'&&document.activeElement?.tagName!=='INPUT'&&pop.hidden)render()});   // greeting and times are right as soon as the app is reopened
   let seen=now();setInterval(()=>{const k=now();if(k!==seen){if(ui.date===seen)ui.date=k;if(ui.month===addM(seen,0))ui.month=addM(k,0);seen=k;if(document.activeElement?.tagName!=='INPUT')render()}},5000);
   setTimeout(()=>{if(!document.getElementById('bodyPanel')?.firstChild){bodyPanel();logger()}},1200);   // ready before Workout is first opened
   fitKeyboard();matchMedia('(max-width:1000px)').addEventListener('change',()=>render());
@@ -765,5 +785,5 @@ function boot(existing){
 /* The rest timer sits in the Workout page and only docks above the tabs while it is counting */
 function placeRest(){const b=document.getElementById('restTimerBar'),slot=document.getElementById('restSlot'),dock=document.getElementById('bottomChromeDock');if(!b||!slot)return;
   const live=restTimerState.running||restTimerState.secondsLeft<restTimerState.defaultSeconds;const to=live?dock:slot;if(b.parentElement!==to)live?dock.prepend(b):slot.append(b)}
-return{version:6,readCsv,moneyCsv,bal,fromSaved,boot,guideFigure,placeRest,render,changed,sanitize,merge,go,parseLine,_ui:ui};
+return{version:6,readCsv,moneyCsv,bal,fromSaved,boot,guideFigure,placeRest,render,dietWater,changed,sanitize,merge,go,parseLine,_ui:ui};
 })();

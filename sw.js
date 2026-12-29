@@ -1,8 +1,9 @@
-const CACHE_NAME = 'ironclan-offline-v8';
+const CACHE_NAME = 'ironclan-offline-v10';
 const PRECACHE_URLS = ['./', './manifest.json', './coach-plan.html', './ic3d.js',
   './planner.css',
   './planner.js',
   './muscles.js',
+  './excel.js',
   './aurora.js',
   './fonts/outfit.woff2',
   './fonts/outfit-ext.woff2'

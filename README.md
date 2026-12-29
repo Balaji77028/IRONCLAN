@@ -5,7 +5,8 @@ Privacy-first Apple Health-inspired workout, attendance calendar, sleep recovery
 ## Versions
 | Version | Where | Notes |
 | --- | --- | --- |
-| **5.2** (live) | `main` | Plan redesign, checklists, money accounts, CSV import and export, one colour theme on every tab, typing boxes open at the top of a phone screen, Home in the middle of the tab bar, first-time welcome that fills the Gym Pass |
+| **5.3** (live) | `main` | Greeting follows the time of day, each sleep saved under its own night with naps, Excel import in Money, one water glass on Home and Nutrition |
+| **5.2** | branch `release/version-5.2` | Plan redesign, checklists, money accounts, CSV import and export, one colour theme on every tab, typing boxes open at the top of a phone screen, Home in the middle of the tab bar, first-time welcome that fills the Gym Pass |
 | **5** | branch `release/version-5` (commit `54898fc`) | Today and Plan screens, 2D muscle map, set logger, focus timer, aurora theme |
 | **4** | branch `backup/version-4` (commit `859e2cf`) | The app before the planner update |
 
@@ -18,6 +19,7 @@ Saved data is safe both ways: each update keeps a second copy of the planner on 
 | --- | --- |
 | `planner.js` | Today and Plan screens, quick add, muscle map, set logger, focus timer |
 | `planner.css` | Theme, side rail on laptops, styles for the new screens |
+| `excel.js` | Reads .xlsx and .xls bank statements on the device |
 | `muscles.js` | 2D muscle figure, front and back (MIT, credit inside the file) |
 | `aurora.js` | The aurora sky; it moves only on the Today screen |
 | `fonts/` | Outfit font (SIL Open Font License, see `fonts/OFL.txt`) |

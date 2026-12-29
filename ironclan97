@@ -2304,6 +2304,7 @@
   <script src="ic3d.js" defer></script>
   <script src="aurora.js" defer></script>
   <script src="muscles.js"></script>
+  <script src="excel.js"></script>
   <script src="planner.js"></script>
   <style id="ic3d-style">
     /* ===== 3D EDITION (local build) ===== */
@@ -2796,10 +2797,20 @@
       <div>
       <div class="ios-section-header">
         <h2 class="ios-section-title">Sleep &amp; Recovery</h2>
-        <button type="button" class="btn-ios-red-soft" style="min-height:38px; padding:6px 14px; font-size:13px;" onclick="clearTodaySleepLog()">Clear Night</button>
+        <button type="button" class="btn-ios-red-soft" style="min-height:38px; padding:6px 14px; font-size:13px;" onclick="clearTodaySleepLog()">Clear</button>
       </div>
 
       <section id="sleepTrackerCard" class="ios-card" style="padding:22px; margin-bottom:20px;">
+        <div id="sleepLive" class="sleep-live hidden">
+          <span id="sleepLiveText"></span>
+          <button type="button" class="btn-ios-green" onclick="stampSleepTimeNow('end')">Woke Now</button>
+          <button type="button" class="btn-ios-fill" onclick="cancelSleepingNow()">Cancel</button>
+        </div>
+        <div class="sleep-night">
+          <button type="button" class="ios-circle-btn" aria-label="Earlier night" onclick="moveSleepNight(-1)">‹</button>
+          <div><small id="sleepNightWhich">Last night</small><b id="sleepNightLabel"></b></div>
+          <button type="button" id="sleepNightNext" class="ios-circle-btn" aria-label="Later night" onclick="moveSleepNight(1)">›</button>
+        </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
           <div style="display:flex; align-items:center; gap:12px;">
             <div style="width:44px; height:44px; border-radius:14px; background:var(--sys-indigo-soft); color:var(--sys-indigo); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
@@ -2823,6 +2834,8 @@
         <div id="sleepProgressTrack" class="sleep-bar-track" style="height:13px; margin-bottom:16px;">
           <div id="sleepProgressFill" class="sleep-bar-fill"></div>
         </div>
+
+        <div id="sleepParts" class="sleep-parts"></div>
 
         <!-- Slept Time & Wake-Up Time Calculator Controls -->
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:14px;">
@@ -2858,7 +2871,6 @@
             <button type="button" class="ios-chip sleep-preset-chip" data-hrs="8" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="applySleepDurationShortcut(8)">8h</button>
             <button type="button" class="ios-chip sleep-preset-chip" data-hrs="9" style="min-height:32px; padding:4px 11px; font-size:12.5px;" onclick="applySleepDurationShortcut(9)">9h</button>
           </div>
-          <span id="sleepNightLabel" style="font-size:12px; font-weight:600; color:var(--label-tertiary);">Today's Log</span>
         </div>
       </section>
       </div>
@@ -3017,19 +3029,8 @@
 
       <!-- Water Intake & Body Weight Log Strip -->
       <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:20px;">
-        <div class="ios-card" style="padding:18px 20px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
-            <div>
-              <div style="font-size:12px; font-weight:700; color:var(--sys-teal); text-transform:uppercase;">Hydration</div>
-              <div class="num-rounded" style="font-size:20px; font-weight:800; margin-top:2px;"><span id="waterIntakeLiters">0.0L</span> <span style="font-size:13px; color:var(--label-secondary);">/ 2.5L (<span id="waterGlassesCount">0</span>/10)</span></div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn-ios-teal-soft" style="min-height:44px; min-width:44px; padding:6px 12px;" onclick="adjustWaterGlasses(-1)" aria-label="Remove 250ml water">−250ml</button>
-              <button type="button" class="btn-ios-blue" style="min-height:44px; min-width:44px; padding:6px 14px;" onclick="adjustWaterGlasses(1)" aria-label="Add 250ml water">+250ml</button>
-            </div>
-          </div>
-          <div class="ios-prog-track"><div id="waterProgressBar" class="ios-prog-fill" style="width:0%; background:var(--sys-teal);"></div></div>
-        </div>
+        <!-- the same water card as Home, drawn by planner.js -->
+        <div id="dietWater" class="pl"></div>
 
         <div class="ios-card" style="padding:18px 20px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
@@ -3688,7 +3689,7 @@
 
       <p style="font-size:15px; color:var(--label-secondary); line-height:1.5; margin-top:0;">
         Your workouts, sets, attendance calendar, exercise logs, sleep logs, diet preferences, planner, and Gym Wallet Pass are stored privately on this device.
-        <span style="display:block; margin-top:4px; font-size:13px; color:var(--label-tertiary);">IRON CLAN version 5.2</span>
+        <span style="display:block; margin-top:4px; font-size:13px; color:var(--label-tertiary);">IRON CLAN version 5.3</span>
       </p>
 
       <div id="backupReminderCallout" class="ios-subcard hidden" style="margin-bottom:12px; border-color:rgba(255, 159, 10, 0.45); background:var(--sys-orange-soft); color:var(--sys-orange); font-size:13px; font-weight:700;"></div>
@@ -4677,6 +4678,7 @@
       days: getDefaultDays(),
       attendance: {},
       sleepLogs: {},
+      sleepingSince: '',
       waterLogs: {},
       weightLogs: [],
       exerciseHistory: {},
@@ -4952,6 +4954,7 @@
         membership: Object.assign(getDefaultMembership(), parsed.membership || {}),
         attendance: (parsed.attendance && typeof parsed.attendance === 'object') ? parsed.attendance : {},
         sleepLogs: (parsed.sleepLogs && typeof parsed.sleepLogs === 'object') ? parsed.sleepLogs : {},
+        sleepingSince: typeof parsed.sleepingSince === 'string' && !isNaN(Date.parse(parsed.sleepingSince)) ? parsed.sleepingSince : '',
         waterLogs: (parsed.waterLogs && typeof parsed.waterLogs === 'object') ? parsed.waterLogs : {},
         weightLogs: Array.isArray(parsed.weightLogs) ? parsed.weightLogs : [],
         exerciseHistory: (parsed.exerciseHistory && typeof parsed.exerciseHistory === 'object') ? parsed.exerciseHistory : {},
@@ -7666,7 +7669,7 @@
         else setClockValuesToNow();
       } else if (target === 'sleepStart' || target === 'sleepEnd') {
         titleEl.textContent = target === 'sleepStart' ? 'Slept Time (Bedtime)' : 'Wake-Up Time';
-        const todayRec = (appState.sleepLogs && appState.sleepLogs[getTodayDateStr()]) || {};
+        const todayRec = currentSleep() || {};
         const timeStr = target === 'sleepStart' ? (todayRec.sleptTime || '10:30 PM') : (todayRec.wakeTime || '06:30 AM');
         Object.assign(clockPickerState, parse12HourString(timeStr));
       }
@@ -7755,11 +7758,8 @@
         renderCalendarView();
         saveState(`Check-Out: ${formatted12}`);
       } else if (clockPickerState.target === 'sleepStart' || clockPickerState.target === 'sleepEnd') {
-        const todayStr = getTodayDateStr();
-        const existing = (appState.sleepLogs && appState.sleepLogs[todayStr]) || {};
-        const sleptTime = clockPickerState.target === 'sleepStart' ? formatted12 : (existing.sleptTime || '10:30 PM');
-        const wakeTime = clockPickerState.target === 'sleepEnd' ? formatted12 : (existing.wakeTime || '06:30 AM');
-        setTodaySleepByTimes(sleptTime, wakeTime, true);
+        const cur = currentSleep(), start = clockPickerState.target === 'sleepStart';
+        setSleepTimes(start ? formatted12 : (cur ? cur.sleptTime : '10:30 PM'), start ? (cur ? cur.wakeTime : '06:30 AM') : formatted12, start && (!cur || cur.guess));
       }
       closeModal('clockPickerModal');
     }
@@ -8337,61 +8337,151 @@
       return { label: 'Well Rested', bg: 'var(--sys-teal-soft)', color: 'var(--sys-teal)', optimal: true };
     }
 
-    function setTodaySleepByTimes(sleptTime, wakeTime, persistToast = true) {
-      const todayStr = getTodayDateStr();
+    // A night is saved under the date you wake up on. One date can hold several sleeps (a broken night, a nap):
+    // rec.sleeps lists them, and the main fields keep the longest sleep and the total for the rest of the app.
+    const sleepPick = { date: '', i: 0 };
+    function sleepDate() { const t = getTodayDateStr(); return sleepPick.date && sleepPick.date < t ? sleepPick.date : t; }
+    function shiftDateStr(dateStr, n) {
+      const d = parseLocalDateStr(dateStr); d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function nightLabel(dateStr) {
+      const f = k => { const d = parseLocalDateStr(k); return `${d.toLocaleDateString('en-US', { weekday: 'short' })} ${d.getDate()}`; };
+      return `${f(shiftDateStr(dateStr, -1))} → ${f(dateStr)} ${parseLocalDateStr(dateStr).toLocaleDateString('en-US', { month: 'short' })}`;
+    }
+    function sleepsOf(dateStr) {
+      const rec = appState.sleepLogs && appState.sleepLogs[dateStr];
+      if (!rec) return [];
+      const ok = x => x && typeof x.sleptTime === 'string' && typeof x.wakeTime === 'string';
+      const list = Array.isArray(rec.sleeps) ? rec.sleeps.filter(ok) : [];
+      if (list.some(x => x.sleptTime === rec.sleptTime && x.wakeTime === rec.wakeTime)) return list.map(x => Object.assign({}, x));
+      if (ok(rec)) return [{ sleptTime: rec.sleptTime, wakeTime: rec.wakeTime, guess: Boolean(rec.guess) }];
+      if (Number(rec.hours) > 0) { // very old entries only have the hours
+        const e = (parseTimeToMins24('10:30 PM') + Math.round(Math.min(12, Number(rec.hours)) * 60)) % 1440;
+        return [{ sleptTime: '10:30 PM', wakeTime: format12HourTime(Math.floor(e / 60), e % 60) }];
+      }
+      return [];
+    }
+    const sleepMins = x => computeSleepDurationFromTimes(x.sleptTime, x.wakeTime).diffMins;
+    const minsLabel = m => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+    function sleepsOverlap(a, b) {
+      const span = x => { const e = parseTimeToMins24(x.wakeTime); return [e - sleepMins(x), e]; };
+      const [a0, a1] = span(a), [b0, b1] = span(b);
+      return Math.max(a0, b0) < Math.min(a1, b1);
+    }
+    function writeSleeps(dateStr, list) {
       if (!appState.sleepLogs || typeof appState.sleepLogs !== 'object') appState.sleepLogs = {};
-      const calc = computeSleepDurationFromTimes(sleptTime, wakeTime);
-      appState.sleepLogs[todayStr] = {
-        sleptTime,
-        wakeTime,
-        diffMins: calc.diffMins,
-        hours: calc.hours,
-        goal: 8
-      };
+      if (!list.length) { delete appState.sleepLogs[dateStr]; return; }
+      const main = list.reduce((x, y) => (sleepMins(y) > sleepMins(x) ? y : x));
+      const total = list.reduce((n, x) => n + sleepMins(x), 0);
+      const rec = { sleptTime: main.sleptTime, wakeTime: main.wakeTime, diffMins: total, hours: Math.round((total / 60) * 10) / 10, goal: 8 };
+      if (list.length > 1) rec.sleeps = list.map(x => ({ sleptTime: x.sleptTime, wakeTime: x.wakeTime }));
+      else if (main.guess) rec.guess = true;
+      appState.sleepLogs[dateStr] = rec;
+    }
+    function sleepSaved(msg, undo) {
       renderSleepBarUI();
       if (appState.activeView === 'calendar') renderSelectedDateInspector();
-      if (persistToast) saveState(`Sleep: ${calc.label} (${sleptTime} → ${wakeTime})`);
-      else saveState();
+      saveState(msg, undo || null);
+    }
+    function sleepUndo(dateStr) {
+      const prev = appState.sleepLogs && appState.sleepLogs[dateStr] ? clonePlain(appState.sleepLogs[dateStr]) : null, since = appState.sleepingSince;
+      return () => {
+        if (prev) appState.sleepLogs[dateStr] = prev; else delete appState.sleepLogs[dateStr];
+        appState.sleepingSince = since;
+        sleepSaved('Sleep put back');
+      };
+    }
+    function currentSleep() {
+      const list = sleepsOf(sleepDate());
+      sleepPick.i = Math.max(0, Math.min(sleepPick.i, list.length - 1));
+      return list[sleepPick.i] || null;
+    }
+    // Change the sleep that is open in the card, or save the first one of that night
+    function setSleepTimes(sleptTime, wakeTime, guess = false) {
+      const dateStr = sleepDate(), list = sleepsOf(dateStr), x = { sleptTime, wakeTime, guess };
+      currentSleep();
+      if (sleptTime === wakeTime) { showToast('Bedtime and wake-up time are the same'); return; }
+      if (list.some((y, i) => i !== sleepPick.i && sleepsOverlap(x, y))) { showToast('That overlaps another sleep on this day'); return; }
+      const undo = sleepUndo(dateStr);
+      if (list.length) list[sleepPick.i] = x; else list.push(x);
+      writeSleeps(dateStr, list);
+      sleepSaved(`Sleep: ${minsLabel(sleepMins(x))} (${sleptTime} → ${wakeTime})`, undo);
     }
 
     function stampSleepTimeNow(which) {
-      const now = new Date();
-      const nowStr = format12HourTime(now.getHours(), now.getMinutes());
-      const todayStr = getTodayDateStr();
-      const existing = (appState.sleepLogs && appState.sleepLogs[todayStr]) || {};
-      if (which === 'start') {
-        const wake = existing.wakeTime || '06:30 AM';
-        setTodaySleepByTimes(nowStr, wake, true);
-      } else {
-        const slept = existing.sleptTime || '10:30 PM';
-        setTodaySleepByTimes(slept, nowStr, true);
+      const now = new Date(), nowStr = format12HourTime(now.getHours(), now.getMinutes()), today = getTodayDateStr();
+      const since = appState.sleepingSince ? new Date(appState.sleepingSince) : null;
+      if (which === 'start') { // only start counting: nothing is saved until you wake up
+        appState.sleepingSince = now.toISOString();
+        sleepSaved(`Good night. Sleeping since ${nowStr}`);
+        return;
       }
+      sleepPick.date = ''; sleepPick.i = 0;
+      const list = sleepsOf(today);
+      if (since) {
+        const gone = Math.round((now - since) / 60000), undo = sleepUndo(today);
+        if (gone < 1) { showToast('You just tapped Slept Now'); return; }
+        appState.sleepingSince = '';
+        if (gone > 18 * 60) { sleepSaved('Slept Now was more than 18 hours ago. Set the times yourself.'); return; }
+        const x = { sleptTime: format12HourTime(since.getHours(), since.getMinutes()), wakeTime: nowStr };
+        const keep = list.filter(y => !sleepsOverlap(x, y)); // a measured sleep replaces a typed one for the same hours
+        keep.push(x);
+        sleepPick.i = keep.length - 1;
+        writeSleeps(today, keep);
+        sleepSaved(`Slept ${minsLabel(sleepMins(x))} (${x.sleptTime} → ${x.wakeTime})`, undo);
+        return;
+      }
+      if (list.length && !list[0].guess) { renderSleepBarUI(); showToast('Already logged. Use Set Time to change it, or + Add sleep'); return; }
+      setSleepTimes(list.length ? list[0].sleptTime : '10:30 PM', nowStr);
+    }
+    function cancelSleepingNow() {
+      const since = appState.sleepingSince;
+      appState.sleepingSince = '';
+      sleepSaved('Stopped', () => { appState.sleepingSince = since; sleepSaved('Still sleeping'); });
+    }
+    function moveSleepNight(n) {
+      const to = shiftDateStr(sleepDate(), n);
+      if (to > getTodayDateStr()) return;
+      sleepPick.date = to; sleepPick.i = 0;
+      renderSleepBarUI();
+    }
+    function openSleepNight(dateStr) {
+      sleepPick.date = dateStr; sleepPick.i = 0;
+      renderSleepBarUI();
+      const card = document.getElementById('sleepTrackerCard');
+      if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center' });
+    }
+    function pickSleep(i) { sleepPick.i = i; renderSleepBarUI(); }
+    function addSleep() {
+      const dateStr = sleepDate(), list = sleepsOf(dateStr);
+      if (!list.length) { openClockPicker('sleepStart'); return; }
+      if (list.length >= 6) { showToast('Up to 6 sleeps a day'); return; }
+      // first free half hour, starting with an afternoon nap
+      const hours = [14, 15, 16, 13, 12, 17, 11, 18, 10, 19, 9, 20, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+      const x = hours.map(h => ({ sleptTime: format12HourTime(h, 0), wakeTime: format12HourTime(h, 30) })).find(c => !list.some(y => sleepsOverlap(c, y)));
+      if (!x) { showToast('This day is already full'); return; }
+      const undo = sleepUndo(dateStr);
+      list.push(x); sleepPick.i = list.length - 1;
+      writeSleeps(dateStr, list);
+      sleepSaved('Sleep added. Now set its times.', undo);
     }
 
     function applySleepDurationShortcut(targetHours) {
-      const todayStr = getTodayDateStr();
-      const existing = (appState.sleepLogs && appState.sleepLogs[todayStr]) || {};
-      const sleptTime = existing.sleptTime || '10:30 PM';
-      const startMins = parseTimeToMins24(sleptTime);
-      const endMins = (startMins + Math.round(Number(targetHours) * 60)) % 1440;
-      const wakeTime = format12HourTime(Math.floor(endMins / 60), endMins % 60);
-      setTodaySleepByTimes(sleptTime, wakeTime, true);
+      const cur = currentSleep(), sleptTime = cur ? cur.sleptTime : '10:30 PM';
+      const endMins = (parseTimeToMins24(sleptTime) + Math.round(Number(targetHours) * 60)) % 1440;
+      setSleepTimes(sleptTime, format12HourTime(Math.floor(endMins / 60), endMins % 60));
     }
 
     function clearTodaySleepLog() {
-      const todayStr = getTodayDateStr();
-      if (appState.sleepLogs && appState.sleepLogs[todayStr]) {
-        const prev = clonePlain(appState.sleepLogs[todayStr]);
-        delete appState.sleepLogs[todayStr];
-        renderSleepBarUI();
-        if (appState.activeView === 'calendar') renderSelectedDateInspector();
-        saveState('Today Sleep Cleared', () => {
-          appState.sleepLogs[todayStr] = prev;
-          renderSleepBarUI();
-          if (appState.activeView === 'calendar') renderSelectedDateInspector();
-          saveState('Sleep Log Restored');
-        });
-      }
+      const dateStr = sleepDate(), list = sleepsOf(dateStr);
+      if (!list.length) { showToast('Nothing logged for this night'); return; }
+      const undo = sleepUndo(dateStr);
+      currentSleep();
+      list.splice(sleepPick.i, 1);
+      sleepPick.i = 0;
+      writeSleeps(dateStr, list);
+      sleepSaved(list.length ? 'Sleep removed' : 'Night cleared', undo);
     }
 
     function computeSleepConsistencyScore(recentEntries) {
@@ -8413,24 +8503,9 @@
     }
 
     function renderSleepBarUI() {
-      const todayStr = getTodayDateStr();
-      const rec = appState.sleepLogs && appState.sleepLogs[todayStr];
-      let sleptTime = (rec && rec.sleptTime) || '10:30 PM';
-      let wakeTime = (rec && rec.wakeTime) || '06:30 AM';
-      let hrs = 0;
-      let durLabel = '0h 00m';
-
-      if (rec && rec.sleptTime && rec.wakeTime) {
-        const calc = computeSleepDurationFromTimes(rec.sleptTime, rec.wakeTime);
-        hrs = calc.hours;
-        durLabel = calc.label;
-      } else if (rec && Number(rec.hours) > 0) {
-        hrs = Math.max(0, Math.min(12, Number(rec.hours)));
-        const mins = Math.round(hrs * 60);
-        durLabel = `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
-        const endM = (parseTimeToMins24(sleptTime) + mins) % 1440;
-        wakeTime = format12HourTime(Math.floor(endM / 60), endM % 60);
-      }
+      const dateStr = sleepDate(), list = sleepsOf(dateStr), cur = currentSleep(), isToday = dateStr === getTodayDateStr();
+      const sleptTime = cur ? cur.sleptTime : '10:30 PM', wakeTime = cur ? cur.wakeTime : '06:30 AM';
+      const total = list.reduce((n, x) => n + sleepMins(x), 0), hrs = Math.round((total / 60) * 10) / 10, durLabel = minsLabel(total);
 
       const pct = Math.min(100, Math.round((hrs / 8) * 100));
       const q = getSleepQualityInfo(hrs);
@@ -8448,7 +8523,20 @@
       if (heroEl) heroEl.textContent = durLabel;
       if (startEl) startEl.textContent = sleptTime;
       if (endEl) endEl.textContent = wakeTime;
-      if (nightLabelEl) nightLabelEl.textContent = formatDisplayDate(todayStr);
+      if (nightLabelEl) nightLabelEl.textContent = nightLabel(dateStr);
+      const nextEl = document.getElementById('sleepNightNext');
+      if (nextEl) nextEl.disabled = isToday;
+      const whichEl = document.getElementById('sleepNightWhich');
+      if (whichEl) whichEl.textContent = isToday ? 'Last night' : 'Night of';
+      const liveEl = document.getElementById('sleepLive');
+      if (liveEl) {
+        const since = appState.sleepingSince ? new Date(appState.sleepingSince) : null;
+        liveEl.classList.toggle('hidden', !since);
+        if (since) document.getElementById('sleepLiveText').textContent = `Sleeping since ${format12HourTime(since.getHours(), since.getMinutes())}, ${since.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`;
+      }
+      const partsEl = document.getElementById('sleepParts');
+      if (partsEl) partsEl.innerHTML = (list.length > 1 ? list.map((x, i) => `<button type="button" class="ios-chip ${i === sleepPick.i ? 'active' : ''}" aria-pressed="${i === sleepPick.i}" onclick="pickSleep(${i})">${escapeHtml(x.sleptTime)} → ${escapeHtml(x.wakeTime)}</button>`).join('') : '')
+        + (list.length ? '<button type="button" class="ios-chip sleep-add" onclick="addSleep()">+ Add sleep</button>' : '');
 
       if (badgeEl) {
         badgeEl.textContent = q.label;
@@ -8461,12 +8549,12 @@
       }
       if (subEl) {
         subEl.textContent = hrs > 0
-          ? `${sleptTime} → ${wakeTime} • ${pct}% of 8h recovery goal`
-          : 'Tap Slept Time & Wake-Up Time to calculate your sleep';
+          ? (list.length > 1 ? `${list.length} sleeps this day • ${pct}% of 8h goal` : `${sleptTime} → ${wakeTime} • ${pct}% of 8h goal`)
+          : 'Tap Slept Now at bedtime, or set the times yourself';
       }
 
       document.querySelectorAll('.sleep-preset-chip').forEach(btn => {
-        btn.classList.toggle('active', hrs > 0 && Math.abs(Number(btn.dataset.hrs) - hrs) < 0.05);
+        btn.classList.toggle('active', cur && Math.abs(Number(btn.dataset.hrs) * 60 - sleepMins(cur)) < 3);
       });
 
       const listEl = document.getElementById('sleepHistoryList');
@@ -8474,7 +8562,7 @@
       const consBadge = document.getElementById('sleepConsistencyBadge');
       const adviceEl = document.getElementById('sleepRecoveryAdviceCard');
       const entries = Object.keys(appState.sleepLogs || {})
-        .filter(k => appState.sleepLogs[k] && Number(appState.sleepLogs[k].hours) > 0)
+        .filter(k => /^\d{4}-\d\d-\d\d$/.test(k) && appState.sleepLogs[k] && Number(appState.sleepLogs[k].hours) > 0)
         .sort()
         .reverse();
 
@@ -8493,9 +8581,9 @@
           : 'No nights logged yet';
       }
       if (adviceEl) {
-        if (hrs > 0 && hrs < 6) {
+        if (isToday && hrs > 0 && hrs < 6) {
           adviceEl.classList.remove('hidden');
-          adviceEl.textContent = 'Short sleep logged tonight — prioritize hydration and drop intensity by ~10–15% if fatigued.';
+          adviceEl.textContent = 'Short sleep last night — prioritize hydration and drop intensity by ~10–15% if fatigued.';
         } else if (entries.length >= 2 && avg < 6.2) {
           adviceEl.classList.remove('hidden');
           adviceEl.textContent = `Weekly average is ${avg.toFixed(1)}h — aim for an earlier bedtime tonight to protect training gains.`;
@@ -8514,18 +8602,18 @@
             const info = getSleepQualityInfo(itemHrs);
             const mins = item.diffMins || Math.round(itemHrs * 60);
             const fmtDur = `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
-            const windowText = (item.sleptTime && item.wakeTime) ? `${item.sleptTime} → ${item.wakeTime}` : `${itemHrs}h logged`;
+            const windowText = (item.sleptTime && item.wakeTime) ? `${sleepsOf(dateStr).map(x => `${x.sleptTime} → ${x.wakeTime}`).join('  +  ')}` : `${itemHrs}h logged`;
             return `
-              <div class="ios-card" style="padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="ios-card" aria-label="Open this night" onclick="openSleepNight('${dateStr}')" style="width:100%; text-align:left; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
                 <div>
-                  <div style="font-size:15px; font-weight:800;">${formatDisplayDate(dateStr)}</div>
+                  <div style="font-size:15px; font-weight:800;">${escapeHtml(nightLabel(dateStr))}</div>
                   <div class="num-rounded" style="font-size:13px; color:var(--label-secondary); font-weight:600; margin-top:2px;">${escapeHtml(windowText)}</div>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                   <span class="num-rounded" style="font-size:16px; font-weight:800; color:var(--sys-indigo);">${fmtDur}</span>
                   <span class="ios-badge" style="background:${info.bg}; color:${info.color}; font-size:11.5px;">${info.label}</span>
                 </div>
-              </div>
+              </button>
             `;
           }).join('');
         }
@@ -10014,13 +10102,7 @@ Staples|Walnuts (4 halves)|85|2|2|8|g|nuts|
       }
 
       // Hydration & Body Weight Trend UI
-      const glasses = Math.max(0, Number((appState.waterLogs && appState.waterLogs[getTodayDateStr()]) || 0));
-      const wLiters = document.getElementById('waterIntakeLiters');
-      const wCount = document.getElementById('waterGlassesCount');
-      const wBar = document.getElementById('waterProgressBar');
-      if (wLiters) wLiters.textContent = `${(glasses * 0.25).toFixed(2).replace(/\.?0+$/, '') || '0.0'}L`;
-      if (wCount) wCount.textContent = String(glasses);
-      if (wBar) wBar.style.width = `${Math.min(100, Math.round((glasses / 10) * 100))}%`;
+      if (window.ICPlanner) ICPlanner.dietWater();
 
       const wLogs = Array.isArray(appState.weightLogs) ? appState.weightLogs : [];
       const wTrendEl = document.getElementById('weightTrendSummary');
